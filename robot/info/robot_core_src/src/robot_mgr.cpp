@@ -165,16 +165,16 @@ bool RobotMgrLoadConfiguration(const char* filename)
   // Serial.println(Length(wpPile_st));
   // View(wpPile_st);
 
-  // /* Try File */
-  // WaypointPile_t *wpFile_st = NULL;   /* Impératif de l'initialiser à NULL */
-  // for (uint8_t idx; idx < array.size(); idx++)
-  // {
-  //   WaypointFile(&wpFile_st, trajectoryJsonPoseArray_pst[idx]);
-  // }
-  //  /* Debug print */
-  // Serial.print("RobotMgr|File Pose nb :");
-  // Serial.println(Length(wpFile_st));
-  // View(wpFile_st);
+  /* Try File */
+  WaypointPile_t *wpFile_st = NULL;   /* Impératif de l'initialiser à NULL */
+  for (uint8_t idx; idx < array.size(); idx++)
+  {
+    WaypointFile(&wpFile_st, trajectoryJsonPoseArray_pst[idx]);
+  }
+   /* Debug print */
+  Serial.print("RobotMgr|File Pose nb :");
+  Serial.println(Length(wpFile_st));
+  View(wpFile_st);
 
   return result_b;
 }

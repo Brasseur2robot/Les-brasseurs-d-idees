@@ -1097,23 +1097,22 @@ bool WaypointFile(WaypointPile_t **wpFile, pose_t pose_st)
   element->pose_st = pose_st;
   element->prec = NULL;
 
-  WaypointPile_t *tmp;
   if(*wpFile != NULL)
   {
-    Serial.println("file non nulle");
-    tmp = (*wpFile)->prec;
-    Serial.println("tmp");
+    /* Si la file n'est pas vide, on crée une file tmp */
+    WaypointPile_t *tmp = *wpFile;
+
+    /* On chercher l'élément au bout */
     while (tmp->prec != NULL)
     {
-      Serial.println("un niveau en +");
       tmp = tmp->prec;
     }
-    Serial.println("niveau trouvé");
+    /* On fait pointer cet élément au bout vers le nouvel élement */
     tmp->prec = element;
   }
   else
   {
-    Serial.println("File nulle");
+    /*Si la file est vide */
     *wpFile = element;
   }  
   return result_b;
