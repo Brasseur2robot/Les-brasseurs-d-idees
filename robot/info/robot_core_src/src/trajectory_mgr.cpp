@@ -1086,6 +1086,19 @@ bool Push(WaypointPile_t **wpPile, pose_t pose_st)
   return result_b;
 }
 
+pose_t Pop(WaypointPile_t **wpPile)
+{
+  pose_t pose_st;
+  WaypointPile_t *tmp;
+  //if(!*wpPile) 
+    //return -1;     /* Retourne -1 si la pile est vide. */
+  tmp = (*wpPile)->prec;
+  pose_st = (*wpPile)->pose_st;
+  free(*wpPile);
+  *wpPile = tmp;       /* Le pointeur pointe sur le dernier élément. */
+  return pose_st;     /* Retourne la valeur soutirée de la pile. */
+}
+
 bool WaypointFile(WaypointPile_t **wpFile, pose_t pose_st)
 {
   bool result_b = false;
@@ -1131,19 +1144,6 @@ pose_t WaypointUnFile(WaypointPile_t **wpFile)
     free(elementDefile);
   }
   return poseUnfiled_st;
-}
-
-pose_t Pop(WaypointPile_t **wpPile)
-{
-  pose_t pose_st;
-  WaypointPile_t *tmp;
-  //if(!*wpPile) 
-    //return -1;     /* Retourne -1 si la pile est vide. */
-  tmp = (*wpPile)->prec;
-  pose_st = (*wpPile)->pose_st;
-  free(*wpPile);
-  *wpPile = tmp;       /* Le pointeur pointe sur le dernier élément. */
-  return pose_st;     /* Retourne la valeur soutirée de la pile. */
 }
 
 void Clear(WaypointPile_t **wpPile)

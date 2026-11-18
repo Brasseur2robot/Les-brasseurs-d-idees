@@ -25,9 +25,9 @@ void TrajectoryCalibrateRotation(double angle_d);
 void TrajectoryCalibrateDistance(double distance_d);
 
 bool Push(WaypointPile_t **wpPile, pose_t pose_st);
+pose_t Pop(WaypointPile_t **wpPile);
 bool WaypointFile(WaypointPile_t **wpFile, pose_t pose_st);
 pose_t WaypointUnFile(WaypointPile_t **wpFile);
-pose_t Pop(WaypointPile_t **wpPile);
 void Clear(WaypointPile_t **wpPile);
 int Length(WaypointPile_t *wpPile);
 void View(WaypointPile_t *wpPile);
