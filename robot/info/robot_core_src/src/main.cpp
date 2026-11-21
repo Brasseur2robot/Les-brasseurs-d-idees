@@ -100,6 +100,7 @@ void loop() {
   LedUpdate(DEBUG_TIME);
   MatchMgrUpdate(DEBUG_TIME);
   PositionMgrUpdate(DEBUG_TIME);
+  RobotMgrUpdate(DEBUG_TIME);
   //  SensorUpdate(DEBUG_TIME);
   //ServoBoardUpdate(DEBUG_TIME);
   TrajectoryMgrUpdate(DEBUG_TIME);

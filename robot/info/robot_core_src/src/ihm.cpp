@@ -98,17 +98,12 @@ void changeColor()
     /* Set color to blue */
     IhmSetColor(0, 0, 255);
     MatchMgrChangeColor(MATCH_COLOR_BLUE);
-    /* Load blue strategy */
-    RobotMgrLoadConfiguration("/blue.json");
 
   } else if (selectedColor == 2)
   {
     /* Set color to yellow */
     IhmSetColor(255, 255, 0);
     MatchMgrChangeColor(MATCH_COLOR_YELLOW);
-    /* Load Yellow strategy */
-    RobotMgrLoadConfiguration("/blue.json");
-
   }
 }
 

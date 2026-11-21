@@ -6,6 +6,7 @@
 #include <SD.h>
 #include "config.h"
 #include "action_mgr.h"
+#include "match_mgr.h"
 #include "robot_mgr.h"
 #include "sdcard.h"
 #include "trajectory_mgr.h"
@@ -13,7 +14,8 @@
 /******************************************************************************
    Constants and Macros
  ******************************************************************************/
-#define ROBOT_MGR_DEBUG true
+#define ROBOT_MGR_DEBUG         false
+#define ROBOT_UPDATE_PERIOD_S   0.1
 
 /******************************************************************************
   Types declarations
@@ -30,7 +32,10 @@
 /******************************************************************************
    Module Global Variables
  ******************************************************************************/
-
+moveOrder_t * robotMoveOrderBlueJsonArray_pst_g = NULL; /* Create the pointer to the moveOrder array variable */
+moveOrder_t * robotMoveOrderYellowJsonArray_pst_g = NULL; /* Create the pointer to the moveOrder array variable */
+uint8_t nbPointBlue_u8_g;
+uint8_t nbPointYellow_u8_g;
 /******************************************************************************
    Functions Definitions
  ******************************************************************************/
@@ -44,10 +49,22 @@
 */
 void RobotMgrInit()
 {
-  const char* filename = "/test.json"; 
+  bool result_b;
+  String filename_str = "/test_"; 
 
   /* Takes the file from the SD file system */
-  bool result_b = RobotMgrLoadConfiguration(filename);
+  robotMoveOrderBlueJsonArray_pst_g = RobotMgrLoadConfiguration(filename_str, "blue", &nbPointBlue_u8_g);
+  robotMoveOrderYellowJsonArray_pst_g = RobotMgrLoadConfiguration(filename_str, "yellow", &nbPointYellow_u8_g);
+
+  /* Should be a result of last function, not a separate test */
+  if ( (robotMoveOrderBlueJsonArray_pst_g == NULL) && (robotMoveOrderYellowJsonArray_pst_g == NULL) )
+  {
+    result_b = false;
+  }
+  else
+  {
+    result_b = true;
+  }
 
   /* is it reeeaaaady to rumble ? */
   Serial.print("RobotMgr|Init : ");
@@ -61,23 +78,87 @@ void RobotMgrInit()
   }
 }
 
-void RobotMgrUpdate()
+void RobotMgrUpdate(bool timeMeasure_b)
 {
-  /* Takes the next step in the json object */
+  uint32_t currentTime_u32 = millis();
+  static uint32_t lastExecutionTime_u32 = currentTime_u32;  /* Quick fix to not have a big time calculated at first execution */
 
-  /* if xy, goes to, and wait for arrival */
+  uint32_t durationMeasureStart_u32 = 0;
+  uint32_t durationMeasure_u32 = 0;
 
-  /* if action, launches the action and looks if it has to wait for the end or not ? */
+  /* Manages the update loop every update period */
+  if ( ( currentTime_u32 - lastExecutionTime_u32 ) >= (ROBOT_UPDATE_PERIOD_S * 1000.0) )
+  {
+    /* Store the last execution time */
+    lastExecutionTime_u32 = currentTime_u32;
 
+    /* Measure execution time if needed */
+    if (timeMeasure_b)
+      durationMeasureStart_u32 = micros();
+
+    /* Actual code */
+    static uint8_t idx_u8 = 0;
+
+    /* If robot is in match state moving (not waiting) and last waypoint was reached */
+    if ((TrajectoryMgrGetState() == TRAJECTORY_WAYPOINT_REACHED) && (MatchMgrGetState() == MATCH_STATE_ON_MOVING) )
+    {
+      /* According to color, send the next waypoint to trajectory mgr */
+      if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
+      {
+        if (idx_u8 < nbPointBlue_u8_g)
+        {
+          Serial.print("RobotMgr|Blue load waypoint : ");
+          Serial.print(idx_u8+1);
+          Serial.print("/");
+          Serial.println(nbPointBlue_u8_g);
+          /* Takes the next step in the json object */
+          TrajectoryNewMoveOrder(robotMoveOrderBlueJsonArray_pst_g[idx_u8]);
+          idx_u8++;
+        }
+      }
+      else
+      {
+        if (idx_u8 < nbPointYellow_u8_g)
+        {
+          Serial.print("RobotMgr|Yellow load waypoint : ");
+          Serial.print(idx_u8+1);
+          Serial.print("/");
+          Serial.println(nbPointYellow_u8_g);
+          /* Takes the next step in the json object */
+          TrajectoryNewMoveOrder(robotMoveOrderYellowJsonArray_pst_g[idx_u8]);
+          idx_u8++;
+        }
+      }
+    }
+    /* TODO if action, launches the action and looks if it has to wait for the end or not ? */
+
+    /* Measure execution time if needed */
+    if (timeMeasure_b)
+    {
+      durationMeasure_u32 = micros() - durationMeasureStart_u32;
+      Serial.print("Robot loop lasted ");
+      Serial.print(durationMeasure_u32);
+      Serial.print(" us, ");
+      Serial.println();
+    }
+  }
 }
 
-bool RobotMgrLoadConfiguration(const char* filename)
+moveOrder_t * RobotMgrLoadConfiguration(String name_str, String color_str, uint8_t * nbPoint_pu8)
 {
   bool result_b = false;
+  String temp;
+
+  /* Created a string for the filename */
+  temp = name_str;
+  temp.concat(color_str);
+  temp.concat(".json");
+  /* Converts it to char array */
+  char filename[temp.length()+1];
+  temp.toCharArray(filename, sizeof(filename));
 
   /* Open file for reading */
-  File file = SdcardReadFile(SD, "/test.json");
-
+  File file = SdcardReadFile(SD, filename);
   if (!file) {
     Serial.println("RobotMgr|Failed to open config file for reading");
   }
@@ -95,11 +176,9 @@ bool RobotMgrLoadConfiguration(const char* filename)
 
   JsonArray array = doc.as<JsonArray>();
 
-  /* Create the pointer to the trajectory variable */
-  pose_t * trajectoryJsonPoseArray_pst;
   /* Dynamically allocate the size */
-  trajectoryJsonPoseArray_pst = (pose_t*)malloc( array.size() * sizeof( pose_t) );
-  if (trajectoryJsonPoseArray_pst == NULL)
+  moveOrder_t * robotMoveOrderJsonArray_pst = (moveOrder_t*)malloc( array.size() * sizeof( moveOrder_t) );
+  if (robotMoveOrderJsonArray_pst == NULL)
   {
     Serial.println("RobotMgr|Error trying to allocate memory space for the traj data.");
   }
@@ -113,46 +192,63 @@ bool RobotMgrLoadConfiguration(const char* filename)
   for(JsonVariant v : array) {
     /* Each line of the array is made of 7 objects */
     JsonObject object = v.as<JsonObject>();
-    trajectoryJsonPoseArray_pst[idx].x = object["x"];
-    trajectoryJsonPoseArray_pst[idx].y = object["y"];
-    trajectoryJsonPoseArray_pst[idx].theta = object["angle"];
-    trajectoryJsonPoseArray_pst[idx].resetTheta = object["orientation"];
-    trajectoryJsonPoseArray_pst[idx].direction = object["direction"];
-    trajectoryJsonPoseArray_pst[idx].actionId_en = object["action"];
-    trajectoryJsonPoseArray_pst[idx].actionIsWait_b = object["wea"];
+    robotMoveOrderJsonArray_pst[idx].moveId_en = object["moveId"];
+    robotMoveOrderJsonArray_pst[idx].coordXMm_d = object["x"];
+    robotMoveOrderJsonArray_pst[idx].coordYMm_d = object["y"];
+    robotMoveOrderJsonArray_pst[idx].coordThetaDeg_d = object["angle"];
+    robotMoveOrderJsonArray_pst[idx].direction_b = object["direction"];
+    robotMoveOrderJsonArray_pst[idx].speed_d = object["vitesse"];
+    robotMoveOrderJsonArray_pst[idx].accel_d = object["acceleration"];
+    robotMoveOrderJsonArray_pst[idx].endState_en = object["fin"];
+    robotMoveOrderJsonArray_pst[idx].waitingTimeMs_u32 = object["tempsPause"];
+    robotMoveOrderJsonArray_pst[idx].obstacleSensorEnable_b = object["obstacle"];
+    robotMoveOrderJsonArray_pst[idx].actionId_en = object["action"];
+    robotMoveOrderJsonArray_pst[idx].actionIsWait_b = object["attenteFin"];
     idx++;
   }
 
+  *nbPoint_pu8 = (uint8_t)array.size();
+
+  /* Close the file */
+  SdCardCloseFile(SD, file);
+
   if(ROBOT_MGR_DEBUG)
   {
-    Serial.print("RobotMgr|The number of poses is : ");
+    Serial.print("RobotMgr|The number of move orders is : ");
     Serial.print(array.size());
     Serial.println();
     for (uint8_t idx; idx < array.size(); idx++)
     {
-      Serial.print("RobotMgr|Pose nb :");
+      Serial.print("RobotMgr|Move order nb : ");
       Serial.print(idx);
+      Serial.print(", move Id : ");
+      Serial.print(robotMoveOrderJsonArray_pst[idx].moveId_en);
       Serial.print(", x : ");
-      Serial.print(trajectoryJsonPoseArray_pst[idx].x);
+      Serial.print(robotMoveOrderJsonArray_pst[idx].coordXMm_d);
       Serial.print(", y : ");
-      Serial.print(trajectoryJsonPoseArray_pst[idx].y);
+      Serial.print(robotMoveOrderJsonArray_pst[idx].coordYMm_d);
       Serial.print(", angle : ");
-      Serial.print(trajectoryJsonPoseArray_pst[idx].theta);
-      Serial.print(", orientation/resetTheta : ");
-      Serial.print(trajectoryJsonPoseArray_pst[idx].resetTheta);
+      Serial.print(robotMoveOrderJsonArray_pst[idx].coordThetaDeg_d);
       Serial.print(", direction : ");
-      Serial.print(trajectoryJsonPoseArray_pst[idx].direction);
+      Serial.print(robotMoveOrderJsonArray_pst[idx].direction_b);
+      Serial.print(", vitesse : ");
+      Serial.print(robotMoveOrderJsonArray_pst[idx].speed_d);
+      Serial.print(", acceleration : ");
+      Serial.print(robotMoveOrderJsonArray_pst[idx].accel_d);
+      Serial.print(", fin : ");
+      Serial.print(robotMoveOrderJsonArray_pst[idx].endState_en);
+      Serial.print(", temps de pause : ");
+      Serial.print(robotMoveOrderJsonArray_pst[idx].waitingTimeMs_u32);
+      Serial.print(", obstacle : ");
+      Serial.print(robotMoveOrderJsonArray_pst[idx].obstacleSensorEnable_b);
       Serial.print(", action : ");
-      Serial.print(trajectoryJsonPoseArray_pst[idx].actionId_en);
+      Serial.print(robotMoveOrderJsonArray_pst[idx].actionId_en);
       Serial.print(", wait end of action : ");
-      Serial.print(trajectoryJsonPoseArray_pst[idx].actionIsWait_b);
+      Serial.print(robotMoveOrderJsonArray_pst[idx].actionIsWait_b);
       Serial.println();
     }
   }
   
-  /* Close the file */
-  SdCardCloseFile(SD, file);
-
   // /* Try pile */
   // WaypointPile_t *wpPile_st = NULL;   /* Impératif de l'initialiser à NULL */
   // /* Load pile */
@@ -166,15 +262,15 @@ bool RobotMgrLoadConfiguration(const char* filename)
   // View(wpPile_st);
 
   /* Try File */
-  WaypointPile_t *wpFile_st = NULL;   /* Impératif de l'initialiser à NULL */
-  for (uint8_t idx; idx < array.size(); idx++)
-  {
-    WaypointFile(&wpFile_st, trajectoryJsonPoseArray_pst[idx]);
-  }
-   /* Debug print */
-  Serial.print("RobotMgr|File Pose nb :");
-  Serial.println(Length(wpFile_st));
-  View(wpFile_st);
+  // WaypointPile_t *wpFile_st = NULL;   /* Impératif de l'initialiser à NULL */
+  // for (uint8_t idx; idx < array.size(); idx++)
+  // {
+  //   WaypointFile(&wpFile_st, robotMoveOrderJsonArray_pst_g[idx]);
+  // }
+  //  /* Debug print */
+  // Serial.print("RobotMgr|File move order nb : ");
+  // Serial.println(Length(wpFile_st));
+  // View(wpFile_st);
 
-  return result_b;
+  return robotMoveOrderJsonArray_pst;
 }

@@ -30,21 +30,6 @@
 /******************************************************************************
    Types declarations
  ******************************************************************************/
-typedef enum
-{
-  TRAJECTORY_WAYPOINT_NONE = 0u,              /* No state */
-  TRAJECTORY_WAYPOINT_AIM = 1u,               /* First aim towards waypoint */
-  TRAJECTORY_WAYPOINT_GO_TO = 2u,             /* Then go to waypoint */
-  TRAJECTORY_WAYPOINT_ROTATION = 3u,          /* Then final orientation */
-  TRAJECTORY_WAYPOINT_SUPP_DELAY = 4u,        /* If wanted, wait on destination */
-  TRAJECTORY_EMERGENCY_WAIT = 5u,             /* Emergency wait */
-  TRAJECTORY_EMERGENCY_1ST_ROTATION = 6u,     /* First phase of an emergency */
-  TRAJECTORY_EMERGENCY_1ST_TRANSLATION = 7u,  /* Second phase of an emergency */
-  TRAJECTORY_EMERGENCY_2ND_ROTATION = 8u,     /* Third phase of an emergency */
-  TRAJECTORY_EMERGENCY_2ND_TRANSLATION = 9u,  /* Fourth phase of an emergency */
-  TRAJECTORY_WAYPOINT_ACTION = 10u,           /* Action to do if needed */
-  TRAJECTORY_WAYPOINT_ACTION_WAIT = 11u,      /* Action waiting */
-} TrajectoryMgrWaypointState;         /* Enumeration used to select the mvt type */
 
 /******************************************************************************
    Static Functions Declarations
@@ -59,9 +44,10 @@ typedef enum
  ******************************************************************************/
 TrajectoryMgrWaypointState trajectoryMgrWaypointState_en_g;
 
-static bool trajectoryFinished_b = false;
-static uint8_t trajectoryIndex_u8 = 0;
+uint8_t trajectoryIndex_u8 = 0;
 static uint8_t nbMovement = 0;
+
+moveOrder_t moveOrderGoal_st_g;
 
 /******************************************************************************
    Functions Definitions
@@ -103,20 +89,42 @@ void TrajectoryBaseInit()
 
 void TrajectoryNewTrajectory()
 {
-  trajectoryFinished_b = false;
   trajectoryIndex_u8 = 0;
+}
+
+void TrajectoryNewMoveOrder(moveOrder_t moveOrder_st)
+{
+  /* Get the new move order, only if previous goal achieved, sets the goal */
+  moveOrderGoal_st_g.moveId_en = moveOrder_st.moveId_en;
+  moveOrderGoal_st_g.coordXMm_d = moveOrder_st.coordXMm_d;
+  moveOrderGoal_st_g.coordYMm_d = moveOrder_st.coordYMm_d;
+  moveOrderGoal_st_g.coordThetaDeg_d = moveOrder_st.coordThetaDeg_d;
+  moveOrderGoal_st_g.direction_b = moveOrder_st.direction_b;
+  moveOrderGoal_st_g.speed_d = moveOrder_st.speed_d;
+  moveOrderGoal_st_g.accel_d = moveOrder_st.accel_d;
+  moveOrderGoal_st_g.endState_en = moveOrder_st.endState_en;
+  moveOrderGoal_st_g.waitingTimeMs_u32 = moveOrder_st.waitingTimeMs_u32;
+  moveOrderGoal_st_g.obstacleSensorEnable_b = moveOrder_st.obstacleSensorEnable_b;
+  moveOrderGoal_st_g.actionId_en = moveOrder_st.actionId_en;
+  moveOrderGoal_st_g.actionIsWait_b = moveOrder_st.actionIsWait_b;
+  
+  /* Determine if a straight line is ok or not */
+  /* if not, determine waypoints in a file */
+  
+  /* if yes, go to goal */
+  trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_AIM;
 }
 
 /**
    @brief     This function define the differents trajectory
 
 
-   @param     colorSide (1.0 -> yellow, -1.0 -> blue)
+   @param     
 
    @result    none
 
 */
-uint8_t Trajectory(double colorSide)
+void Trajectory()
 {
   static double xMilliMeterActual = 0.0;
   static double yMilliMeterActual = 0.0;
@@ -129,6 +137,7 @@ uint8_t Trajectory(double colorSide)
   static bool   directionWaypoint_b = true;
   static bool resetTheta_b = false;
   static bool obstacleSensorEnable_b = true;
+  static PositionManagerStateEn endState_en;
   static uint32_t waitingTimeMs_u32 = 0;
   static ActionMgrIdEn actionId_en;
   static bool actionIsWait_b;
@@ -142,13 +151,7 @@ uint8_t Trajectory(double colorSide)
     Serial.print("[Time] ");
     Serial.print(MatchMgrGetElapsedTimeS());
     Serial.print("s");
-    Serial.print("Trajectory Index : ");
-    Serial.println(trajectoryIndex_u8);
-    Serial.print("Nombre movement : ");
-    Serial.println(nbMovement);
-    Serial.print("Trajectoire finie ? : ");
-    Serial.println(trajectoryFinished_b);
-    Serial.print("Waypoint state : ");
+    Serial.print(", Waypoint state : ");
 
     switch (trajectoryMgrWaypointState_en_g)
     {
@@ -188,6 +191,9 @@ uint8_t Trajectory(double colorSide)
       case TRAJECTORY_WAYPOINT_ACTION_WAIT:
         Serial.print("Action waiting");
         break;
+      case TRAJECTORY_WAYPOINT_REACHED:
+        Serial.print("Waypoint reached");
+        break;
       default:
         Serial.print("default");
         break;
@@ -195,240 +201,226 @@ uint8_t Trajectory(double colorSide)
     Serial.println();
   }
 
-  if (trajectoryIndex_u8 >= nbMovement)
+  switch (trajectoryMgrWaypointState_en_g)
   {
-    trajectoryFinished_b = true;
-  }
-  else
-  {
-    switch (trajectoryMgrWaypointState_en_g)
-    {
-      case TRAJECTORY_WAYPOINT_NONE:
-        if (TRAJECTORY_DEBUG)
-        {
-          Serial.println("No waypoint state");
-        }
+    case TRAJECTORY_WAYPOINT_NONE:
+      if (TRAJECTORY_DEBUG)
+      {
+        Serial.println("No waypoint state");
+      }
 
-      case TRAJECTORY_WAYPOINT_AIM:
-        /* First align with target */
-        /* Get the actual x y theta and computes the rotation and translation to do */
-        xMilliMeterActual = OdometryGetXMilliMeter();
-        yMilliMeterActual = OdometryGetYMilliMeter();
-        thetaDegActual = OdometryGetThetaRad() * RAD_TO_DEG;
+    case TRAJECTORY_WAYPOINT_AIM:
+      /* First align with target */
+      /* Get the actual x y theta and computes the rotation and translation to do */
+      xMilliMeterActual = OdometryGetXMilliMeter();
+      yMilliMeterActual = OdometryGetYMilliMeter();
+      thetaDegActual = OdometryGetThetaRad() * RAD_TO_DEG;
 
-        /* Prepare trajectory towards next waypoint */
-        switch (MatchMgrGetColor())
-        {
-          case MATCH_COLOR_NONE:
-            break;
+      /* Prepare trajectory towards next waypoint */
+      /* Todo : should not be necessary to have intermediate variables */
+      xMilliMeterWaypoint = moveOrderGoal_st_g.coordXMm_d;
+      yMilliMeterWaypoint = moveOrderGoal_st_g.coordYMm_d;
+      thetaDegWaypoint = moveOrderGoal_st_g.coordThetaDeg_d;
+      directionWaypoint_b = moveOrderGoal_st_g.direction_b;
+      obstacleSensorEnable_b = moveOrderGoal_st_g.obstacleSensorEnable_b;
+      endState_en = moveOrderGoal_st_g.endState_en;
+      waitingTimeMs_u32 = moveOrderGoal_st_g.waitingTimeMs_u32;
+      
+      actionId_en = moveOrderGoal_st_g.actionId_en;
+      actionIsWait_b = moveOrderGoal_st_g.actionIsWait_b;
+      
+      switch (MatchMgrGetColor())
+      {
+        case MATCH_COLOR_NONE:
+          break;
 
-          case MATCH_COLOR_YELLOW:
-            xMilliMeterWaypoint = trajectoryYellowPoseArray[trajectoryIndex_u8].x;
-            yMilliMeterWaypoint = trajectoryYellowPoseArray[trajectoryIndex_u8].y;
-            thetaDegWaypoint = trajectoryYellowPoseArray[trajectoryIndex_u8].theta;
-            directionWaypoint_b = trajectoryYellowPoseArray[trajectoryIndex_u8].direction;
-            obstacleSensorEnable_b = trajectoryYellowPoseArray[trajectoryIndex_u8].obstacleSensorEnable;
-            waitingTimeMs_u32 = trajectoryYellowPoseArray[trajectoryIndex_u8].waitingTimeMs_u32;
-            actionId_en = trajectoryYellowPoseArray[trajectoryIndex_u8].actionId_en;
-            actionIsWait_b = trajectoryYellowPoseArray[trajectoryIndex_u8].actionIsWait_b;
+        case MATCH_COLOR_YELLOW:
+          /*xMilliMeterWaypoint = trajectoryYellowPoseArray[trajectoryIndex_u8].x;
+          yMilliMeterWaypoint = trajectoryYellowPoseArray[trajectoryIndex_u8].y;
+          thetaDegWaypoint = trajectoryYellowPoseArray[trajectoryIndex_u8].theta;
+          directionWaypoint_b = trajectoryYellowPoseArray[trajectoryIndex_u8].direction;
+          obstacleSensorEnable_b = trajectoryYellowPoseArray[trajectoryIndex_u8].obstacleSensorEnable;
+          waitingTimeMs_u32 = trajectoryYellowPoseArray[trajectoryIndex_u8].waitingTimeMs_u32;
+          actionId_en = trajectoryYellowPoseArray[trajectoryIndex_u8].actionId_en;
+          actionIsWait_b = trajectoryYellowPoseArray[trajectoryIndex_u8].actionIsWait_b;*/
 
-            /* if (MatchMgrGetEventWaitforEndState() == true )
-            {
-              MatchMgrResetEventWaitforEndState();
-              Serial.println("Event Wait for End loaded");
-              xMilliMeterWaypoint = WaitingYellowPose_t.x;
-              yMilliMeterWaypoint = WaitingYellowPose_t.y;
-              thetaDegWaypoint = WaitingYellowPose_t.theta;
-              directionWaypoint_b = WaitingYellowPose_t.direction;
-              obstacleSensorEnable_b = WaitingYellowPose_t.obstacleSensorEnable;
-              waitingTimeMs_u32 = WaitingYellowPose_t.waitingTimeMs_u32;
-              actionId_en = WaitingYellowPose_t.actionId_en;
-              actionIsWait_b = WaitingYellowPose_t.actionIsWait_b;
-               nbMovement = 1;
-
-            }*/
-
-            if (MatchMgrGetEventEndzoneState() == true )
-            {
-              MatchMgrResetEventEndzoneState();
-              Serial.println("Event Wait for End loaded");
-              xMilliMeterWaypoint = EndZoneYellowPose_t.x;
-              yMilliMeterWaypoint = EndZoneYellowPose_t.y;
-              thetaDegWaypoint = EndZoneYellowPose_t.theta;
-              directionWaypoint_b = EndZoneYellowPose_t.direction;
-              obstacleSensorEnable_b = EndZoneYellowPose_t.obstacleSensorEnable;
-              waitingTimeMs_u32 = EndZoneYellowPose_t.waitingTimeMs_u32;
-              actionId_en = EndZoneYellowPose_t.actionId_en;
-              actionIsWait_b = EndZoneYellowPose_t.actionIsWait_b;
-              nbMovement = 1;
-            }
-            break;
-
-          case MATCH_COLOR_BLUE:
-            xMilliMeterWaypoint = trajectoryBluePoseArray[trajectoryIndex_u8].x;
-            yMilliMeterWaypoint = trajectoryBluePoseArray[trajectoryIndex_u8].y;
-            thetaDegWaypoint = trajectoryBluePoseArray[trajectoryIndex_u8].theta;
-            directionWaypoint_b = trajectoryBluePoseArray[trajectoryIndex_u8].direction;
-            obstacleSensorEnable_b = trajectoryBluePoseArray[trajectoryIndex_u8].obstacleSensorEnable;
-            waitingTimeMs_u32 = trajectoryBluePoseArray[trajectoryIndex_u8].waitingTimeMs_u32;
-            actionId_en = trajectoryBluePoseArray[trajectoryIndex_u8].actionId_en;
-            actionIsWait_b = trajectoryBluePoseArray[trajectoryIndex_u8].actionIsWait_b;
-
-            /* if (MatchMgrGetEventWaitforEndState() == true )
-            {
-              MatchMgrResetEventWaitforEndState();
-              Serial.println("Event Wait for End loaded");
-              xMilliMeterWaypoint = WaitingBluePose_t.x;
-              yMilliMeterWaypoint = WaitingBluePose_t.y;
-              thetaDegWaypoint = WaitingBluePose_t.theta;
-              directionWaypoint_b = WaitingBluePose_t.direction;
-              obstacleSensorEnable_b = WaitingBluePose_t.obstacleSensorEnable;
-              waitingTimeMs_u32 = WaitingBluePose_t.waitingTimeMs_u32;
-              actionId_en = WaitingBluePose_t.actionId_en;
-              actionIsWait_b = WaitingBluePose_t.actionIsWait_b;
-              nbMovement = 1;
-            }*/
-
-            if (MatchMgrGetEventEndzoneState() == true )
-            {
-              MatchMgrResetEventEndzoneState();
-              Serial.println("Event Wait for End loaded");
-              xMilliMeterWaypoint = EndZoneBluePose_t.x;
-              yMilliMeterWaypoint = EndZoneBluePose_t.y;
-              thetaDegWaypoint = EndZoneBluePose_t.theta;
-              directionWaypoint_b = EndZoneBluePose_t.direction;
-              obstacleSensorEnable_b = EndZoneBluePose_t.obstacleSensorEnable;
-              waitingTimeMs_u32 = EndZoneBluePose_t.waitingTimeMs_u32;
-              actionId_en = EndZoneBluePose_t.actionId_en;
-              actionIsWait_b = EndZoneBluePose_t.actionIsWait_b;
-              nbMovement = 1;
-            }
-            break;
-        }
-
-        /* Start or stop the obstacle sensor */
-        if (obstacleSensorEnable_b == true)
-        {
-          ObstacleSensorStart();
-        }
-        else
-        {
-          ObstacleSensorStop();
-        }
-
-        /* Compute angle and distance */
-        distanceWaypoint = pythagoraCalculation(xMilliMeterActual, yMilliMeterActual, xMilliMeterWaypoint, yMilliMeterWaypoint, true);
-        orientationWaypoint = pythagoraCalculation(xMilliMeterActual, yMilliMeterActual, xMilliMeterWaypoint, yMilliMeterWaypoint, false);
-
-        /* Forward move*/
-        if (directionWaypoint_b == true)
-        {
-          orientationToGoDeg_d = orientationWaypoint - thetaDegActual;
-          distanceToGoMm_d = distanceWaypoint;
-          orientationFinalToGoDeg_d = thetaDegWaypoint - orientationWaypoint; // necessary?
-        }
-        else /* Backward */
-        {
-          orientationToGoDeg_d = (orientationWaypoint - thetaDegActual) + 180.0;
-          distanceToGoMm_d = -distanceWaypoint;
-          orientationFinalToGoDeg_d = (thetaDegWaypoint - orientationWaypoint) - 180.0;
-        }
-
-        /* If rotation more than 180°, go the other way */
-        if (orientationToGoDeg_d > 180.0 )
-        {
-          orientationToGoDeg_d = orientationToGoDeg_d - 360.0;
-        }
-        /* If rotation less than -180°, go the other way */
-        if (orientationToGoDeg_d < -180.0 )
-        {
-          orientationToGoDeg_d = orientationToGoDeg_d + 360.0;
-        }
-
-        /* If rotation more than 180°, go the other way */
-        if (orientationFinalToGoDeg_d > 180.0 )
-        {
-          orientationFinalToGoDeg_d = orientationFinalToGoDeg_d - 360.0;
-        }
-        /* If rotation less than -180°, go the other way */
-        if (orientationFinalToGoDeg_d < -180.0 )
-        {
-          orientationFinalToGoDeg_d = orientationFinalToGoDeg_d + 360.0;
-        }
-
-        if (TRAJECTORY_DEBUG)
-        {
-          Serial.print(" [Aiming] I am at point x=");
-          Serial.print(xMilliMeterActual);
-          Serial.print("mm, y=");
-          Serial.print(yMilliMeterActual);
-          Serial.print("mm, theta=");
-          Serial.print(thetaDegActual);
-          Serial.print("° and I want to go to point x=");
-          Serial.print(xMilliMeterWaypoint);
-          Serial.print("mm, y=");
-          Serial.print(yMilliMeterWaypoint);
-          Serial.print("mm, theta=");
-          Serial.print(thetaDegWaypoint);
-          Serial.print("°. It is a ");
-          if (directionWaypoint_b == true)
-            Serial.print("forward move ");
-          else
-            Serial.print("backward move ");
-          if (thetaDegWaypoint == 361.0)
-            Serial.println("with no final alignement.");
-          else
-            Serial.println();
-          Serial.print("This means I need to rotate : ");
-          Serial.print(orientationToGoDeg_d);
-          Serial.print("°, to move : ");
-          Serial.print(distanceToGoMm_d);
-          Serial.print("mm and finally to rotate : ");
-          Serial.print(orientationFinalToGoDeg_d);
-          Serial.println("°.");
-        }
-
-        /* Do the aim */
-        PositionMgrGotoOrientationDegree(orientationToGoDeg_d, 1500.0);
-        /* Set the state to Go to */
-        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_GO_TO;
-        break;
-
-      case TRAJECTORY_WAYPOINT_GO_TO:
-        /* Then go to waypoint */
-        if (TRAJECTORY_DEBUG)
-        {
-          Serial.println("[Advance]");
-        }
-        /* Do the Go to */
-        PositionMgrGotoDistanceMilliMeter(distanceToGoMm_d, true, VITESSE_MAX);
-        /* Set the state to Rotation, if alignement is required */
-        if (thetaDegWaypoint != 361.0)
-        {
-          trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_ROTATION;
-        }
-        else
-        {
-          /* Set waiting state */
-          trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_SUPP_DELAY;
-
-          if (DEBUG_SIMULATION)
+          /* if (MatchMgrGetEventWaitforEndState() == true )
           {
-            OdometrySetXMilliMeter(xMilliMeterWaypoint);
-            OdometrySetYMilliMeter(yMilliMeterWaypoint);
-            OdometrySetThetaDeg((OdometryGetThetaRad() * 180 / PI) + orientationToGoDeg_d);
-          }
-        }
-        break;
+            MatchMgrResetEventWaitforEndState();
+            Serial.println("Event Wait for End loaded");
+            xMilliMeterWaypoint = WaitingYellowPose_t.x;
+            yMilliMeterWaypoint = WaitingYellowPose_t.y;
+            thetaDegWaypoint = WaitingYellowPose_t.theta;
+            directionWaypoint_b = WaitingYellowPose_t.direction;
+            obstacleSensorEnable_b = WaitingYellowPose_t.obstacleSensorEnable;
+            waitingTimeMs_u32 = WaitingYellowPose_t.waitingTimeMs_u32;
+            actionId_en = WaitingYellowPose_t.actionId_en;
+            actionIsWait_b = WaitingYellowPose_t.actionIsWait_b;
+              nbMovement = 1;
 
-      case TRAJECTORY_WAYPOINT_ROTATION:
-        /* Then align with target orientation */
-        if (TRAJECTORY_DEBUG)
-        {
-          Serial.println("[Final rotation]");
-        }
-        /* Do the Rotation */
-        PositionMgrGotoOrientationDegree(orientationFinalToGoDeg_d, VITESSE_MAX);
+          }*/
+
+          if (MatchMgrGetEventEndzoneState() == true )
+          {
+            MatchMgrResetEventEndzoneState();
+            Serial.println("Event Wait for End loaded");
+            xMilliMeterWaypoint = EndZoneYellowPose_t.x;
+            yMilliMeterWaypoint = EndZoneYellowPose_t.y;
+            thetaDegWaypoint = EndZoneYellowPose_t.theta;
+            directionWaypoint_b = EndZoneYellowPose_t.direction;
+            obstacleSensorEnable_b = EndZoneYellowPose_t.obstacleSensorEnable;
+            waitingTimeMs_u32 = EndZoneYellowPose_t.waitingTimeMs_u32;
+            actionId_en = EndZoneYellowPose_t.actionId_en;
+            actionIsWait_b = EndZoneYellowPose_t.actionIsWait_b;
+            nbMovement = 1;
+          }
+          break;
+
+        case MATCH_COLOR_BLUE:
+          /*xMilliMeterWaypoint = trajectoryBluePoseArray[trajectoryIndex_u8].x;
+          yMilliMeterWaypoint = trajectoryBluePoseArray[trajectoryIndex_u8].y;
+          thetaDegWaypoint = trajectoryBluePoseArray[trajectoryIndex_u8].theta;
+          directionWaypoint_b = trajectoryBluePoseArray[trajectoryIndex_u8].direction;
+          obstacleSensorEnable_b = trajectoryBluePoseArray[trajectoryIndex_u8].obstacleSensorEnable;
+          waitingTimeMs_u32 = trajectoryBluePoseArray[trajectoryIndex_u8].waitingTimeMs_u32;
+          actionId_en = trajectoryBluePoseArray[trajectoryIndex_u8].actionId_en;
+          actionIsWait_b = trajectoryBluePoseArray[trajectoryIndex_u8].actionIsWait_b;*/
+
+          /* if (MatchMgrGetEventWaitforEndState() == true )
+          {
+            MatchMgrResetEventWaitforEndState();
+            Serial.println("Event Wait for End loaded");
+            xMilliMeterWaypoint = WaitingBluePose_t.x;
+            yMilliMeterWaypoint = WaitingBluePose_t.y;
+            thetaDegWaypoint = WaitingBluePose_t.theta;
+            directionWaypoint_b = WaitingBluePose_t.direction;
+            obstacleSensorEnable_b = WaitingBluePose_t.obstacleSensorEnable;
+            waitingTimeMs_u32 = WaitingBluePose_t.waitingTimeMs_u32;
+            actionId_en = WaitingBluePose_t.actionId_en;
+            actionIsWait_b = WaitingBluePose_t.actionIsWait_b;
+            nbMovement = 1;
+          }*/
+
+          if (MatchMgrGetEventEndzoneState() == true )
+          {
+            MatchMgrResetEventEndzoneState();
+            Serial.println("Event Wait for End loaded");
+            xMilliMeterWaypoint = EndZoneBluePose_t.x;
+            yMilliMeterWaypoint = EndZoneBluePose_t.y;
+            thetaDegWaypoint = EndZoneBluePose_t.theta;
+            directionWaypoint_b = EndZoneBluePose_t.direction;
+            obstacleSensorEnable_b = EndZoneBluePose_t.obstacleSensorEnable;
+            waitingTimeMs_u32 = EndZoneBluePose_t.waitingTimeMs_u32;
+            actionId_en = EndZoneBluePose_t.actionId_en;
+            actionIsWait_b = EndZoneBluePose_t.actionIsWait_b;
+            nbMovement = 1;
+          }
+          break;
+      }
+
+      /* Start or stop the obstacle sensor */
+      if (obstacleSensorEnable_b == true)
+      {
+        ObstacleSensorStart();
+      }
+      else
+      {
+        ObstacleSensorStop();
+      }
+
+      /* Compute angle and distance */
+      distanceWaypoint = pythagoraCalculation(xMilliMeterActual, yMilliMeterActual, xMilliMeterWaypoint, yMilliMeterWaypoint, true);
+      orientationWaypoint = pythagoraCalculation(xMilliMeterActual, yMilliMeterActual, xMilliMeterWaypoint, yMilliMeterWaypoint, false);
+
+      /* Forward move*/
+      if (directionWaypoint_b == true)
+      {
+        orientationToGoDeg_d = orientationWaypoint - thetaDegActual;
+        distanceToGoMm_d = distanceWaypoint;
+        orientationFinalToGoDeg_d = thetaDegWaypoint - orientationWaypoint; // necessary?
+      }
+      else /* Backward */
+      {
+        orientationToGoDeg_d = (orientationWaypoint - thetaDegActual) + 180.0;
+        distanceToGoMm_d = -distanceWaypoint;
+        orientationFinalToGoDeg_d = (thetaDegWaypoint - orientationWaypoint) - 180.0;
+      }
+
+      /* If rotation more than 180°, go the other way */
+      if (orientationToGoDeg_d > 180.0 )
+      {
+        orientationToGoDeg_d = orientationToGoDeg_d - 360.0;
+      }
+      /* If rotation less than -180°, go the other way */
+      if (orientationToGoDeg_d < -180.0 )
+      {
+        orientationToGoDeg_d = orientationToGoDeg_d + 360.0;
+      }
+
+      /* If rotation more than 180°, go the other way */
+      if (orientationFinalToGoDeg_d > 180.0 )
+      {
+        orientationFinalToGoDeg_d = orientationFinalToGoDeg_d - 360.0;
+      }
+      /* If rotation less than -180°, go the other way */
+      if (orientationFinalToGoDeg_d < -180.0 )
+      {
+        orientationFinalToGoDeg_d = orientationFinalToGoDeg_d + 360.0;
+      }
+
+      if (TRAJECTORY_DEBUG)
+      {
+        Serial.print(" [Aiming] I am at point x=");
+        Serial.print(xMilliMeterActual);
+        Serial.print("mm, y=");
+        Serial.print(yMilliMeterActual);
+        Serial.print("mm, theta=");
+        Serial.print(thetaDegActual);
+        Serial.print("° and I want to go to point x=");
+        Serial.print(xMilliMeterWaypoint);
+        Serial.print("mm, y=");
+        Serial.print(yMilliMeterWaypoint);
+        Serial.print("mm, theta=");
+        Serial.print(thetaDegWaypoint);
+        Serial.print("°. It is a ");
+        if (directionWaypoint_b == true)
+          Serial.print("forward move ");
+        else
+          Serial.print("backward move ");
+        if (thetaDegWaypoint == 361.0)
+          Serial.println("with no final alignement.");
+        else
+          Serial.println();
+        Serial.print("This means I need to rotate : ");
+        Serial.print(orientationToGoDeg_d);
+        Serial.print("°, to move : ");
+        Serial.print(distanceToGoMm_d);
+        Serial.print("mm and finally to rotate : ");
+        Serial.print(orientationFinalToGoDeg_d);
+        Serial.println("°.");
+      }
+
+      /* Do the aim */
+      PositionMgrGotoOrientationDegree(orientationToGoDeg_d, moveOrderGoal_st_g.speed_d);
+      /* Set the state to Go to */
+      trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_GO_TO;
+      break;
+
+    case TRAJECTORY_WAYPOINT_GO_TO:
+      /* Then go to waypoint */
+      if (TRAJECTORY_DEBUG)
+      {
+        Serial.println("[Advance]");
+      }
+      /* Do the Go to */
+      PositionMgrGotoDistanceMilliMeter(distanceToGoMm_d, true, moveOrderGoal_st_g.speed_d);
+      /* Set the state to Rotation, if alignement is required */
+      if (thetaDegWaypoint != 361.0)
+      {
+        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_ROTATION;
+      }
+      else
+      {
         /* Set waiting state */
         trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_SUPP_DELAY;
 
@@ -436,123 +428,155 @@ uint8_t Trajectory(double colorSide)
         {
           OdometrySetXMilliMeter(xMilliMeterWaypoint);
           OdometrySetYMilliMeter(yMilliMeterWaypoint);
-          OdometrySetThetaDeg(thetaDegWaypoint);
+          OdometrySetThetaDeg((OdometryGetThetaRad() * 180 / PI) + orientationToGoDeg_d);
         }
-        break;
-        
-      case TRAJECTORY_WAYPOINT_SUPP_DELAY:
-        /* Test if it needs to wait */
-        if (waitingTimeMs_u32 != 0)
-        {
-          MatchMgrSetWaitingTimer(waitingTimeMs_u32);
-        }
-        if ( actionId_en != ACTION_MGR_ID_NONE)
-        {
-          trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_ACTION;
-        }
-        else
-        {
-          /* Set the state to next point */
-          trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_AIM;
-          trajectoryIndex_u8++;
-        }
-        break;
+      }
+      break;
+
+    case TRAJECTORY_WAYPOINT_ROTATION:
+      /* Then align with target orientation */
+      if (TRAJECTORY_DEBUG)
+      {
+        Serial.println("[Final rotation]");
+      }
+      /* Do the Rotation */
+      PositionMgrGotoOrientationDegree(orientationFinalToGoDeg_d, moveOrderGoal_st_g.speed_d);
+      /* Set waiting state */
+      trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_SUPP_DELAY;
+
+      if (DEBUG_SIMULATION)
+      {
+        OdometrySetXMilliMeter(xMilliMeterWaypoint);
+        OdometrySetYMilliMeter(yMilliMeterWaypoint);
+        OdometrySetThetaDeg(thetaDegWaypoint);
+      }
+      break;
       
-      case TRAJECTORY_WAYPOINT_ACTION:
-        if (TRAJECTORY_DEBUG)
-        {
-          Serial.println("[Action to do?]");
-        }
-        /* Do the action with wait or not */
-        ActionMgrSetNextAction(actionId_en, actionIsWait_b);
+    case TRAJECTORY_WAYPOINT_SUPP_DELAY:
+      /* Test if it needs to wait */
+      if (waitingTimeMs_u32 != 0)
+      {
+        MatchMgrSetWaitingTimer(waitingTimeMs_u32);
+      }
+      if ( actionId_en != ACTION_MGR_ID_NONE)
+      {
+        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_ACTION;
+      }
+      else
+      {
         /* Set the state to next point */
-        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_ACTION_WAIT;
-        break;
+        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_REACHED;
+      }
+      break;
+    
+    case TRAJECTORY_WAYPOINT_ACTION:
+      if (TRAJECTORY_DEBUG)
+      {
+        Serial.println("[Action to do?]");
+      }
+      /* Do the action with wait or not */
+      ActionMgrSetNextAction(actionId_en, actionIsWait_b);
+      /* Set the state to next point */
+      trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_ACTION_WAIT;
+      break;
 
-      case TRAJECTORY_WAYPOINT_ACTION_WAIT:
+    case TRAJECTORY_WAYPOINT_ACTION_WAIT:
+      if (TRAJECTORY_DEBUG)
+      {
+        Serial.println("[Action wait?]");
+      }
+      /* Wait for the action_mgr to finish */
+      if ( ActionMgrGetState() == ACTION_MGR_STATE_DONE )
+      {
+        /* Set the state to next point */
+        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_REACHED;
+      }
+      break;
+
+    case TRAJECTORY_EMERGENCY_WAIT:
+      if (TRAJECTORY_DEBUG)
+      {
+        Serial.println("[Emergency wait]");
+      }
+      /* Should wait a few second, re-test obstacle */
+      if ( ObstacleSensorDetected() == false)
+      {
         if (TRAJECTORY_DEBUG)
         {
-          Serial.println("[Action wait?]");
+          Serial.println("[No more obstacle]");
         }
-        /* Wait for the action_mgr to finish */
-        if ( ActionMgrGetState() == ACTION_MGR_STATE_DONE )
-        {
-          /* Set the state to next point */
-          trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_AIM;
-          trajectoryIndex_u8++;
-        }
-        break;
-
-      case TRAJECTORY_EMERGENCY_WAIT:
-        if (TRAJECTORY_DEBUG)
-        {
-          Serial.println("[Emergency wait]");
-        }
-        /* Should wait a few second, re-test obstacle */
-        if ( ObstacleSensorDetected() == false)
-        {
-          if (TRAJECTORY_DEBUG)
-          {
-            Serial.println("[No more obstacle]");
-          }
-          /* No more, re load waypoint */
-          trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_AIM;
-        }
-        else
-        {
-          /* Still here, next state of emergency */
-          //trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_1ST_ROTATION;
-          /* For now, we will wait only */
-          trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_WAIT;
-        }
-        break;
-
-      case TRAJECTORY_EMERGENCY_1ST_ROTATION:
-        if (TRAJECTORY_DEBUG)
-        {
-          Serial.println("[Emergency move]");
-        }
-        /* Do not return in emergency */
-        ObstacleSensorStop();
-        /* Rotation */
-        PositionMgrGotoOrientationDegree(colorSide * TRAJECTORY_EMERGENCY_1ST_ROTATION_DEG, VITESSE_SLOW);
-        /* Next state of emergency */
-        trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_1ST_TRANSLATION;
-        break;
-
-      case TRAJECTORY_EMERGENCY_1ST_TRANSLATION:
-        /* Reenable */
-        ObstacleSensorStart();
-        /* Translation */
-        PositionMgrGotoDistanceMilliMeter(TRAJECTORY_EMERGENCY_1ST_TRANSLATION_MM, true, VITESSE_SLOW);
-        /* Return to load actual point */
-        trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_2ND_ROTATION;
-        break;
-
-      case TRAJECTORY_EMERGENCY_2ND_ROTATION:
-        /* Rotation inverse */
-        PositionMgrGotoOrientationDegree(colorSide * (-TRAJECTORY_EMERGENCY_2ND_ROTATION_DEG), VITESSE_SLOW);
-        /* Next state of emergency */
-        trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_2ND_TRANSLATION;
-        break;
-
-      case TRAJECTORY_EMERGENCY_2ND_TRANSLATION:
-        /* Translation */
-        PositionMgrGotoDistanceMilliMeter(TRAJECTORY_EMERGENCY_2ND_TRANSLATION_MM, true, VITESSE_SLOW);
-        /* Return to load actual point */
+        /* No more, re load waypoint */
         trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_AIM;
-        break;
+      }
+      else
+      {
+        /* Still here, next state of emergency */
+        //trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_1ST_ROTATION;
+        /* For now, we will wait only */
+        trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_WAIT;
+      }
+      break;
 
-      default:
-        if (TRAJECTORY_DEBUG)
-        {
-          Serial.println("No waypoint state");
+    case TRAJECTORY_EMERGENCY_1ST_ROTATION:
+      if (TRAJECTORY_DEBUG)
+      {
+        Serial.println("[Emergency move]");
+      }
+      /* Get color to determine the emergency rotation sign*/
+      double colorSide;
+      if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
+      {
+        colorSide = 1.0;
+        if (COLOR_DEBUG) {
+          Serial.print("colorSide Blue :");
+          Serial.println(colorSide);
         }
-        break;
-    }
-  }
+      }
+      else
+      {
+        colorSide = -1.0;
+        if (COLOR_DEBUG) {
+          Serial.print("colorSide Yellow:");
+          Serial.println(colorSide);
+        }
+      }
+      /* Do not return in emergency */
+      ObstacleSensorStop();
+      /* Rotation */
+      PositionMgrGotoOrientationDegree(colorSide * TRAJECTORY_EMERGENCY_1ST_ROTATION_DEG, VITESSE_SLOW);
+      /* Next state of emergency */
+      trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_1ST_TRANSLATION;
+      break;
 
-  return trajectoryIndex_u8;
+    case TRAJECTORY_EMERGENCY_1ST_TRANSLATION:
+      /* Reenable */
+      ObstacleSensorStart();
+      /* Translation */
+      PositionMgrGotoDistanceMilliMeter(TRAJECTORY_EMERGENCY_1ST_TRANSLATION_MM, true, VITESSE_SLOW);
+      /* Return to load actual point */
+      trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_2ND_ROTATION;
+      break;
+
+    case TRAJECTORY_EMERGENCY_2ND_ROTATION:
+      /* Rotation inverse */
+      PositionMgrGotoOrientationDegree(colorSide * (-TRAJECTORY_EMERGENCY_2ND_ROTATION_DEG), VITESSE_SLOW);
+      /* Next state of emergency */
+      trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_2ND_TRANSLATION;
+      break;
+
+    case TRAJECTORY_EMERGENCY_2ND_TRANSLATION:
+      /* Translation */
+      PositionMgrGotoDistanceMilliMeter(TRAJECTORY_EMERGENCY_2ND_TRANSLATION_MM, true, VITESSE_SLOW);
+      /* Return to load actual point */
+      trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_AIM;
+      break;
+
+    case TRAJECTORY_WAYPOINT_REACHED:
+      break;
+
+    default:
+      break;
+  }
 }
 
 /**
@@ -615,6 +639,12 @@ void TrajectoryMgrUpdate(bool timeMeasure_b)
   }
 }
 
+TrajectoryMgrWaypointState TrajectoryMgrGetState()
+{
+  return trajectoryMgrWaypointState_en_g;
+}
+
+
 void TrajectoryMgrCalibTrajectory()
 {
   static uint8_t trajectoryIndex_u8 = 0;
@@ -674,38 +704,6 @@ void TrajectoryMgrCalibTrajectory()
 void TrajectoryMgrMainTrajectory()
 {
   static uint8_t trajectoryIndex_u8 = 0;
-  double colorSide;
-
-  switch (MatchMgrGetColor())
-  {
-    case MATCH_COLOR_NONE:
-      if (COLOR_DEBUG) {
-        Serial.println("Erreur de couleur");
-      }
-      break;
-
-    case MATCH_COLOR_BLUE:
-      colorSide = 1.0;
-      if (COLOR_DEBUG) {
-        Serial.println("Facteur de couleur bleue:");
-        Serial.println(colorSide);
-      }
-      break;
-
-    case MATCH_COLOR_YELLOW:
-      colorSide = -1.0;
-      if (COLOR_DEBUG) {
-        Serial.println("Facteur de couleur jaune:");
-        Serial.println(colorSide);
-      }
-      break;
-
-    default:
-      if (COLOR_DEBUG) {
-        Serial.println("Pas de couleur");
-      }
-      break;
-  }
 
   /* According to the robot state, wait, go to next position or do evasion */
   switch (PositionMgrGetState())
@@ -730,44 +728,7 @@ void TrajectoryMgrMainTrajectory()
         PositionMgrSetEmergencyState(false);
         ObstacleSensorStart();
       }
-      Trajectory(colorSide);
-      break;
-    default:
-      break;
-  }
-}
-
-/**
-   @brief     This function makes the robot follow the match trajectory.
-
-
-   @param     none
-
-   @result    none
-
-*/
-void TrajectoryMgrMatchTrajectory()
-{
-  /* According to the position mgr state, wait, go to next position or do evasion */
-  switch (PositionMgrGetState())
-  {
-    case POSITION_STATE_NONE:
-      /* No state */
-      //Serial.println("No state");
-      break;
-    case POSITION_STATE_MOVING:
-      /* Nothing to do */
-      //Serial.println("Moving");
-      break;
-    case POSITION_STATE_STOPPED:
-      /* Next move */
-      //Serial.println("Next move");
-      // TODO if new move exists, load next move
-      break;
-    case POSITION_STATE_EMERGENCY_ACTIVATED:
-      /* What to do ?*/
-      Serial.println("Emergency in trajectory_mgr");
-      // TODO According to actual position, target position and obstacle, compute new intermediate target.
+      Trajectory();
       break;
     default:
       break;
@@ -1033,7 +994,9 @@ void TrajectoryCalibrateBorder(uint8_t trajectoryIndex_u8)
         // OdometrySetThetaDeg(-90.0);
 
         trajectoryFinished_b = true;
+        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_REACHED;
         MatchMgrSetState(MATCH_STATE_READY);
+
         if (DEBUG_SIMULATION)
         {
           if ( MatchMgrGetColor() == MATCH_COLOR_YELLOW)
@@ -1072,34 +1035,34 @@ void TrajectoryCalibrateBorder(uint8_t trajectoryIndex_u8)
    Private functions definitions
  ******************************************************************************/
 
-bool Push(WaypointPile_t **wpPile, pose_t pose_st)
+bool Push(WaypointPile_t **wpPile, moveOrder_t moveOrder_st)
 {
   bool result_b = false;
 
   WaypointPile_t *element = (WaypointPile_t*)malloc(sizeof(WaypointPile_t));
   if(element) 
     result_b = true;     /* Si l'allocation a reussi. */
-  element->pose_st = pose_st;
+  element->moveOrder_st = moveOrder_st;
   element->prec = *wpPile;
   *wpPile = element;     /* Le pointeur pointe sur le dernier élément. */
 
   return result_b;
 }
 
-pose_t Pop(WaypointPile_t **wpPile)
+moveOrder_t Pop(WaypointPile_t **wpPile)
 {
-  pose_t pose_st;
+  moveOrder_t moveOrder_st;
   WaypointPile_t *tmp;
   //if(!*wpPile) 
     //return -1;     /* Retourne -1 si la pile est vide. */
   tmp = (*wpPile)->prec;
-  pose_st = (*wpPile)->pose_st;
+  moveOrder_st = (*wpPile)->moveOrder_st;
   free(*wpPile);
   *wpPile = tmp;       /* Le pointeur pointe sur le dernier élément. */
-  return pose_st;     /* Retourne la valeur soutirée de la pile. */
+  return moveOrder_st;     /* Retourne la valeur soutirée de la pile. */
 }
 
-bool WaypointFile(WaypointPile_t **wpFile, pose_t pose_st)
+bool WaypointFile(WaypointPile_t **wpFile, moveOrder_t moveOrder_st)
 {
   bool result_b = false;
 
@@ -1107,7 +1070,7 @@ bool WaypointFile(WaypointPile_t **wpFile, pose_t pose_st)
   if(element) 
     result_b = true;     /* Si l'allocation a reussi. */
 
-  element->pose_st = pose_st;
+  element->moveOrder_st = moveOrder_st;
   element->prec = NULL;
 
   if(*wpFile != NULL)
@@ -1131,15 +1094,15 @@ bool WaypointFile(WaypointPile_t **wpFile, pose_t pose_st)
   return result_b;
 }
 
-pose_t WaypointUnFile(WaypointPile_t **wpFile)
+moveOrder_t WaypointUnFile(WaypointPile_t **wpFile)
 {
-  pose_t poseUnfiled_st;
+  moveOrder_t poseUnfiled_st;
 
   /* On vérifie s'il y a quelque chose à défiler */
   if ((*wpFile)->prec != NULL)
   {
     WaypointPile_t *elementDefile = (*wpFile)->prec;
-    poseUnfiled_st = elementDefile->pose_st;
+    poseUnfiled_st = elementDefile->moveOrder_st;
     (*wpFile)->prec = elementDefile->prec;
     free(elementDefile);
   }
@@ -1173,22 +1136,32 @@ void View(WaypointPile_t *wpPile)
   uint8_t nb_u8 = 0;
   while(wpPile != NULL)
   {
-    Serial.print("RobotMgr|Pile Pose nb :");
+    Serial.print("RobotMgr|Pile Move Order nb :");
     Serial.print(nb_u8);
+    Serial.print(", move Id :");
+    Serial.print(wpPile->moveOrder_st.moveId_en);
     Serial.print(", x : ");
-    Serial.print(wpPile->pose_st.x);
+    Serial.print(wpPile->moveOrder_st.coordXMm_d);
     Serial.print(", y : ");
-    Serial.print(wpPile->pose_st.y);
+    Serial.print(wpPile->moveOrder_st.coordYMm_d);
     Serial.print(", angle : ");
-    Serial.print(wpPile->pose_st.theta);
-    Serial.print(", orientation/resetTheta : ");
-    Serial.print(wpPile->pose_st.resetTheta);
+    Serial.print(wpPile->moveOrder_st.coordThetaDeg_d);
     Serial.print(", direction : ");
-    Serial.print(wpPile->pose_st.direction);
+    Serial.print(wpPile->moveOrder_st.direction_b);
+    Serial.print(", speed : ");
+    Serial.print(wpPile->moveOrder_st.speed_d);
+    Serial.print(", accel : ");
+    Serial.print(wpPile->moveOrder_st.accel_d);
+    Serial.print(", endState : ");
+    Serial.print(wpPile->moveOrder_st.endState_en);
+    Serial.print(", pause : ");
+    Serial.print(wpPile->moveOrder_st.waitingTimeMs_u32);
+    Serial.print(", obstacle : ");
+    Serial.print(wpPile->moveOrder_st.obstacleSensorEnable_b);
     Serial.print(", action : ");
-    Serial.print(wpPile->pose_st.actionId_en);
+    Serial.print(wpPile->moveOrder_st.actionId_en);
     Serial.print(", wait end action : ");
-    Serial.print(wpPile->pose_st.actionIsWait_b);
+    Serial.print(wpPile->moveOrder_st.actionIsWait_b);
     Serial.println();
     nb_u8++;
     wpPile = wpPile->prec;

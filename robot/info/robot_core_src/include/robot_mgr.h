@@ -1,6 +1,8 @@
 #ifndef robot_mgr_h_
 #define robot_mgr_h_
 
+#include "trajectory_mgr.h"
+
 /******************************************************************************
    Constants and Macros
  ******************************************************************************/
@@ -13,7 +15,7 @@
    Function Declarations
  ******************************************************************************/
 void RobotMgrInit();
-void RobotMgrUpdate();
-bool RobotMgrLoadConfiguration(const char* filename);
+void RobotMgrUpdate(bool timeMeasure_b);
+moveOrder_t * RobotMgrLoadConfiguration(String filename_str, String color_str, uint8_t * nbPoint_pu8);
 
 #endif
