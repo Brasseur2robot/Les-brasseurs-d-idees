@@ -10,6 +10,7 @@
 #include "action_mgr.h"
 #include "actuator_dxl.h"
 #include "color_sensor.h"
+#include "led.h"
 #include "match_mgr.h"
 #include "position_mgr.h"
 #include "servo_board.h"
@@ -562,6 +563,8 @@ void ActionMgrUpdate(bool timeMeasure_b)
       default:
         break;
     }
+    
+    LedSetActionState(actionMgrState_en_g);
 
     /* Measure execution time if needed */
     if (timeMeasure_b)

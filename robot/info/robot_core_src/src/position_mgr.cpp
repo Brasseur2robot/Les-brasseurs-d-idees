@@ -293,6 +293,7 @@ void PositionMgrUpdate(bool timeMeasure_b) {
               positionMgrState_en_g = POSITION_STATE_STOPPED;
               positionTimeOutCount_u8 = 0;
               //Serial.println("Timeout reached");
+              LedSetPositionState(positionMgrState_en_g);
               
               /* Both ramp should finish, robot should stay controlled at current pos */
               PositionMgrStop();
@@ -350,7 +351,6 @@ void PositionMgrUpdate(bool timeMeasure_b) {
 
     if ( ((positionMgrMvtType_en_g == MVT_TYPE_DISTANCE) && (BlockDetectorGetState(&blockDetectorDistance_st_g) == true)) || ((positionMgrMvtType_en_g == MVT_TYPE_ORIENTATION) && (BlockDetectorGetState(&blockDetectorOrientation_st_g) == true)) )
     {
-      LedSetError(ERROR_SERVO_BOARD, true);
       positionMgrState_en_g = POSITION_STATE_BLOCKED;
       
       /* Both ramp should finish, robot should stay controlled at current pos */
@@ -358,10 +358,6 @@ void PositionMgrUpdate(bool timeMeasure_b) {
       PositionMgrStart();
 
       /* TODO make the posMgr stay at blocked state until unblocked from trajectory */
-    }
-    else
-    {
-      LedSetError(ERROR_SERVO_BOARD, false);
     }
 
     /* Update Led */

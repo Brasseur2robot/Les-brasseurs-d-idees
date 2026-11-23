@@ -4,6 +4,7 @@
 #include <Arduino.h>
 #include <Adafruit_AW9523.h>
 #include "config.h"
+#include "led.h"
 
 /******************************************************************************
    Constants and Macros
@@ -38,10 +39,12 @@ void IoExpanderInit() {
   if (aw.begin(IO_EXPANDER_ADD) == false)
   {
     Serial.print("Failed");
+    LedSetError(ERROR_IO_EXP, false);
   }
   else
   {
     Serial.println("OK");
+    LedSetError(ERROR_IO_EXP, true);
   }
   aw.pinMode(IOX_GRAB_END_STOP, INPUT);
   aw.pinMode(IOX_SD_CS, OUTPUT);

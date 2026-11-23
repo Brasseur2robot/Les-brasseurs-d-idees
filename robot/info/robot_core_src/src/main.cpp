@@ -64,15 +64,15 @@ void setup() {
   /* Init de tous les modules */
   Serial.println();
   Serial.println("Init Robot Core Brd");
+  LedInit();
   ActionMgrInit();
   //ActuatorInit();
   //ComWifiInit(false);
   ComWifiInit();
   ControllerInit(false);
-  ColorSensorInit();
+  //ColorSensorInit();
   EepromInit();
   IoExpanderInit();
-  LedInit();
   MatchMgrInit();
   MotorInit();
   ObstacleSensorInit();
@@ -94,7 +94,7 @@ void loop() {
   ActionMgrUpdate(DEBUG_TIME);
   //  ActuatorUpdate(DEBUG_TIME);
   ActuatorDxlUpdate(DEBUG_TIME);
-  ColorSensorUpdate(DEBUG_TIME);
+  //ColorSensorUpdate(DEBUG_TIME);
   ControllerUpdate(DEBUG_TIME);
   IhmUpdate(DEBUG_TIME);
   LedUpdate(DEBUG_TIME);

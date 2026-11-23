@@ -211,40 +211,48 @@ void LedSetError(int errorCode, bool set_b)
 
   switch (errorCode)
   {
-    case ERROR_WIFI:
-      pixels.setPixelColor(1, color_u32);
-      break;
-
-    case ERROR_DXL:
-      pixels.setPixelColor(2, color_u32);
+    case ERROR_IO_EXP:
+      pixels.setPixelColor(ERROR_IO_EXP, color_u32);
       break;
 
     case ERROR_SERVO_BOARD:
-      pixels.setPixelColor(3, color_u32);
-      break;
-
-    case ERROR_IO_EXP:
-      pixels.setPixelColor(4, color_u32);
-      break;
- 
-    case ERROR_COLOR_SENSOR:
-      pixels.setPixelColor(5, color_u32);
+      pixels.setPixelColor(ERROR_SERVO_BOARD, color_u32);
       break;
 
     case ERROR_IHM:
-      pixels.setPixelColor(6, color_u32);
+      pixels.setPixelColor(ERROR_IHM, color_u32);
       break;
 
     case ERROR_SD_CARD:
-      pixels.setPixelColor(7, color_u32);
+      pixels.setPixelColor(ERROR_SD_CARD, color_u32);
+      break;
+ 
+    case ERROR_DXL:
+      pixels.setPixelColor(ERROR_DXL, color_u32);
+      break;
+
+    case ERROR_CONTROLLER:
+      pixels.setPixelColor(ERROR_CONTROLLER, color_u32);
+      break;
+
+    case ERROR_SOUND:
+      pixels.setPixelColor(ERROR_SOUND, color_u32);
       break;
     
-    case ERROR_SOUND:
-      pixels.setPixelColor(8, color_u32);
+    case ERROR_POSITION_MGR:
+      pixels.setPixelColor(ERROR_POSITION_MGR, color_u32);
+      break;
+
+    case ERROR_ACTION_MGR:
+      pixels.setPixelColor(ERROR_ACTION_MGR, color_u32);
       break;
 
     case ERROR_LIDAR:
-      pixels.setPixelColor(10, color_u32);
+      pixels.setPixelColor(ERROR_LIDAR, color_u32);
+      break;
+
+    case ERROR_WIFI:
+      pixels.setPixelColor(ERROR_WIFI, color_u32);
       break;
 
     default:
@@ -270,6 +278,12 @@ void LedSetPositionState(int stateCode)
     case POSITION_STATE_STOPPED:
       color_u32 = pixels.Color(0, 150, 0);
       break;
+    
+    case POSITION_STATE_BLOCKED:
+      color_u32 = pixels.Color(150, 35, 0);
+
+    case POSITION_STATE_TIMEOUT:
+      color_u32 = pixels.Color(138,43,226);
 
     case POSITION_STATE_EMERGENCY_ACTIVATED:
       color_u32 = pixels.Color(150, 0, 0);
@@ -280,7 +294,42 @@ void LedSetPositionState(int stateCode)
       break;  
   }
 
-  pixels.setPixelColor(9, color_u32);
+  pixels.setPixelColor(ERROR_POSITION_MGR, color_u32);
+  pixels.show();
+}
+
+void LedSetActionState(ActionMgrStateEn state_en)
+{
+  uint32_t color_u32;
+
+  switch (state_en)
+  {
+    case ACTION_MGR_STATE_NONE:
+      color_u32 = pixels.Color(0, 0, 0);
+      break;
+    
+    case ACTION_MGR_STATE_NEXT_STEP:
+      color_u32 = pixels.Color(150, 80, 0);
+      break;
+    
+    case ACTION_MGR_STATE_WAITING:
+      color_u32 = pixels.Color(150, 80, 0);
+      break;
+    
+    case ACTION_MGR_STATE_SUPP_DELAY:
+      color_u32 = pixels.Color(138,43,226);
+      break;
+
+    case ACTION_MGR_STATE_DONE:
+      color_u32 = pixels.Color(0, 150, 0);
+      break;
+
+    default:
+      color_u32 = pixels.Color(0, 0, 0);
+      break;  
+  }
+
+  pixels.setPixelColor(ERROR_ACTION_MGR, color_u32);
   pixels.show();
 }
 

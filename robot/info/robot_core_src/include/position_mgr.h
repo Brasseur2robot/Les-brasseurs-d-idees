@@ -13,6 +13,7 @@ typedef enum
   POSITION_STATE_STOPPED = 2u,      /* Position manager finished his move, ready for antother one */
   POSITION_STATE_EMERGENCY_ACTIVATED = 3u, /* Position manager swap to the emergency trajectory */
   POSITION_STATE_BLOCKED = 4u,      /* Position manager detected a blockage */
+  POSITION_STATE_TIMEOUT = 5u,      /* Position mgr in timeout */
 } PositionManagerStateEn;           /* Enumeration used to select the position manager state */
 
 typedef struct PoseStruct {
