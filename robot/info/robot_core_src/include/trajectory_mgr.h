@@ -7,23 +7,24 @@ typedef enum
   TRAJECTORY_WAYPOINT_AIM = 1u,               /* First aim towards waypoint */
   TRAJECTORY_WAYPOINT_GO_TO = 2u,             /* Then go to waypoint */
   TRAJECTORY_WAYPOINT_ROTATION = 3u,          /* Then final orientation */
-  TRAJECTORY_WAYPOINT_SUPP_DELAY = 4u,        /* If wanted, wait on destination */
-  TRAJECTORY_EMERGENCY_WAIT = 5u,             /* Emergency wait */
-  TRAJECTORY_EMERGENCY_1ST_ROTATION = 6u,     /* First phase of an emergency */
-  TRAJECTORY_EMERGENCY_1ST_TRANSLATION = 7u,  /* Second phase of an emergency */
-  TRAJECTORY_EMERGENCY_2ND_ROTATION = 8u,     /* Third phase of an emergency */
-  TRAJECTORY_EMERGENCY_2ND_TRANSLATION = 9u,  /* Fourth phase of an emergency */
-  TRAJECTORY_WAYPOINT_ACTION = 10u,           /* Action to do if needed */
-  TRAJECTORY_WAYPOINT_ACTION_WAIT = 11u,      /* Action waiting */
-  TRAJECTORY_WAYPOINT_REACHED = 12u,          /* When goal reached */
+  TRAJECTORY_WAYPOINT_END_STATE = 4u,         /* Then wait for end state */
+  TRAJECTORY_WAYPOINT_SUPP_DELAY = 5u,        /* If wanted, wait on destination */
+  TRAJECTORY_EMERGENCY_WAIT = 6u,             /* Emergency wait */
+  TRAJECTORY_EMERGENCY_1ST_ROTATION = 7u,     /* First phase of an emergency */
+  TRAJECTORY_EMERGENCY_1ST_TRANSLATION = 8u,  /* Second phase of an emergency */
+  TRAJECTORY_EMERGENCY_2ND_ROTATION = 9u,     /* Third phase of an emergency */
+  TRAJECTORY_EMERGENCY_2ND_TRANSLATION = 10u, /* Fourth phase of an emergency */
+  TRAJECTORY_WAYPOINT_ACTION = 11u,           /* Action to do if needed */
+  TRAJECTORY_WAYPOINT_ACTION_WAIT = 12u,      /* Action waiting */
+  TRAJECTORY_WAYPOINT_REACHED = 13u,          /* When goal reached */
 } TrajectoryMgrWaypointState;         /* Enumeration used to select the mvt type */
 
 typedef enum
 {
   MOVEMENT_ID_NONE = 0u,                  /* No id */
   MOVEMENT_ID_ABSOLUTE = 1u,              /* Movement absolute (x, y, theta) */
-  MOVEMENT_ID_RELATIVE_DISTANCE = 2u,     /* Movement Relative to actual pose in distance */
-  MOVEMENT_ID_RELATIVE_ORIENTATION = 3u,  /* Movement Relative to actual pose in orientation */
+  MOVEMENT_ID_RELATIVE = 2u,              /* Movement relative to actual pose */
+  MOVEMENT_ID_RESET_COORD = 3u,           /* Reset coord values */
 } MovementIdEn;                           /* Enumeration used to select the movement id */
 
 typedef struct MoveOrderStruct {
@@ -51,16 +52,15 @@ typedef struct WaypointPile_t
  * Function Declarations
  ******************************************************************************/
 void TrajectoryMgrInit();
-void TrajectoryBaseInit();
-void TrajectoryNewTrajectory();
+//void TrajectoryNewTrajectory();
 void TrajectoryNewMoveOrder(moveOrder_t moveOrder_st);
 void Trajectory();
 void TrajectoryMgrUpdate(bool timeMeasure_b);
 TrajectoryMgrWaypointState TrajectoryMgrGetState();
-void TrajectoryMgrCalibTrajectory();
-void TrajectoryMgrMainTrajectory();
+//void TrajectoryMgrCalibTrajectory();
+//void TrajectoryMgrMainTrajectory();
 void TrajectoryCalibrateSquare(uint8_t trajectoryIndex_u8, double squareSizeM_d);
-void TrajectoryCalibrateBorder(uint8_t trajectoryIndex_u8);
+//void TrajectoryCalibrateBorder(uint8_t trajectoryIndex_u8);
 void TrajectoryCalibrateRotation(double angle_d);
 void TrajectoryCalibrateDistance(double distance_d);
 

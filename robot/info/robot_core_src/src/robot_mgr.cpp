@@ -99,38 +99,85 @@ void RobotMgrUpdate(bool timeMeasure_b)
     /* Actual code */
     static uint8_t idx_u8 = 0;
 
-    /* If robot is in match state moving (not waiting) and last waypoint was reached */
-    if ((TrajectoryMgrGetState() == TRAJECTORY_WAYPOINT_REACHED) && (MatchMgrGetState() == MATCH_STATE_ON_MOVING) )
+    switch (MatchMgrGetState())
     {
-      /* According to color, send the next waypoint to trajectory mgr */
-      if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
-      {
-        if (idx_u8 < nbPointBlue_u8_g)
+      case MATCH_STATE_BORDER_ADJUST:
+        if (TrajectoryMgrGetState() == TRAJECTORY_WAYPOINT_REACHED)
         {
-          Serial.print("RobotMgr|Blue load waypoint : ");
-          Serial.print(idx_u8+1);
-          Serial.print("/");
-          Serial.println(nbPointBlue_u8_g);
-          /* Takes the next step in the json object */
-          TrajectoryNewMoveOrder(robotMoveOrderBlueJsonArray_pst_g[idx_u8]);
-          idx_u8++;
+          if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
+          {
+            if (idx_u8 < CALIB_BLUE_MOVE_ORDER_NB)
+            {
+              Serial.print("RobotMgr|Blue Calib load waypoint : ");
+              Serial.print(idx_u8+1);
+              Serial.print("/");
+              Serial.println(CALIB_BLUE_MOVE_ORDER_NB);
+              /* Takes the next step in the json object */
+              TrajectoryNewMoveOrder(calibBlueMoveOrderArray[idx_u8]);
+              idx_u8++;
+            }
+            else
+            {
+              MatchMgrSetState(MATCH_STATE_READY);
+            }
+          }
+          else
+          {
+            if (idx_u8 < CALIB_YELLOW_MOVE_ORDER_NB)
+            {
+              Serial.print("RobotMgr|Yellow calib load waypoint : ");
+              Serial.print(idx_u8+1);
+              Serial.print("/");
+              Serial.println(CALIB_YELLOW_MOVE_ORDER_NB);
+              /* Takes the next step in the json object */
+              TrajectoryNewMoveOrder(calibYellowMoveOrderArray[idx_u8]);
+              idx_u8++;
+            }
+            else
+            {
+              idx_u8 = 0;
+              MatchMgrSetState(MATCH_STATE_READY);
+            }
+          }
         }
-      }
-      else
-      {
-        if (idx_u8 < nbPointYellow_u8_g)
+        break;
+
+      case MATCH_STATE_ON_MOVING:
+        /* If robot is in match state moving (not waiting) and last waypoint was reached */
+        if (TrajectoryMgrGetState() == TRAJECTORY_WAYPOINT_REACHED)
         {
-          Serial.print("RobotMgr|Yellow load waypoint : ");
-          Serial.print(idx_u8+1);
-          Serial.print("/");
-          Serial.println(nbPointYellow_u8_g);
-          /* Takes the next step in the json object */
-          TrajectoryNewMoveOrder(robotMoveOrderYellowJsonArray_pst_g[idx_u8]);
-          idx_u8++;
+          /* According to color, send the next waypoint to trajectory mgr */
+          if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
+          {
+            if (idx_u8 < nbPointBlue_u8_g)
+            {
+              Serial.print("RobotMgr|Blue load waypoint : ");
+              Serial.print(idx_u8+1);
+              Serial.print("/");
+              Serial.println(nbPointBlue_u8_g);
+              /* Takes the next step in the json object */
+              TrajectoryNewMoveOrder(robotMoveOrderBlueJsonArray_pst_g[idx_u8]);
+              idx_u8++;
+            }
+          }
+          else
+          {
+            if (idx_u8 < nbPointYellow_u8_g)
+            {
+              Serial.print("RobotMgr|Yellow load waypoint : ");
+              Serial.print(idx_u8+1);
+              Serial.print("/");
+              Serial.println(nbPointYellow_u8_g);
+              /* Takes the next step in the json object */
+              TrajectoryNewMoveOrder(robotMoveOrderYellowJsonArray_pst_g[idx_u8]);
+              idx_u8++;
+            }
+          }
         }
-      }
+        /* TODO if action, launches the action and looks if it has to wait for the end or not ? */
+
+        break;
     }
-    /* TODO if action, launches the action and looks if it has to wait for the end or not ? */
 
     /* Measure execution time if needed */
     if (timeMeasure_b)

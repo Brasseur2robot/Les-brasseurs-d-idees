@@ -144,6 +144,12 @@ void PositionMgrStart() {
   
   positionMgrMvtType_en_g = MVT_TYPE_DISTANCE;
 
+  /* Start control at current position */
+  startDistance_i32_g = OdometryGetDistanceTop();
+  startOrientation_i32_g = OdometryGetOrientationTop();
+  consigneDistance_d = startDistance_i32_g;
+  consigneOrientation_d = startOrientation_i32_g;
+
   PidStart(&pidDistance_st_g);
   PidStart(&pidOrientation_st_g);
 
@@ -350,6 +356,8 @@ void PositionMgrUpdate(bool timeMeasure_b) {
       /* Both ramp should finish, robot should stay controlled at current pos */
       PositionMgrStop();
       PositionMgrStart();
+
+      /* TODO make the posMgr stay at blocked state until unblocked from trajectory */
     }
     else
     {
@@ -456,6 +464,8 @@ void PositionMgrUpdate(bool timeMeasure_b) {
       //Serial.print(OdometryGetYMilliMeter());
       //Serial.print(", theta [rad] : ");
       //Serial.print(OdometryGetThetaRad());
+      Serial.print("PosMgr| State : ");
+      Serial.print(PositionMgrGetState());
       Serial.print(", ConsDist [top] : ");
       Serial.print(consigneDistance_d);
       Serial.print(", MesDist [top] : ");
@@ -507,7 +517,7 @@ void PositionMgrGotoXYTheta(double x_m, double y_m, double theta_deg) {
    @result    none
 
 */
-void PositionMgrGotoDistanceMilliMeter(double distanceMm_d, bool braking_b, double speed_d) {
+void PositionMgrGotoDistanceMilliMeter(double distanceMm_d, bool braking_b, double speed_d, double accel_d) {
   //IhmStop();
   PositionMgrStop();
   PositionMgrStart();
@@ -519,9 +529,9 @@ void PositionMgrGotoDistanceMilliMeter(double distanceMm_d, bool braking_b, doub
 
   /* Test if braking at the end of the ramp is required */
   if (braking_b == true)
-    RampNew(&rampDistance_st_g, (int32_t)round(MilliMeterToTop(distanceMm_d)), 0, (int32_t)round(MilliMeterToTop(speed_d)), (int32_t)round(MilliMeterToTop(ACCELERATION_MAX)));
+    RampNew(&rampDistance_st_g, (int32_t)round(MilliMeterToTop(distanceMm_d)), 0, (int32_t)round(MilliMeterToTop(speed_d)), (int32_t)round(MilliMeterToTop(accel_d)));
   else
-    RampNew(&rampDistance_st_g, (int32_t)round(MilliMeterToTop(distanceMm_d)), (int32_t)round(MilliMeterToTop(speed_d)), (int32_t)round(MilliMeterToTop(speed_d)), (int32_t)round(MilliMeterToTop(ACCELERATION_MAX)));
+    RampNew(&rampDistance_st_g, (int32_t)round(MilliMeterToTop(distanceMm_d)), (int32_t)round(MilliMeterToTop(speed_d)), (int32_t)round(MilliMeterToTop(speed_d)), (int32_t)round(MilliMeterToTop(accel_d)));
 
   BlockDetectorStop(&blockDetectorOrientation_st_g);
 }
@@ -535,7 +545,7 @@ void PositionMgrGotoDistanceMilliMeter(double distanceMm_d, bool braking_b, doub
    @result    none
 
 */
-void PositionMgrGotoOrientationDegree(double theta_deg, double speed_d) {
+void PositionMgrGotoOrientationDegree(double theta_deg, double speed_d, double accel_d) {
   //IhmStop();
   //Serial.println(theta_deg);
   PositionMgrStop();
@@ -546,7 +556,8 @@ void PositionMgrGotoOrientationDegree(double theta_deg, double speed_d) {
   startDistance_i32_g = OdometryGetDistanceTop();
   startOrientation_i32_g = OdometryGetOrientationTop();
 
-  RampNew(&rampOrientation_st_g, (int32_t)round(RadToTop(theta_deg * PI / 180.0)), 0, (int32_t)round(MilliMeterToTop(speed_d)), (int32_t)round(MilliMeterToTop(2000.0)));
+  // TODO fix the double accel on rotation
+  RampNew(&rampOrientation_st_g, (int32_t)round(RadToTop(theta_deg * PI / 180.0)), 0, (int32_t)round(MilliMeterToTop(speed_d)), (int32_t)round(MilliMeterToTop(2.0 * accel_d)));
   
   BlockDetectorStop(&blockDetectorOrientation_st_g);
 }

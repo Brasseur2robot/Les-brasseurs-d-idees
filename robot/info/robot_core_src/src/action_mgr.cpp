@@ -392,13 +392,13 @@ void ActionMgrUpdate(bool timeMeasure_b)
             switch (actuatorIdCurrent_u8)
             {
               case 1u:
-                PositionMgrGotoDistanceMilliMeter(actuatorTargetCurrent_d, true, VITESSE_PROXI);
+                PositionMgrGotoDistanceMilliMeter(actuatorTargetCurrent_d, true, VITESSE_PROXI, ACCELERATION_PROXI);
                 Serial.print("ActionMgr|CurrentStep - GotoDistance : ");
                 Serial.println(actuatorTargetCurrent_d);
                 nextStepSet_b = true;
                 break;
               case 2u:
-                PositionMgrGotoOrientationDegree(actuatorTargetCurrent_d, VITESSE_PROXI);
+                PositionMgrGotoOrientationDegree(actuatorTargetCurrent_d, VITESSE_PROXI, ACCELERATION_PROXI);
                 Serial.print("ActionMgr|CurrentStep - GotoOrientation : ");
                 Serial.println(actuatorTargetCurrent_d);
                 nextStepSet_b = true;

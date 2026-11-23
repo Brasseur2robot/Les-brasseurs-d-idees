@@ -14,7 +14,7 @@
 /******************************************************************************
    Constants and Macros
  ******************************************************************************/
-#define MATCH_MGR_DEBUG             true
+#define MATCH_MGR_DEBUG             false
 #define MATCH_MGR_UPDATE_PERIOD_S   0.1   /* Refresh rate of the display 1/0.1 = 10fps */
 
 /******************************************************************************
@@ -139,7 +139,6 @@ void MatchMgrUpdate(bool timeMeasure_b)
         PositionMgrSetDistanceControl(false);     /* Sets the robot free of control loop */
         PositionMgrSetOrientationControl(false);
         ActionMgrSetNextAction(ACTION_MGR_ID_SHUTDOWN, WAIT);
-        //ActuatorServoStart();                   /* Headbang start! */
         break;
 
       default:
@@ -178,7 +177,6 @@ void MatchMgrSwitchState()
       //ActionMgrSetNextAction(ACTION_MGR_ID_TRANSPORT, WAIT);
       matchMgrState_en_g = MATCH_STATE_BORDER_ADJUST;
       MatchMgrSetWaitingTimer(2000);
-      ObstacleSensorStop();
     }
   }
 }
@@ -198,10 +196,6 @@ void MatchMgrStartMatch()
   MatchMgrSetWaitingTimer(MATCH_START_DELAY_MS);
   /* Send the start signal to the PAMIs TODO : define at which condition this should happen */
   ComWifiSendStart();
-  /* Start the obstacle sensor */
-  ObstacleSensorStart();
-  /* Init Base trajectory */
-  TrajectoryBaseInit();
 
   if (MATCH_MGR_DEBUG)
   {
@@ -270,7 +264,7 @@ void MatchMgrUpdateEventTimer()
   {
     matchMgrEventGotoEndzone_b = true;
     matchMgrEventFlagGotoEndzone_b = true;
-    TrajectoryNewTrajectory();
+    //TrajectoryNewTrajectory();
         
     /* Proceed to zone */
     //matchMgrState_en_g = MATCH_STATE_END;
