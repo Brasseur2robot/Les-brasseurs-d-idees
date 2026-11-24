@@ -56,9 +56,6 @@ void TrajectoryNewMoveOrder(moveOrder_t moveOrder_st);
 void Trajectory();
 void TrajectoryMgrUpdate(bool timeMeasure_b);
 TrajectoryMgrWaypointState TrajectoryMgrGetState();
-void TrajectoryCalibrateSquare(uint8_t trajectoryIndex_u8, double squareSizeM_d);
-void TrajectoryCalibrateRotation(double angle_d);
-void TrajectoryCalibrateDistance(double distance_d);
 
 bool Push(WaypointPile_t **wpPile, moveOrder_t moveOrder_st);
 moveOrder_t Pop(WaypointPile_t **wpPile);

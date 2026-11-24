@@ -34,10 +34,17 @@
 /******************************************************************************
    Module Global Variables
  ******************************************************************************/
-moveOrder_t * robotMoveOrderBlueJsonArray_pst_g = NULL;   /* Create the pointer to the moveOrder array variable */
+moveOrder_t * robotMoveOrderBlueJsonArray_pst_g = NULL; /* Create the pointer to the moveOrder array variable */
 moveOrder_t * robotMoveOrderYellowJsonArray_pst_g = NULL; /* Create the pointer to the moveOrder array variable */
 uint8_t nbPointBlue_u8_g;
 uint8_t nbPointYellow_u8_g;
+
+moveOrder_t * robotMoveOrderArray_pst_g = NULL;           /* Create the pointer to the moveOrder array variable */
+uint8_t robotMoveOrderArraySize_u08_g;
+uint8_t robotMoveOrderArrayIdx_u08_g;
+
+eventTimer_t robotMgrEndEventTimer_st_g;
+
 /******************************************************************************
    Functions Definitions
  ******************************************************************************/
@@ -52,6 +59,11 @@ uint8_t nbPointYellow_u8_g;
 void RobotMgrInit()
 {
   bool result_b;
+
+  robotMoveOrderArray_pst_g = NULL;
+  robotMoveOrderArraySize_u08_g = 0;
+  robotMoveOrderArrayIdx_u08_g = 0;
+
   String filename_str = "/test_"; 
 
   /* Takes the file from the SD file system */
@@ -112,41 +124,32 @@ void RobotMgrUpdate(bool timeMeasure_b)
     switch (MatchMgrGetState())
     {
       case MATCH_STATE_BORDER_ADJUST:
+        /* If robot is in match state border adjust (not waiting) and last waypoint was reached */
         if (TrajectoryMgrGetState() == TRAJECTORY_WAYPOINT_REACHED)
         {
-          if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
+          if (robotMoveOrderArrayIdx_u08_g < robotMoveOrderArraySize_u08_g)
           {
-            if (idx_u8 < CALIB_BLUE_MOVE_ORDER_NB)
-            {
-              Serial.print("RobotMgr|Blue Calib load waypoint : ");
-              Serial.print(idx_u8+1);
-              Serial.print("/");
-              Serial.println(CALIB_BLUE_MOVE_ORDER_NB);
-              /* Takes the next step in the json object */
-              TrajectoryNewMoveOrder(calibBlueMoveOrderArray[idx_u8]);
-              idx_u8++;
-            }
-            else
-            {
-              MatchMgrSetState(MATCH_STATE_READY);
-            }
+            Serial.print("RobotMgr|Calib load waypoint : ");
+            Serial.print(robotMoveOrderArrayIdx_u08_g+1);
+            Serial.print("/");
+            Serial.println(robotMoveOrderArraySize_u08_g);
+
+            /* Takes the next step in the json object */
+            TrajectoryNewMoveOrder(robotMoveOrderArray_pst_g[robotMoveOrderArrayIdx_u08_g]);
+            robotMoveOrderArrayIdx_u08_g++;
           }
           else
           {
-            if (idx_u8 < CALIB_YELLOW_MOVE_ORDER_NB)
+            /* The calib is done, robot is ready */
+            MatchMgrSetState(MATCH_STATE_READY);
+            /* Load the match moveOrder */
+            if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
             {
-              Serial.print("RobotMgr|Yellow calib load waypoint : ");
-              Serial.print(idx_u8+1);
-              Serial.print("/");
-              Serial.println(CALIB_YELLOW_MOVE_ORDER_NB);
-              /* Takes the next step in the json object */
-              TrajectoryNewMoveOrder(calibYellowMoveOrderArray[idx_u8]);
-              idx_u8++;
+              RobotMgrSetMoveOrderArray(robotMoveOrderBlueJsonArray_pst_g, nbPointBlue_u8_g);
             }
             else
             {
-              idx_u8 = 0;
-              MatchMgrSetState(MATCH_STATE_READY);
+              RobotMgrSetMoveOrderArray(robotMoveOrderYellowJsonArray_pst_g, nbPointYellow_u8_g);
             }
           }
         }
@@ -156,21 +159,22 @@ void RobotMgrUpdate(bool timeMeasure_b)
         /* If robot is in match state moving (not waiting) and last waypoint was reached */
         if (TrajectoryMgrGetState() == TRAJECTORY_WAYPOINT_REACHED)
         {
-          /* According to color, send the next waypoint to trajectory mgr */
-          if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
+          if (robotMoveOrderArrayIdx_u08_g < robotMoveOrderArraySize_u08_g)
           {
-            if (idx_u8 < nbPointBlue_u8_g)
-            {
-              Serial.print("RobotMgr|Blue load waypoint : ");
-              Serial.print(idx_u8+1);
-              Serial.print("/");
-              Serial.println(nbPointBlue_u8_g);
-              /* Takes the next step in the json object */
-              TrajectoryNewMoveOrder(robotMoveOrderBlueJsonArray_pst_g[idx_u8]);
-              idx_u8++;
-            }
+            Serial.print("RobotMgr|Match load waypoint : ");
+            Serial.print(robotMoveOrderArrayIdx_u08_g+1);
+            Serial.print("/");
+            Serial.println(robotMoveOrderArraySize_u08_g);
 
-            if (EventTimerGetState(&robotMgrEndEventTimer_st_g) == true )
+            /* Takes the next step in the json object */
+            TrajectoryNewMoveOrder(robotMoveOrderArray_pst_g[robotMoveOrderArrayIdx_u08_g]);
+            robotMoveOrderArrayIdx_u08_g++;
+          }
+
+          /* According to color, send the next waypoint to trajectory mgr */
+          if (EventTimerGetState(&robotMgrEndEventTimer_st_g) == true )
+          {
+            if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
             {
               static uint8_t eventIdx_u8 = 0;
               if (eventIdx_u8 < MOVE_ORDER_END_EVENT_BLUE_NB)
@@ -183,21 +187,7 @@ void RobotMgrUpdate(bool timeMeasure_b)
                 eventIdx_u8++;
               }
             }
-          }
-          else
-          {
-            if (idx_u8 < nbPointYellow_u8_g)
-            {
-              Serial.print("RobotMgr|Yellow load waypoint : ");
-              Serial.print(idx_u8+1);
-              Serial.print("/");
-              Serial.println(nbPointYellow_u8_g);
-              /* Takes the next step in the json object */
-              TrajectoryNewMoveOrder(robotMoveOrderYellowJsonArray_pst_g[idx_u8]);
-              idx_u8++;
-            }
-
-            if (EventTimerGetState(&robotMgrEndEventTimer_st_g) == true )
+            else
             {
               static uint8_t eventIdx_u8 = 0;
               if (eventIdx_u8 < MOVE_ORDER_END_EVENT_YELLOW_NB)
@@ -363,4 +353,11 @@ moveOrder_t * RobotMgrLoadConfiguration(String name_str, String color_str, uint8
 void RobotMgrStartMatch(uint32_t startTime_u32)
 {
   EventTimerStart(&robotMgrEndEventTimer_st_g, startTime_u32);
+}
+
+void RobotMgrSetMoveOrderArray(moveOrder_t * moveOrder_st, uint8_t moveOrderNb_u8)
+{
+  robotMoveOrderArray_pst_g = moveOrder_st;
+  robotMoveOrderArraySize_u08_g = moveOrderNb_u8;
+  robotMoveOrderArrayIdx_u08_g = 0;
 }

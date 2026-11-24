@@ -166,6 +166,18 @@ void MatchMgrSwitchState()
       /* Set in transport mode */
       //ActionMgrSetNextAction(ACTION_MGR_ID_TRANSPORT, WAIT);
       matchMgrState_en_g = MATCH_STATE_BORDER_ADJUST;
+      
+      /* Load corresponding moveOrder */
+      if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
+      {
+        RobotMgrSetMoveOrderArray(calibBlueMoveOrderArray, CALIB_BLUE_MOVE_ORDER_NB);
+      }
+      else
+      {
+        RobotMgrSetMoveOrderArray(calibYellowMoveOrderArray, CALIB_YELLOW_MOVE_ORDER_NB);
+      }
+      
+      /* wait a bit */
       MatchMgrSetWaitingTimer(2000);
     }
   }

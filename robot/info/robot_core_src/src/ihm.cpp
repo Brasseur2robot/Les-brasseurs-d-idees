@@ -86,6 +86,8 @@ double controlOrientationPidKp;
 double controlOrientationPidKi;
 double controlOrientationPidKd;
 
+bool ihmCalibCW_b_g = false;
+
 void changeColor()
 {
   /* Set color to none */
@@ -106,6 +108,36 @@ void changeColor()
     MatchMgrChangeColor(MATCH_COLOR_YELLOW);
   }
 }
+
+MENU_SCREEN(CalibrationScreen, CalibrationItems,
+            ITEM_BOOL_REF("Direction", ihmCalibCW_b_g, "CW", "CWW", [](const Ref<bool> value) {
+              Serial.println(value.value ? "CW" : "CWW");
+            }),
+            ITEM_COMMAND("Distance", []() {
+              /* */
+              MatchMgrSetState(MATCH_STATE_BORDER_ADJUST);
+              RobotMgrSetMoveOrderArray(calibDistanceMoveOrderArray, CALIB_DISTANCE_MOVE_ORDER_NB);
+              MatchMgrSetWaitingTimer(2000);
+            }),
+            ITEM_COMMAND("Rotation", []() {
+              /* */
+              MatchMgrSetState(MATCH_STATE_BORDER_ADJUST);
+              if (ihmCalibCW_b_g == true)
+                RobotMgrSetMoveOrderArray(calibRotationCWMoveOrderArray, CALIB_ROTATION_MOVE_ORDER_NB);
+              else
+                RobotMgrSetMoveOrderArray(calibRotationCCWMoveOrderArray, CALIB_ROTATION_MOVE_ORDER_NB);
+              MatchMgrSetWaitingTimer(2000);
+            }),
+            ITEM_COMMAND("Square", []() {
+              /* */
+              MatchMgrSetState(MATCH_STATE_BORDER_ADJUST);
+              if (ihmCalibCW_b_g == true)
+                RobotMgrSetMoveOrderArray(calibSquareCWMoveOrderArray, CALIB_SQUARE_MOVE_ORDER_NB);
+              else
+                RobotMgrSetMoveOrderArray(calibSquareCCWMoveOrderArray, CALIB_SQUARE_MOVE_ORDER_NB);
+              MatchMgrSetWaitingTimer(2000);
+            }),
+            );
 
 MENU_SCREEN(DistanceScreen, DistanceItems,
               ITEM_BOOL("Tune Pdist", false, "On", "Off", [](const bool value) {
@@ -402,7 +434,9 @@ MENU_SCREEN(mainScreen, mainItems,
 
             ITEM_SUBMENU("Input debug", InputDbgScreen),
 
-            ITEM_SUBMENU("Control Cfg", ControlCfgScreen)
+            ITEM_SUBMENU("Control Cfg", ControlCfgScreen),
+
+            ITEM_SUBMENU("Calibration", CalibrationScreen),
             );
 
 /******************************************************************************
