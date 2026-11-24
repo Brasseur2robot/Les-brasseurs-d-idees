@@ -52,15 +52,11 @@ typedef struct WaypointPile_t
  * Function Declarations
  ******************************************************************************/
 void TrajectoryMgrInit();
-//void TrajectoryNewTrajectory();
 void TrajectoryNewMoveOrder(moveOrder_t moveOrder_st);
 void Trajectory();
 void TrajectoryMgrUpdate(bool timeMeasure_b);
 TrajectoryMgrWaypointState TrajectoryMgrGetState();
-//void TrajectoryMgrCalibTrajectory();
-//void TrajectoryMgrMainTrajectory();
 void TrajectoryCalibrateSquare(uint8_t trajectoryIndex_u8, double squareSizeM_d);
-//void TrajectoryCalibrateBorder(uint8_t trajectoryIndex_u8);
 void TrajectoryCalibrateRotation(double angle_d);
 void TrajectoryCalibrateDistance(double distance_d);
 

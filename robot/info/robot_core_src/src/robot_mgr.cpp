@@ -5,7 +5,9 @@
 #include <ArduinoJson.h>
 #include <SD.h>
 #include "config.h"
+#include "config_match.h"
 #include "action_mgr.h"
+#include "event_timer.h"
 #include "match_mgr.h"
 #include "robot_mgr.h"
 #include "sdcard.h"
@@ -32,7 +34,7 @@
 /******************************************************************************
    Module Global Variables
  ******************************************************************************/
-moveOrder_t * robotMoveOrderBlueJsonArray_pst_g = NULL; /* Create the pointer to the moveOrder array variable */
+moveOrder_t * robotMoveOrderBlueJsonArray_pst_g = NULL;   /* Create the pointer to the moveOrder array variable */
 moveOrder_t * robotMoveOrderYellowJsonArray_pst_g = NULL; /* Create the pointer to the moveOrder array variable */
 uint8_t nbPointBlue_u8_g;
 uint8_t nbPointYellow_u8_g;
@@ -55,6 +57,11 @@ void RobotMgrInit()
   /* Takes the file from the SD file system */
   robotMoveOrderBlueJsonArray_pst_g = RobotMgrLoadConfiguration(filename_str, "blue", &nbPointBlue_u8_g);
   robotMoveOrderYellowJsonArray_pst_g = RobotMgrLoadConfiguration(filename_str, "yellow", &nbPointYellow_u8_g);
+
+  /* Init the end event timer */
+  EventTimerInit(&robotMgrEndEventTimer_st_g);
+  EventTimerSetTriggerTime(&robotMgrEndEventTimer_st_g, MATCH_GOTO_END_EVENT_MS);
+  EventTimerSetMoveOrder(&robotMgrEndEventTimer_st_g, moveOrderEndEventYellow_tst_g, MOVE_ORDER_END_EVENT_YELLOW_NB);
 
   /* Should be a result of last function, not a separate test */
   if ( (robotMoveOrderBlueJsonArray_pst_g == NULL) && (robotMoveOrderYellowJsonArray_pst_g == NULL) )
@@ -98,6 +105,9 @@ void RobotMgrUpdate(bool timeMeasure_b)
 
     /* Actual code */
     static uint8_t idx_u8 = 0;
+
+    /* Update timer*/
+    EventTimerUpdate(&robotMgrEndEventTimer_st_g, DEBUG_TIME);
 
     switch (MatchMgrGetState())
     {
@@ -159,6 +169,20 @@ void RobotMgrUpdate(bool timeMeasure_b)
               TrajectoryNewMoveOrder(robotMoveOrderBlueJsonArray_pst_g[idx_u8]);
               idx_u8++;
             }
+
+            if (EventTimerGetState(&robotMgrEndEventTimer_st_g) == true )
+            {
+              static uint8_t eventIdx_u8 = 0;
+              if (eventIdx_u8 < MOVE_ORDER_END_EVENT_BLUE_NB)
+              {
+                Serial.print("RobotMgr|Blue load Event waypoint : ");
+                Serial.print(eventIdx_u8+1);
+                Serial.print("/");
+                Serial.println(MOVE_ORDER_END_EVENT_BLUE_NB);
+                TrajectoryNewMoveOrder(moveOrderEndEventBlue_tst_g[eventIdx_u8]);
+                eventIdx_u8++;
+              }
+            }
           }
           else
           {
@@ -171,6 +195,20 @@ void RobotMgrUpdate(bool timeMeasure_b)
               /* Takes the next step in the json object */
               TrajectoryNewMoveOrder(robotMoveOrderYellowJsonArray_pst_g[idx_u8]);
               idx_u8++;
+            }
+
+            if (EventTimerGetState(&robotMgrEndEventTimer_st_g) == true )
+            {
+              static uint8_t eventIdx_u8 = 0;
+              if (eventIdx_u8 < MOVE_ORDER_END_EVENT_YELLOW_NB)
+              {
+                Serial.print("RobotMgr|Yellow load Event waypoint : ");
+                Serial.print(eventIdx_u8+1);
+                Serial.print("/");
+                Serial.println(MOVE_ORDER_END_EVENT_YELLOW_NB);
+                TrajectoryNewMoveOrder(moveOrderEndEventYellow_tst_g[eventIdx_u8]);
+                eventIdx_u8++;
+              }
             }
           }
         }
@@ -320,4 +358,9 @@ moveOrder_t * RobotMgrLoadConfiguration(String name_str, String color_str, uint8
   // View(wpFile_st);
 
   return robotMoveOrderJsonArray_pst;
+}
+
+void RobotMgrStartMatch(uint32_t startTime_u32)
+{
+  EventTimerStart(&robotMgrEndEventTimer_st_g, startTime_u32);
 }

@@ -17,5 +17,6 @@
 void RobotMgrInit();
 void RobotMgrUpdate(bool timeMeasure_b);
 moveOrder_t * RobotMgrLoadConfiguration(String filename_str, String color_str, uint8_t * nbPoint_pu8);
+void RobotMgrStartMatch(uint32_t startTime_u32);
 
 #endif

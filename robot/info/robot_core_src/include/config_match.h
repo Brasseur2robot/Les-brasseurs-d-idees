@@ -16,11 +16,8 @@
 #define MATCH_DURATION_S            99.5                      /* Match duration [s] */
 #define MATCH_DURATION_MS           MATCH_DURATION_S * 1000.0 /* Match duration [ms] */
 
-#define MATCH_GOTO_WAITFOREND_S     75.0                      /* Match time to go to waiting area */
-#define MATCH_GOTO_WAITFOREND_MS    MATCH_GOTO_WAITFOREND_S * 1000.0
-
-#define MATCH_GOTO_ENDZONE_S        90.0                      /* Match time to go to end zone */
-#define MATCH_GOTO_ENDZONE_MS       MATCH_GOTO_ENDZONE_S * 1000.0
+#define MATCH_GOTO_END_EVENT_S      80.0                      /* Match time to go to end event */
+#define MATCH_GOTO_END_EVENT_MS     MATCH_GOTO_END_EVENT_S * 1000.0
 
 #define ROBOT_WIDTH                 310.0                     /* From left encoder to right encoder [mm] */
 #define ROBOT_BACKWIDTH             125.0                     /* From encoder contact point to back [mm] */
@@ -77,6 +74,16 @@ static pose_t trajectoryYellowPoseArray[TRAJECTORY_YELLOW_POSE_NB] = {
   { 250.0, 1000.0,   0.0,           MOVE_FORWARD,  NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_NONE, true}
 };
 
+#define MOVE_ORDER_END_EVENT_YELLOW_NB 3
+static moveOrder_t moveOrderEndEventYellow_tst_g[MOVE_ORDER_END_EVENT_YELLOW_NB] = {
+  /* Avance devant le Graal */
+  {MOVEMENT_ID_ABSOLUTE,           350.0,                                1250.0,   0.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Recule pour prendre le Graal */
+  {MOVEMENT_ID_ABSOLUTE,           175.0,                       1250.0, NO_THETA_ALIGN, MOVE_BACKWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Avance au centre de la zone de fin */
+  {MOVEMENT_ID_ABSOLUTE,           250.0,                                1000.0,   0.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
+
 /* côté bleu */
 #define CALIB_BLUE_MOVE_ORDER_NB 8
 static moveOrder_t calibBlueMoveOrderArray[CALIB_BLUE_MOVE_ORDER_NB] = {
@@ -113,20 +120,15 @@ static pose_t trajectoryBluePoseArray[TRAJECTORY_BLUE_POSE_NB] = {
   {2750.0, 1000.0,   0.0,           MOVE_FORWARD,  NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_NONE, true}
 };
 
-static pose_t WaitingYellowPose_t =
-  /* Position d'attente */
-{175.0,  1350.0,  90.0, MOVE_FORWARD,   NO_RESET_THETA,  OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_NONE, true};
-static pose_t EndZoneYellowPose_t =
-  /* Position de fin de match */
-{175.0,  1825.0,  NO_THETA_ALIGN, MOVE_FORWARD,   NO_RESET_THETA,  NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_NONE, true};
-
-
-static pose_t WaitingBluePose_t =
-  /* Position d'attente */
-{3000.0 - 175.0,  1350.0,  90.0, MOVE_FORWARD,   NO_RESET_THETA,  OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_NONE, true};
-static pose_t EndZoneBluePose_t =
-  /* Position de fin de match */
-{3000.0 - 175.0,  1825.0,  NO_THETA_ALIGN, MOVE_FORWARD,   NO_RESET_THETA,  NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_NONE, true};
+#define MOVE_ORDER_END_EVENT_BLUE_NB 3
+static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
+  /* Avance devant le Graal */
+  {MOVEMENT_ID_ABSOLUTE,          2650.0,                                1250.0, 180.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Recule pour prendre le Graal */
+  {MOVEMENT_ID_ABSOLUTE,          2825.0,                       1250.0, NO_THETA_ALIGN, MOVE_BACKWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Avance au centre de la zone de fin */
+  {MOVEMENT_ID_ABSOLUTE,          2750.0,                                1000.0, 180.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
 
 #endif
 
