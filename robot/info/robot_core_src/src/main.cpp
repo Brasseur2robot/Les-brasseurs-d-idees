@@ -78,12 +78,12 @@ void setup() {
   ObstacleSensorInit();
   OdometryInit();
   PositionMgrInit();
+  IhmInit();
   SdcardInit();
   //  SensorInit();
   //SoundInit();
   TrajectoryMgrInit();
   RobotMgrInit();
-  IhmInit();
   /* Set RGB color to green, signaling the robot init is finished */
   IhmSetColor(0, 255, 0);
 }

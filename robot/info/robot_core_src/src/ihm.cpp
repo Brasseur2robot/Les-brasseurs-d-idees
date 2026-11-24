@@ -495,7 +495,7 @@ void IhmUpdate(bool timeMeasure_b) {
     /* Measure execution time if needed */
     if (timeMeasure_b) {
       durationMeasure_u32 = micros() - durationMeasureStart_u32;
-      Serial.print("ServoBoard loop lasted ");
+      Serial.print("Ihm loop lasted ");
       Serial.print(durationMeasure_u32);
       Serial.print(" us, ");
     }
@@ -523,5 +523,6 @@ void IhmAddFile(const char * filename)
   Serial.print("Adding file : ");
   Serial.println(filename);
   SDFilesScreen->addItem( ITEM_BASIC(filename) );
-  Serial.println( SDFilesScreen->getItemAt(1)->getText() );
+  menu.refresh();
+  //Serial.println( SDFilesScreen->getItemAt(1)->getText() );
 }

@@ -105,6 +105,9 @@ void SdcardListDir(fs::FS &fs, const char *dirname, uint8_t levels) {
 
   IhmClearFileList();
   
+  char *ptrsToFileNames[10];
+  uint8_t i = 0;
+  
   File file = root.openNextFile();
   while (file) {
     if (file.isDirectory()) {
@@ -119,7 +122,8 @@ void SdcardListDir(fs::FS &fs, const char *dirname, uint8_t levels) {
       Serial.print("  SIZE: ");
       Serial.println(file.size());
       /* Add filename to the submenu */
-      IhmAddFile(file.name());
+      ptrsToFileNames[i] = strdup(file.name());
+      IhmAddFile(ptrsToFileNames[i]);
     }
     file = root.openNextFile();
   }
