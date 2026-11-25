@@ -7,8 +7,9 @@
 #define ACTUATOR_DXL_NB_DXL_CONTROLLER          1
 
 #define ACTUATOR_DXL_BARREL_ID                  11      /* was 10 */
-#define ACTUATOR_DXL_BARREL_SPEED_MAX           59      /* [rpm] */
-#define ACTUATOR_DXL_BARREL_SPEED               6       /* [rpm] */
+#define ACTUATOR_DXL_BARREL_SPEED_MAX           59.0    /* [rpm] */
+#define ACTUATOR_DXL_BARREL_SPEED               59.0    /* [rpm] */
+#define ACTUATOR_DXL_BARREL_SPEED_WHEEL         10.0    /* [rpm] */
 #define ACTUATOR_DXL_BARREL_MIN                 0.0     /* [°] */
 #define ACTUATOR_DXL_BARREL_MAX                 295.0   /* [°] */
 #define ACTUATOR_DXL_BARREL_START               0.0     /* [°] */
@@ -44,7 +45,7 @@ void ActuatorDxlScan();
 void ActuatorDxlSetLed(uint8_t id, bool state);
 bool ActuatorDxlSetGoalPosition(uint8_t id, float value);
 float ActuatorDxlGetPresentPosition(uint8_t id);
-void ActuatorDxlSetGoalVelocity(uint8_t id, float value);
+bool ActuatorDxlSetGoalVelocity(uint8_t id_u8, float value_f);
 float ActuatorDxlGetPresentVelocity(uint8_t id);
 void ActuatorDxlSetGoalCurrent(uint8_t id, float value);
 float ActuatorDxlGetGoalCurrent(uint8_t id);

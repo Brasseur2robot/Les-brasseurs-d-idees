@@ -85,12 +85,13 @@ static actionStep_t actionStepHolyGrail_st[ACTION_MGR_HOLY_GRAIL_NBSTEPS] = {
   {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 50.0, NODELAY, WAIT},
 };
 
-#define ACTION_MGR_SHOOT_NBSTEPS  5
+#define ACTION_MGR_SHOOT_NBSTEPS  6
 static actionStep_t actionStepShoot_st[ACTION_MGR_SHOOT_NBSTEPS] = {
   /* Spin the wheels, wait 10s (TODO : revolve dxl during that time), stop the wheels */
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_SPINNING, NODELAY, NOWAIT},
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_SPINNING, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_BARREL_ID, ACTUATOR_DXL_BARREL_END, NODELAY, WAIT},
+  {ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL, ACTUATOR_DXL_BARREL_ID, ACTUATOR_DXL_BARREL_SPEED_WHEEL, 10000, WAIT},
+  {ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL, ACTUATOR_DXL_BARREL_ID, 0.0, NODELAY, WAIT},
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_STOPPED, NODELAY, NOWAIT},
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_STOPPED, NODELAY, WAIT},
 };
@@ -192,7 +193,7 @@ void ActionMgrUpdate(bool timeMeasure_b)
 
           actionStepCurrent_pst = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].actionStep_pst;
 
-          /* Retrieves the current action step parameters for the action catalog */
+          /* Retrieves the current action step parameters from the action catalog */
           actuatorTypeCurrent_en = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].actuatorType_en;
           actuatorIdCurrent_u8 = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].id_u8;
           actuatorTargetCurrent_d = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].target_d;
@@ -236,6 +237,17 @@ void ActionMgrUpdate(bool timeMeasure_b)
           {
             /* Sets the action in the dxl controller */
             if (ActuatorDxlSetGoalPosition(actuatorIdCurrent_u8, actuatorTargetCurrent_d) == 0)
+            {
+              Serial.println("ActionMgr|CurrentStep - Target impossible.");
+            }
+            else
+            {
+              nextStepSet_b = true;
+            }
+          } else if (actuatorTypeCurrent_en == ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL)
+          {
+            /* Sets the action in the dxl controller */
+            if (ActuatorDxlSetGoalVelocity(actuatorIdCurrent_u8, actuatorTargetCurrent_d) == 0)
             {
               Serial.println("ActionMgr|CurrentStep - Target impossible.");
             }
@@ -323,7 +335,14 @@ void ActionMgrUpdate(bool timeMeasure_b)
             /* Keeps on waiting */
             //Serial.println("ActionMgr|Waiting on Dxl");
           }
+        } else if (actuatorTypeCurrent_en == ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL)
+        {
+          /* TODO : No means for now to now if the move is finished because of wheel mode */
+          /* So this is dealt as move directly finished and relies on a supplementary delay to specifiy duration of rotation */
 
+          /* the step is finished, should test supp delay */
+          actuatorStartDelayMs_u32 = currentTime_u32;
+          actionMgrState_en_g = ACTION_MGR_STATE_SUPP_DELAY;
         }else if (actuatorTypeCurrent_en == ACTION_ACTUATOR_TYPE_MOTOR)
         {
           if ( PositionMgrGetState() == POSITION_STATE_STOPPED)

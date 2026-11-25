@@ -352,7 +352,7 @@ bool ServoControllerSetTarget(uint8_t id_u8, float angleTarget_f, uint32_t delay
     /* Add the supplementary delay to the duration */
     servoCtrl_tst[id_u8].duration_u32 += delaySuppMs_u32;
 
-    /* Sets up the ramp, values are * 10.0 to get a computation in m° */
+    /* Sets up the ramp */
     RampNew(&servoCtrlRamp_tst[id_u8], (int32_t)(angleToMove_f), 0, (int32_t)(servoCtrl_tst[id_u8].speed_f), (int32_t)(servoCtrl_tst[id_u8].accelMax_f));
 
     /* Registers startTime and updates the finished flag */

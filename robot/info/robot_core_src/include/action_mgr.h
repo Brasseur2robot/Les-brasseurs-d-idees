@@ -38,13 +38,14 @@ typedef enum
 
 typedef enum
 {
-  ACTION_ACTUATOR_TYPE_NONE = 0u,       /* No type */
-  ACTION_ACTUATOR_TYPE_SERVO = 1u,      /* Servo from the servo extension board */
-  ACTION_ACTUATOR_TYPE_DYNAMIXEL = 2u,  /* Dynamixel servo*/
-  ACTION_ACTUATOR_TYPE_STEPPER = 3u,    /* Stepper motor on the TMC2209 bus */
-  ACTION_ACTUATOR_TYPE_MOTOR = 4u,      /* Drive the robot somewhere , id 1 translation, 2 rotation */
-  ACTION_SENSOR_TYPE_COLOR = 5u,        /* Do a color measurement */
-} ActuatorTypeEn;                       /* Enumeration used to select the actuator type */
+  ACTION_ACTUATOR_TYPE_NONE = 0u,             /* No type */
+  ACTION_ACTUATOR_TYPE_SERVO = 1u,            /* Servo from the servo extension board */
+  ACTION_ACTUATOR_TYPE_DYNAMIXEL = 2u,        /* Dynamixel servo */
+  ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL = 3u,  /* Dynamixel in wheel mode */
+  ACTION_ACTUATOR_TYPE_STEPPER = 4u,          /* Stepper motor on the TMC2209 bus */
+  ACTION_ACTUATOR_TYPE_MOTOR = 5u,            /* Drive the robot somewhere , id 1 translation, 2 rotation */
+  ACTION_SENSOR_TYPE_COLOR = 6u,              /* Do a color measurement */
+} ActuatorTypeEn;                             /* Enumeration used to select the actuator type */
 
 typedef struct ActionStepStruct {
     // Member definitions

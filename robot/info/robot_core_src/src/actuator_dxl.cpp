@@ -251,15 +251,21 @@ void ActuatorDxlSetLed(uint8_t id, bool state) {
   }
 }
 
-bool ActuatorDxlSetGoalPosition(uint8_t id, float value) {
+bool ActuatorDxlSetGoalPosition(uint8_t id_u8, float value_f) {
   bool result_b;
 #if DEBUG_SIMULATION == false
   if (actuatorDxlEnable_b_g == true)
   {
     /* Turn Led on of moving dxl */
-    ActuatorDxlSetLed(id, true);
+    ActuatorDxlSetLed(id_u8, true);
+    
+    /* Turn off torque when configuring items in EEPROM area */
+    dxl.torqueOff(id_u8);
+    dxl.setOperatingMode(id_u8, OP_POSITION);
+    dxl.torqueOn(id_u8);
+
     /* Send the position command */
-    result_b = dxl.setGoalPosition(id, value, UNIT_DEGREE);
+    result_b = dxl.setGoalPosition(id_u8, value_f, UNIT_DEGREE);
   }
   else
   {
@@ -286,11 +292,46 @@ float ActuatorDxlGetPresentPosition(uint8_t id) {
   return value;
 }
 
-void ActuatorDxlSetGoalVelocity(uint8_t id, float value) {
+bool ActuatorDxlSetGoalVelocity(uint8_t id_u8, float value_f) {
+  bool result_b;
+#if DEBUG_SIMULATION == false
   if (actuatorDxlEnable_b_g == true)
-  {
-    dxl.setGoalVelocity(id, value, UNIT_RPM);
+  {  
+    /* For now, configure this to use it in wheel mode */
+    
+    /* Turn Led on of moving dxl */
+    ActuatorDxlSetLed(id_u8, true);
+
+    if (value_f != 0.0)
+    {
+      /* Turn off torque when configuring items in EEPROM area */
+      dxl.torqueOff(id_u8);
+      dxl.setOperatingMode(id_u8, OP_VELOCITY);
+      dxl.torqueOn(id_u8);
+
+      result_b = dxl.setGoalVelocity(id_u8, value_f/0.059, UNIT_RAW); /* conversion deducted from experience */
+    }
+    else
+    {
+      /* fetch the original speed */
+      uint8_t index_u8 = ActuatorDxlControllerFindIdx(id_u8);
+      float speed_d = dxlController_tst[index_u8].speed_d;
+      /* To reset it for normal use in POSITION mode */
+      dxl.torqueOff(id_u8);
+      dxl.setOperatingMode(id_u8, OP_POSITION);
+      result_b = dxl.setGoalVelocity(id_u8, speed_d/0.111, UNIT_RAW);    /* unit is 0.111 rpm approx. */
+      dxl.torqueOn(id_u8);
+    }
   }
+  else
+  {
+    Serial.println("Actuator Dxl|Disabled");
+    result_b = true;
+  }
+#else
+  result_b = true;
+#endif
+  return result_b;
 }
 
 float ActuatorDxlGetPresentVelocity(uint8_t id) {
