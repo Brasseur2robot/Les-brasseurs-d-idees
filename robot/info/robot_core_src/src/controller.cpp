@@ -49,9 +49,6 @@ void ControllerUpdate(bool timeMeasure_b) {
   uint32_t durationMeasureStart_u32 = 0;
   uint32_t durationMeasure_u32 = 0;
 
-  static bool robotCursorLeftState_b = false;
-  static bool robotCursorRightState_b = false;
-
   /* Manages the update loop every update period */
   if ((currentTime_u32 - lastExecutionTime_u32) >= (CONTROLLER_UPDATE_PERIOD * 1000.0)) {
     /* Store the last execution time */
@@ -107,54 +104,37 @@ void ControllerUpdate(bool timeMeasure_b) {
 
         if (e.buttonB)
         {
-          ActionMgrSetNextAction(ACTION_MGR_ID_DISCARD, WAIT);
+          ActionMgrSetNextAction(ACTION_MGR_ID_RELEASE_BOXES, WAIT);
         }
 
         if (e.buttonX)
         {
-          ActionMgrSetNextAction(ACTION_MGR_ID_SORT_ALL, WAIT);
+          ActionMgrSetNextAction(ACTION_MGR_ID_HOLY_GRAIL, WAIT);
+        }
+        
+        if (e.buttonY)
+        {
+          ActionMgrSetNextAction(ACTION_MGR_ID_SHOOT, WAIT);
         }
 
         if (e.leftGripButton)
         {
-          /* Eject normal */
-          ActionMgrSetNextAction(ACTION_MGR_ID_SORT_EJECT, WAIT);
+          /* ... */ 
         }
 
         if (e.rightGripButton)
         {
-          /* Eject inverted */
-          ActionMgrSetNextAction(ACTION_MGR_ID_SORT_EJECT_INVERT, WAIT);
+          /* ... */ 
         }
 
         if (e.leftBumper )
         {
-          if (robotCursorLeftState_b == false)
-          {
-            robotCursorLeftState_b = true;
-            ActionMgrSetNextAction(ACTION_MGR_ID_CURSOR_LEFT, WAIT);
-          }
-          else
-          {
-            /* Retract cursors */
-            robotCursorLeftState_b = false;
-            ActionMgrSetNextAction(ACTION_MGR_ID_CURSOR_RETRACT, WAIT);
-          }
+          /* ... */ 
         }
 
         if (e.rightBumper)
         {
-          if (robotCursorRightState_b == false)
-          {
-            robotCursorRightState_b = true;
-            ActionMgrSetNextAction(ACTION_MGR_ID_CURSOR_RIGHT, WAIT);
-          }
-          else
-          {
-            /* Retract cursors */
-            robotCursorRightState_b = false;
-            ActionMgrSetNextAction(ACTION_MGR_ID_CURSOR_RETRACT, WAIT);
-          }
+          /* ... */ 
         }
 
         if (CONTROLLER_DEBUG) {

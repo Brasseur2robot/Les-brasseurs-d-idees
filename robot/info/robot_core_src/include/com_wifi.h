@@ -14,6 +14,7 @@
 void ComWifiInit();
 void send_packet();
 void SendPacketPid(long time, double pidDistanceRef, double pidDistanceMesure, double pidOrientationRef, double pidOrientationMesure, uint8_t positionMgrState_en_g, double commande_gauche, double commande_droite);
+void SendPacketServoBoard(long time, float accel0_f, float speed0_f, float angle0_f, float accel1_f, float speed1_f, float angle1_f);
 void get_network_info();
 void ComWifiInitESPNow();
 bool ComWifiSearchPami();

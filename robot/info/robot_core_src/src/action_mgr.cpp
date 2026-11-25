@@ -52,208 +52,62 @@ static actionProgram_t actionProgramTest_st = {
   ACTION_MGR_ID_READY, WAIT
 };
 
-#define ACTION_MGR_READY_NBSTEPS  8
+#define ACTION_MGR_READY_NBSTEPS  2
 static actionStep_t actionStepReady_st[ACTION_MGR_READY_NBSTEPS] = {
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, SERVO_BOARD_ARM_LEFT_RETRACTED, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, SERVO_BOARD_ARM_RIGHT_RETRACTED, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SLOPE_ID, SERVO_BOARD_SLOPE_EXTENDED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SELECTOR_ID, SERVO_BOARD_SELECTOR_RETRACTED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_EXTENDED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_CURSOR_LEFT_ID, SERVO_BOARD_CURSOR_LEFT_RETRACTED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_CURSOR_RIGHT_ID, SERVO_BOARD_CURSOR_RIGHT_RETRACTED, NODELAY, WAIT},
-  /* Grabber opens */
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_EXTENDED, NODELAY, NOWAIT}
+  /* Get every actuator in ready state */
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_STOPPED, NODELAY, NOWAIT},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_STOPPED, NODELAY, NOWAIT},
 };
 
-#define ACTION_MGR_ASSEMBLE_BOXES_NBSTEPS  2
-static actionStep_t actionStepAssembleBoxes_st[ACTION_MGR_ASSEMBLE_BOXES_NBSTEPS] = {
-  /* Approach */
+#define ACTION_MGR_GRAB_BOXES_NBSTEPS  2
+static actionStep_t actionStepGrabBoxes_st[ACTION_MGR_GRAB_BOXES_NBSTEPS] = {
+  /* Approach, wait 1s to simulate other actuator acting */
   {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 50.0, 1000, WAIT},
   /* Go back*/
   {ACTION_ACTUATOR_TYPE_MOTOR, 1u, -50.0, NODELAY, WAIT},
 };
 
-#define ACTION_MGR_GRAB_BOXES_NBSTEPS  13
-static actionStep_t actionStepGrabBoxes_st[ACTION_MGR_GRAB_BOXES_NBSTEPS] = {
-  /* Peparing slope and grabber */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SELECTOR_ID, SERVO_BOARD_SELECTOR_RETRACTED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_RETRACTED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SLOPE_ID, SERVO_BOARD_SLOPE_RETRACTED, NODELAY, NOWAIT},
-  /* Arm goes mid */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, SERVO_BOARD_ARM_LEFT_MIDSTOP, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, SERVO_BOARD_ARM_RIGHT_MIDSTOP, NODELAY, WAIT},
-  /* Grabber opens, slope goes grabbed and arm goes down*/
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_EXTENDED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SLOPE_ID, SERVO_BOARD_SLOPE_GRABBED, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, SERVO_BOARD_ARM_LEFT_EXTENDED, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, SERVO_BOARD_ARM_RIGHT_EXTENDED, NODELAY, WAIT},
-  /* Grabber should pinch */
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_RETRACTED, NODELAY, WAIT},
-  /* Arm goes to mid then slope goes to retracted */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, SERVO_BOARD_ARM_LEFT_MIDSTOP, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, SERVO_BOARD_ARM_RIGHT_MIDSTOP, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SLOPE_ID, SERVO_BOARD_SLOPE_RETRACTED, NODELAY, WAIT},
-  /* Arm goes back up */
-  //{ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, SERVO_BOARD_ARM_LEFT_RETRACTED, NODELAY, NOWAIT},
-  //{ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, SERVO_BOARD_ARM_RIGHT_RETRACTED, NODELAY, NOWAIT},
-  //{ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SLOPE_ID, SERVO_BOARD_SLOPE_EXTENDED, NODELAY, WAIT}
+#define ACTION_MGR_RELEASE_BOXES_NBSTEPS  2
+static actionStep_t actionStepReleaseBoxes_st[ACTION_MGR_RELEASE_BOXES_NBSTEPS] = {
+  /* Approach, wait 1s to simulate other actuator acting */
+  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 50.0, 1000, WAIT},
+  /* Go back*/
+  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, -50.0, NODELAY, WAIT},
 };
 
-#define ACTION_MGR_TRANSPORT_NBSTEPS  3
-static actionStep_t actionStepTransport_st[ACTION_MGR_TRANSPORT_NBSTEPS] = {
-  /* Slope in place and arm goes to mids */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SLOPE_ID, SERVO_BOARD_SLOPE_RETRACTED, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, SERVO_BOARD_ARM_LEFT_MIDSTOP, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, SERVO_BOARD_ARM_RIGHT_MIDSTOP, NODELAY, WAIT}
-};
 
-#define ACTION_MGR_SORT_ALL_NBSTEPS  34
-static actionStep_t actionStepSortAll_st[ACTION_MGR_SORT_ALL_NBSTEPS] = {
-  /* Arm goes to sort */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, SERVO_BOARD_ARM_LEFT_RETRACTED, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, SERVO_BOARD_ARM_RIGHT_RETRACTED, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SLOPE_ID, SERVO_BOARD_SLOPE_EXTENDED, NODELAY, WAIT},
-  
-  /* Color Sensor Step, that should change the selector position */
-  {ACTION_SENSOR_TYPE_COLOR, SENSOR_COLOR_ID, COLOR_VALUE, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SELECTOR_ID, SERVO_BOARD_SELECTOR_CHOOSE, NODELAY, WAIT},
-  /* Grabber opens and stopper lets one box eject */
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_MINI_OPEN, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_RETRACTED, NODELAY, WAIT},
-  /* Stopper blocks next box and grabber grabs */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_EXTENDED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_RETRACTED, NODELAY, WAIT},
-  /*Robot moves one box forward 50mm */
+#define ACTION_MGR_HOLY_GRAIL_NBSTEPS  2
+static actionStep_t actionStepHolyGrail_st[ACTION_MGR_HOLY_GRAIL_NBSTEPS] = {
+  /* Approach, wait 1s to simulate other actuator acting */
+  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, -50.0, 1000, WAIT},
+  /* Go back*/
   {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 50.0, NODELAY, WAIT},
-
-  /* Color Sensor Step, that should change the selector position */
-  {ACTION_SENSOR_TYPE_COLOR, SENSOR_COLOR_ID, COLOR_VALUE, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SELECTOR_ID, SERVO_BOARD_SELECTOR_CHOOSE, NODELAY, WAIT},
-  /* Grabber opens and stopper lets one box eject */
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_MINI_OPEN, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_RETRACTED, NODELAY, WAIT},
-  /* Stopper blocks next box and grabber grabs */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_EXTENDED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_RETRACTED, NODELAY, WAIT},
-  /*Robot moves one box forward 50mm */
-  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 50.0, NODELAY, WAIT},
-  
-  /* Color Sensor Step, that should change the selector position */
-  {ACTION_SENSOR_TYPE_COLOR, SENSOR_COLOR_ID, COLOR_VALUE, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SELECTOR_ID, SERVO_BOARD_SELECTOR_CHOOSE, NODELAY, WAIT},
-  /* Grabber opens and stopper lets one box eject */
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_MINI_OPEN, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_RETRACTED, NODELAY, WAIT},
-  /* Stopper blocks next box and grabber grabs */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_EXTENDED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_RETRACTED, NODELAY, WAIT},
-  /*Robot moves one box forward 50mm */
-  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 50.0, NODELAY, WAIT},
-  
-  /* Color Sensor Step, that should change the selector position */
-  {ACTION_SENSOR_TYPE_COLOR, SENSOR_COLOR_ID, COLOR_VALUE, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SELECTOR_ID, SERVO_BOARD_SELECTOR_CHOOSE, NODELAY, WAIT},
-  /* Grabber opens and stopper lets one box eject */
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_MINI_OPEN, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_RETRACTED, NODELAY, WAIT},
-  /* Stopper blocks next box and grabber grabs */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_EXTENDED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_RETRACTED, NODELAY, WAIT},
-  /*Robot moves more than one box forward 70mm */
-  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 70.0, NODELAY, WAIT},
-
-  /* Slope in place and arm goes to mids */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SLOPE_ID, SERVO_BOARD_SLOPE_RETRACTED, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, SERVO_BOARD_ARM_LEFT_MIDSTOP, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, SERVO_BOARD_ARM_RIGHT_MIDSTOP, NODELAY, WAIT}
 };
 
-#define ACTION_MGR_SORT_EJECT_NBSTEPS  6
-static actionStep_t actionStepSortEject_st[ACTION_MGR_SORT_EJECT_NBSTEPS] = {
-  /* Stopper in place and grabber opens */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_EXTENDED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_EXTENDED, NODELAY, WAIT},
-  /* Color Sensor Step, that should change the selector position */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SELECTOR_ID, SERVO_BOARD_SELECTOR_RETRACTED, NODELAY, WAIT},
-  /* Grabber should open */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_RETRACTED, NODELAY, WAIT},
-  /* First box is ejected and grabber grabs (robot should move)*/
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_EXTENDED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_RETRACTED, NODELAY, WAIT}
+#define ACTION_MGR_SHOOT_NBSTEPS  4
+static actionStep_t actionStepShoot_st[ACTION_MGR_SHOOT_NBSTEPS] = {
+  /* Spin the wheels, wait 10s (TODO : revolve dxl during that time), stop the wheels */
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_SPINNING, NODELAY, NOWAIT},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_SPINNING, 10000, WAIT},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_STOPPED, NODELAY, NOWAIT},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_STOPPED, NODELAY, WAIT},
 };
 
-#define ACTION_MGR_SORT_EJECT_INVERT_NBSTEPS  6
-static actionStep_t actionStepSortEjectInvert_st[ACTION_MGR_SORT_EJECT_INVERT_NBSTEPS] = {
-  /* Stopper in place and grabber opens */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_EXTENDED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_EXTENDED, NODELAY, WAIT},
-  /* Color Sensor Step, that should change the selector position */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SELECTOR_ID, SERVO_BOARD_SELECTOR_EXTENDED, NODELAY, WAIT},
-  /* Grabber should open */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_RETRACTED, NODELAY, WAIT},
-  /* First box is ejected and grabber grabs (robot should move)*/
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, SERVO_BOARD_STOPPER_EXTENDED, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_RETRACTED, NODELAY, WAIT}
-};
-
-#define ACTION_MGR_DISCARD_NBSTEPS  6
-static actionStep_t actionStepDiscard_st[ACTION_MGR_DISCARD_NBSTEPS] = {
-  /* Slope out of robot and arm goes rear */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, SERVO_BOARD_ARM_LEFT_RETRACTED, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, SERVO_BOARD_ARM_RIGHT_RETRACTED, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SLOPE_ID, SERVO_BOARD_SLOPE_RETRACTED, NODELAY, WAIT},
-  /* Grabber opens */
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_EXTENDED, 1000, WAIT},
-  /* Grabber opens */
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_RETRACTED, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SLOPE_ID, SERVO_BOARD_SLOPE_EXTENDED, NODELAY, WAIT},
-};
-
-#define ACTION_MGR_CURSOR_LEFT_EXTEND_NBSTEPS  1
-static actionStep_t actionStepCursorLeftExtended_st[ACTION_MGR_CURSOR_LEFT_EXTEND_NBSTEPS] = {
-  /* Extends cursor Left */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_CURSOR_LEFT_ID, SERVO_BOARD_CURSOR_LEFT_EXTENDED, NODELAY, WAIT},
-};
-
-#define ACTION_MGR_CURSOR_RIGHT_EXTEND_NBSTEPS  1
-static actionStep_t actionStepCursorRightExtended_st[ACTION_MGR_CURSOR_RIGHT_EXTEND_NBSTEPS] = {
-  /* Extends cursor Right */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_CURSOR_RIGHT_ID, SERVO_BOARD_CURSOR_RIGHT_EXTENDED, NODELAY, WAIT},
-};
-
-#define ACTION_MGR_CURSOR_RETRACT_NBSTEPS  2
-static actionStep_t actionStepCursorLRRetracted_st[ACTION_MGR_CURSOR_RETRACT_NBSTEPS] = {
-  /* Retract both cursors */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_CURSOR_LEFT_ID, SERVO_BOARD_CURSOR_LEFT_RETRACTED, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_CURSOR_RIGHT_ID, SERVO_BOARD_CURSOR_RIGHT_RETRACTED, NODELAY, WAIT},
-};
-
-#define ACTION_MGR_SHUTDOWN_NBSTEPS  6
+#define ACTION_MGR_SHUTDOWN_NBSTEPS  2
 static actionStep_t actionStepShutdown_st[ACTION_MGR_SHUTDOWN_NBSTEPS] = {
-  /* Grabber opens */
-  {ACTION_ACTUATOR_TYPE_DYNAMIXEL, ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_EXTENDED, NODELAY, WAIT},
-  /* Slope out of robot and arm goes rear */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, -1, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, -1, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SLOPE_ID, -1, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_SELECTOR_ID, -1, NODELAY, NOWAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_STOPPER_ID, -1, NODELAY, WAIT},
+  /* Wheels out */
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, -1, NODELAY, NOWAIT},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, -1, NODELAY, NOWAIT},
 };
 
-static actionCatalog_t actionMgrCatalog_st[13] = {
+static actionCatalog_t actionMgrCatalog_st[7] = {
   {ACTION_MGR_ID_NONE, NULL},
   {ACTION_MGR_ID_READY, &actionStepReady_st[0], ACTION_MGR_READY_NBSTEPS},
-  {ACTION_MGR_ID_ASSEMBLE_BOXES, &actionStepAssembleBoxes_st[0], ACTION_MGR_ASSEMBLE_BOXES_NBSTEPS},
   {ACTION_MGR_ID_GRAB_BOXES, &actionStepGrabBoxes_st[0], ACTION_MGR_GRAB_BOXES_NBSTEPS},
-  {ACTION_MGR_ID_TRANSPORT, &actionStepTransport_st[0], ACTION_MGR_TRANSPORT_NBSTEPS},
-  {ACTION_MGR_ID_SORT_ALL, &actionStepSortAll_st[0], ACTION_MGR_SORT_ALL_NBSTEPS},
-  {ACTION_MGR_ID_SORT_EJECT, &actionStepSortEject_st[0], ACTION_MGR_SORT_EJECT_NBSTEPS},
-  {ACTION_MGR_ID_SORT_EJECT_INVERT, &actionStepSortEjectInvert_st[0], ACTION_MGR_SORT_EJECT_INVERT_NBSTEPS},
-  {ACTION_MGR_ID_DISCARD, &actionStepDiscard_st[0], ACTION_MGR_DISCARD_NBSTEPS},
-  {ACTION_MGR_ID_CURSOR_LEFT, &actionStepCursorLeftExtended_st[0], ACTION_MGR_CURSOR_LEFT_EXTEND_NBSTEPS},
-  {ACTION_MGR_ID_CURSOR_RIGHT, &actionStepCursorRightExtended_st[0], ACTION_MGR_CURSOR_RIGHT_EXTEND_NBSTEPS},
-  {ACTION_MGR_ID_CURSOR_RETRACT, &actionStepCursorLRRetracted_st[0], ACTION_MGR_CURSOR_RETRACT_NBSTEPS},
-  {ACTION_MGR_ID_SHUTDOWN, &actionStepShutdown_st[0], ACTION_MGR_SHUTDOWN_NBSTEPS}  
+  {ACTION_MGR_ID_RELEASE_BOXES, &actionStepReleaseBoxes_st[0], ACTION_MGR_RELEASE_BOXES_NBSTEPS},
+  {ACTION_MGR_ID_HOLY_GRAIL, &actionStepHolyGrail_st[0], ACTION_MGR_HOLY_GRAIL_NBSTEPS},
+  {ACTION_MGR_ID_SHOOT, &actionStepShoot_st[0], ACTION_MGR_SHOOT_NBSTEPS},
+  {ACTION_MGR_ID_SHUTDOWN, &actionStepShutdown_st[0], ACTION_MGR_SHUTDOWN_NBSTEPS},
 };
 
 /******************************************************************************
@@ -411,7 +265,7 @@ void ActionMgrUpdate(bool timeMeasure_b)
           } else if (actuatorTypeCurrent_en == ACTION_SENSOR_TYPE_COLOR)
           {
             /* Launch a color measure and wait for the result */
-            ColorSensorStartMeasure();
+            //ColorSensorStartMeasure();
             nextStepSet_b = true;
           }
 
@@ -485,35 +339,8 @@ void ActionMgrUpdate(bool timeMeasure_b)
         {
           if ( ColorSensorIsFinished() == true)
           {
-            /* Was it yellow ? */
-            if (ColorSensorGetYellow() > 5000)
-            {
-              Serial.print("ActionMgr|Yellow box detected, ");
-              /* if one is yellow, should keep the color*/
-              if (MatchMgrGetColor() == MATCH_COLOR_YELLOW)
-              {
-                Serial.println("same side.");
-                actionStepCurrent_pst[actionMgrCurrentStep_u8_g + 1].target_d = SERVO_BOARD_SELECTOR_EXTENDED;
-              } else /* else invert */
-              {
-                Serial.println("inverting.");
-                actionStepCurrent_pst[actionMgrCurrentStep_u8_g + 1].target_d = SERVO_BOARD_SELECTOR_RETRACTED;
-              }
-            }
-            else
-            {
-              Serial.print("ActionMgr|Blue box detected, ");
-              /* If one is blue, should keep the color */
-              if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
-              {
-                Serial.println("same side.");
-                actionStepCurrent_pst[actionMgrCurrentStep_u8_g + 1].target_d = SERVO_BOARD_SELECTOR_EXTENDED;
-              } else /* else invert */
-              {
-                Serial.println("inverting.");
-                actionStepCurrent_pst[actionMgrCurrentStep_u8_g + 1].target_d = SERVO_BOARD_SELECTOR_RETRACTED;
-              }
-            }
+            Serial.println("ActionMgr|Color sensor");
+            
             /* the step is finished, should test supp delay */
             actuatorStartDelayMs_u32 = currentTime_u32;
             actionMgrState_en_g = ACTION_MGR_STATE_SUPP_DELAY;
@@ -521,7 +348,7 @@ void ActionMgrUpdate(bool timeMeasure_b)
           else
           {
             /* Keeps on waiting */
-            //Serial.println("ActionMgr|Waiting on motor.");
+            //Serial.println("ActionMgr|Waiting on color sensor.");
           }
         }
         break;
@@ -585,123 +412,13 @@ bool ActionMgrSetNextAction(uint8_t actionId_u8, bool isWait_b)
   if ( (actionMgrState_en_g == ACTION_MGR_STATE_NONE) || (actionMgrState_en_g == ACTION_MGR_STATE_DONE) )
   {
     actionMgrCurrentActionStartTime_u32 = millis();
-    /* This sould load the new action, by id reference */
-    /* TODO is it necessary to do the switch? are there differences between ids?
-      Maybe just a verification of a valid id is enough ? */
-    switch(actionId_u8)
-    {
-      case ACTION_MGR_ID_NONE:
-        break;
+    /* This loads the new action, by id reference */
+    actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
+    actionMgrCurrentActionId_u8_g = actionId_u8;
+    actionMgrCurrentStep_u8_g = 0;
+    actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
+    actionMgrCurrentActionIsWait_b_g = isWait_b;
     
-      case ACTION_MGR_ID_READY:
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-    
-      case ACTION_MGR_ID_ASSEMBLE_BOXES:
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-    
-      case ACTION_MGR_ID_GRAB_BOXES:
-        SoundPlay(SOUND_LOADING);
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-    
-      case ACTION_MGR_ID_TRANSPORT:
-        //SoundPlay(SOUND_LOADING);
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-
-      case ACTION_MGR_ID_SORT_ALL:
-        SoundPlay(SOUND_UNLOADING);
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-
-      case ACTION_MGR_ID_SORT_EJECT:
-        SoundPlay(SOUND_UNLOADING);
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-
-      case ACTION_MGR_ID_SORT_EJECT_INVERT:
-        SoundPlay(SOUND_UNLOADING);
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-      
-      case ACTION_MGR_ID_DISCARD:
-        SoundPlay(SOUND_UNLOADING);
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-      
-      case ACTION_MGR_ID_CURSOR_LEFT:
-        //SoundPlay(SOUND_UNLOADING);
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-
-      case ACTION_MGR_ID_CURSOR_RIGHT:
-        //SoundPlay(SOUND_UNLOADING);
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-
-      case ACTION_MGR_ID_CURSOR_RETRACT:
-        //SoundPlay(SOUND_UNLOADING);
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-
-      case ACTION_MGR_ID_SHUTDOWN:
-        SoundPlay(SOUND_GAME_OVER);
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-
-      default:
-        break; 
-    }
     result_b = true;
 
     if (ACTION_MGR_DEBUG)

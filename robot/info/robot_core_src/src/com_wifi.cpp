@@ -151,6 +151,18 @@ void SendPacketPid(long time, double pidDistanceRef, double pidDistanceMesure, d
   udp.endPacket();
 }
 
+void SendPacketServoBoard(long time, float accel0_f, float speed0_f, float angle0_f, float accel1_f, float speed1_f, float angle1_f)
+{
+  udp.beginPacket("192.168.0.34", port);
+  udp.printf("S0 Accel:%lu:%2.3f\n", time, accel0_f);
+  udp.printf("S0 Speed:%lu:%2.3f\n", time, speed0_f);
+  udp.printf("S0 Angle:%lu:%2.3f\n", time, angle0_f);
+  udp.printf("S1 Accel:%lu:%2.3f\n", time, accel1_f);
+  udp.printf("S1 Speed:%lu:%2.3f\n", time, speed1_f);
+  udp.printf("S1 Angle:%lu:%2.3f\n", time, angle1_f);
+  udp.endPacket();
+}
+
 void get_network_info()
 {
   if (WiFi.status() == WL_CONNECTED) {

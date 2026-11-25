@@ -213,28 +213,14 @@ MENU_SCREEN(InputDbgScreen, InputDbgItems,
 float targetR;
 float targetL;
 MENU_SCREEN(ServoCfgScreen, ServoCfgItems,
-            ITEM_RANGE<double>("Arm", SERVO_BOARD_ARM_LEFT_MIN, -5.0, SERVO_BOARD_ARM_LEFT_MIN, SERVO_BOARD_ARM_LEFT_MAX, [](const double value) {
-              float targetR = value;
-              float targetL = 245.0 - (targetR);
-              if( !ServoControllerSetTarget(SERVO_BOARD_ARM_LEFT_ID, targetL, NODELAY) || !ServoControllerSetTarget(SERVO_BOARD_ARM_RIGHT_ID, targetR, NODELAY) )
+            ITEM_RANGE<double>("Wheel Bt", SERVO_BOARD_WHEEL_BOTTOM_MIN, -1.0, SERVO_BOARD_WHEEL_BOTTOM_MIN, SERVO_BOARD_WHEEL_BOTTOM_MAX, [](const double value) {
+              if(!ServoControllerSetTarget(SERVO_BOARD_WHEEL_BOTTOM_ID, value, NODELAY))
               {
                 Serial.println("Target impossible.");
               }
             }, "%0.1f"),
-            ITEM_RANGE<double>("Slope", SERVO_BOARD_SLOPE_MIN, -1.0, SERVO_BOARD_SLOPE_MIN, SERVO_BOARD_SLOPE_MAX, [](const double value) {
-              if(!ServoControllerSetTarget(SERVO_BOARD_SLOPE_ID, value, NODELAY))
-              {
-                Serial.println("Target impossible.");
-              }
-            }, "%0.1f"),
-            ITEM_RANGE<double>("Selector", SERVO_BOARD_SELECTOR_MIN, -1.0, SERVO_BOARD_SELECTOR_MIN, SERVO_BOARD_SELECTOR_MAX, [](const double value) {
-              if(!ServoControllerSetTarget(SERVO_BOARD_SELECTOR_ID, value, NODELAY))
-              {
-                Serial.println("Target impossible.");
-              }
-            }, "%0.1f"),
-            ITEM_RANGE<double>("Stopper", SERVO_BOARD_STOPPER_MIN, -1.0, SERVO_BOARD_STOPPER_MIN, SERVO_BOARD_STOPPER_MAX, [](const double value) {
-              if(!ServoControllerSetTarget(SERVO_BOARD_STOPPER_ID, value, NODELAY))
+            ITEM_RANGE<double>("Wheel Tp", SERVO_BOARD_WHEEL_TOP_MIN, -1.0, SERVO_BOARD_WHEEL_TOP_MIN, SERVO_BOARD_WHEEL_TOP_MAX, [](const double value) {
+              if(!ServoControllerSetTarget(SERVO_BOARD_WHEEL_BOTTOM_ID, value, NODELAY))
               {
                 Serial.println("Target impossible.");
               }
@@ -303,37 +289,17 @@ MENU_SCREEN(ActionScreen, ActionItems,
               /* Launch action Grab boxes */
               ActionMgrSetNextAction(ACTION_MGR_ID_GRAB_BOXES, WAIT);
             }),
-            ITEM_COMMAND("Do TRANSPORT", []() {
+            ITEM_COMMAND("Do RELEASE BOXES", []() {
               /* Launch action Transport mode */
-              ActionMgrSetNextAction(ACTION_MGR_ID_TRANSPORT, WAIT);
+              ActionMgrSetNextAction(ACTION_MGR_ID_RELEASE_BOXES, WAIT);
             }),
-            ITEM_COMMAND("Do SORT ALL", []() {
+            ITEM_COMMAND("Do HOLY GRAIL", []() {
               /* Launch action Sort All */
-              ActionMgrSetNextAction(ACTION_MGR_ID_SORT_ALL, WAIT);
+              ActionMgrSetNextAction(ACTION_MGR_ID_HOLY_GRAIL, WAIT);
             }),
-            ITEM_COMMAND("Do EJECT", []() {
+            ITEM_COMMAND("Do SHOOT", []() {
               /* Launch action Eject */
-              ActionMgrSetNextAction(ACTION_MGR_ID_SORT_EJECT, WAIT);
-            }),
-            ITEM_COMMAND("Do EJECT INVERT", []() {
-              /* Launch action Eject inverted */
-              ActionMgrSetNextAction(ACTION_MGR_ID_SORT_EJECT_INVERT, WAIT);
-            }),
-            ITEM_COMMAND("Do DISCARD", []() {
-              /* Launch action Discard */
-              ActionMgrSetNextAction(ACTION_MGR_ID_DISCARD, WAIT);
-            }),
-            ITEM_COMMAND("Do CURSOR LEFT", []() {
-              /* Launch action Cursor Left */
-              ActionMgrSetNextAction(ACTION_MGR_ID_CURSOR_LEFT, WAIT);
-            }),
-            ITEM_COMMAND("Do CURSOR RIGHT", []() {
-              /* Launch action Cursor Right */
-              ActionMgrSetNextAction(ACTION_MGR_ID_CURSOR_RIGHT, WAIT);
-            }),
-            ITEM_COMMAND("Do CURSOR RETRACT", []() {
-              /* Launch action Cursor Retract */
-              ActionMgrSetNextAction(ACTION_MGR_ID_CURSOR_RETRACT, WAIT);
+              ActionMgrSetNextAction(ACTION_MGR_ID_SHOOT, WAIT);
             }),
             ITEM_COMMAND("Do SHUTDOWN", []() {
               /* Launch action Discard */

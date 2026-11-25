@@ -28,18 +28,12 @@ typedef enum
 typedef enum
 {
   ACTION_MGR_ID_NONE = 0u,              /* No Id */
-  ACTION_MGR_ID_READY = 1u,             /* Position to start the match, arm raised to minimum perimeter */
-  ACTION_MGR_ID_ASSEMBLE_BOXES = 2u,    /* Reassemble the boxes in front of the robot to be able to grab them */
-  ACTION_MGR_ID_GRAB_BOXES = 3u,        /* Lower arm and take boxes, raise the arm back to ready position */
-  ACTION_MGR_ID_TRANSPORT = 4u,         /* Slope in place and arm to mid, to transport boxes */
-  ACTION_MGR_ID_SORT_ALL = 5u,          /* Eject all boxes with sorting */
-  ACTION_MGR_ID_SORT_EJECT = 6u,        /* Move arm to back and sort the boxes while ejecting them */
-  ACTION_MGR_ID_SORT_EJECT_INVERT = 7u, /* Move arm to back and sort the boxes while ejecting them */
-  ACTION_MGR_ID_DISCARD = 8u,           /* Move arm to back and discards the boxes outside */
-  ACTION_MGR_ID_CURSOR_LEFT = 9u,       /* Extend cursor left */
-  ACTION_MGR_ID_CURSOR_RIGHT = 10u,     /* Extend cursor right */
-  ACTION_MGR_ID_CURSOR_RETRACT = 11u,   /* Retract both cursor */
-  ACTION_MGR_ID_SHUTDOWN = 12u,         /* Shutwdown every actuator */
+  ACTION_MGR_ID_READY = 1u,             /* Position to start the match*/
+  ACTION_MGR_ID_GRAB_BOXES = 2u,        /* Move forward slowly into boxes and grab them */
+  ACTION_MGR_ID_RELEASE_BOXES = 3u,     /* Release the boxes and move back */
+  ACTION_MGR_ID_HOLY_GRAIL = 4u,        /* Backwards into the grail and raise it above the robot */
+  ACTION_MGR_ID_SHOOT = 5u,             /* Move arm to back and sort the boxes while ejecting them */
+  ACTION_MGR_ID_SHUTDOWN = 6u,          /* Shutwdown every actuator */
 } ActionMgrIdEn;                        /* Enumeration used to select the action Id */
 
 typedef enum

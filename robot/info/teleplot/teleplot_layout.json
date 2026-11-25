@@ -17,7 +17,7 @@
                "formula": "",
                "options": {
                   "_serie": "pidDistRef",
-                  "_id": "data-serie-0",
+                  "_id": "data-serie-9",
                   "stroke": "rgba(231,76,60,1)",
                   "fill": "rgba(231,76,60,0.1)"
                },
@@ -31,7 +31,7 @@
                "formula": "",
                "options": {
                   "_serie": "pidDistMes",
-                  "_id": "data-serie-7",
+                  "_id": "data-serie-10",
                   "stroke": "rgba(52,152,219,1)",
                   "fill": "rgba(52,152,219,0.1)"
                },
@@ -56,7 +56,7 @@
                "formula": "",
                "options": {
                   "_serie": "pidOrientRef",
-                  "_id": "data-serie-2",
+                  "_id": "data-serie-11",
                   "stroke": "rgba(231,76,60,1)",
                   "fill": "rgba(231,76,60,0.1)"
                },
@@ -70,7 +70,7 @@
                "formula": "",
                "options": {
                   "_serie": "pidOrientMes",
-                  "_id": "data-serie-8",
+                  "_id": "data-serie-12",
                   "stroke": "rgba(52,152,219,1)",
                   "fill": "rgba(52,152,219,0.1)"
                },
@@ -95,7 +95,7 @@
                "formula": "",
                "options": {
                   "_serie": "posMgrState",
-                  "_id": "data-serie-4",
+                  "_id": "data-serie-13",
                   "stroke": "rgba(231,76,60,1)",
                   "fill": "rgba(231,76,60,0.1)"
                },
@@ -120,7 +120,7 @@
                "formula": "",
                "options": {
                   "_serie": "cmdeGauche",
-                  "_id": "data-serie-5",
+                  "_id": "data-serie-14",
                   "stroke": "rgba(231,76,60,1)",
                   "fill": "rgba(231,76,60,0.1)"
                },
@@ -134,7 +134,124 @@
                "formula": "",
                "options": {
                   "_serie": "cmdeDroite",
-                  "_id": "data-serie-9",
+                  "_id": "data-serie-15",
+                  "stroke": "rgba(52,152,219,1)",
+                  "fill": "rgba(52,152,219,0.1)"
+               },
+               "type": "number"
+            }
+         ]
+      },
+      {
+         "type": "chart",
+         "gridPos": {
+            "h": 6,
+            "w": 6,
+            "x": 0,
+            "y": 0
+         },
+         "series": [
+            {
+               "name": "S0 Accel",
+               "sourceNames": [
+                  "S0 Accel"
+               ],
+               "formula": "",
+               "options": {
+                  "_serie": "S0 Accel",
+                  "_id": "data-serie-29",
+                  "stroke": "rgba(231,76,60,1)",
+                  "fill": "rgba(231,76,60,0.1)"
+               },
+               "type": "number"
+            },
+            {
+               "name": "S1 Accel",
+               "sourceNames": [
+                  "S1 Accel"
+               ],
+               "formula": "",
+               "options": {
+                  "_serie": "S1 Accel",
+                  "_id": "data-serie-30",
+                  "stroke": "rgba(52,152,219,1)",
+                  "fill": "rgba(52,152,219,0.1)"
+               },
+               "type": "number"
+            }
+         ]
+      },
+      {
+         "type": "chart",
+         "gridPos": {
+            "h": 6,
+            "w": 6,
+            "x": 0,
+            "y": 0
+         },
+         "series": [
+            {
+               "name": "S0 Speed",
+               "sourceNames": [
+                  "S0 Speed"
+               ],
+               "formula": "",
+               "options": {
+                  "_serie": "S0 Speed",
+                  "_id": "data-serie-31",
+                  "stroke": "rgba(231,76,60,1)",
+                  "fill": "rgba(231,76,60,0.1)"
+               },
+               "type": "number"
+            },
+            {
+               "name": "S1 Speed",
+               "sourceNames": [
+                  "S1 Speed"
+               ],
+               "formula": "",
+               "options": {
+                  "_serie": "S1 Speed",
+                  "_id": "data-serie-32",
+                  "stroke": "rgba(52,152,219,1)",
+                  "fill": "rgba(52,152,219,0.1)"
+               },
+               "type": "number"
+            }
+         ]
+      },
+      {
+         "type": "chart",
+         "gridPos": {
+            "h": 9,
+            "w": 6,
+            "x": 0,
+            "y": 0
+         },
+         "series": [
+            {
+               "name": "S0 Angle",
+               "sourceNames": [
+                  "S0 Angle"
+               ],
+               "formula": "",
+               "options": {
+                  "_serie": "S0 Angle",
+                  "_id": "data-serie-33",
+                  "stroke": "rgba(231,76,60,1)",
+                  "fill": "rgba(231,76,60,0.1)"
+               },
+               "type": "number"
+            },
+            {
+               "name": "S1 Angle",
+               "sourceNames": [
+                  "S1 Angle"
+               ],
+               "formula": "",
+               "options": {
+                  "_serie": "S1 Angle",
+                  "_id": "data-serie-34",
                   "stroke": "rgba(52,152,219,1)",
                   "fill": "rgba(52,152,219,0.1)"
                },
@@ -143,5 +260,5 @@
          ]
       }
    ],
-   "viewDuration": 15
+   "viewDuration": "30"
 }

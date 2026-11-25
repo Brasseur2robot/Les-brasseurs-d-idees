@@ -101,9 +101,9 @@ static pose_t trajectoryYellowPoseArray[TRAJECTORY_YELLOW_POSE_NB] = {
   /* Avance jusqu'à presque le centre de la table */
   {1250.0, 1000.0, NO_THETA_ALIGN,  MOVE_FORWARD,  NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_NONE, true},
   /* Avance jusqu'à la première carrière (coté droite) */
-  {1250.0,  300.0, -90.0,           MOVE_FORWARD,  NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_ASSEMBLE_BOXES, true},
+  {1250.0,  300.0, -90.0,           MOVE_FORWARD,  NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_GRAB_BOXES, true},
   /* Avance jusqu'à la zone de mur de droite */
-  { 350.0,  700.0, -90.0,           MOVE_FORWARD,  NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_ASSEMBLE_BOXES, true},
+  { 350.0,  700.0, -90.0,           MOVE_FORWARD,  NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_GRAB_BOXES, true},
   /* Avance devant le Graal */
   { 350.0, 1250.0,   0.0,           MOVE_BACKWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_NONE, true},
   /* Recule pour prendre le Graal */
@@ -147,9 +147,9 @@ static pose_t trajectoryBluePoseArray[TRAJECTORY_BLUE_POSE_NB] = {
   /* Avance jusqu'à presque le centre de la table */
   {1750.0, 1000.0, NO_THETA_ALIGN,  MOVE_FORWARD,  NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_NONE, true},
   /* Avance jusqu'à la première carrière (coté droite) */
-  {1750.0,  300.0, -90.0,           MOVE_FORWARD,  NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_ASSEMBLE_BOXES, true},
+  {1750.0,  300.0, -90.0,           MOVE_FORWARD,  NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_GRAB_BOXES, true},
   /* Avance jusqu'à la zone de mur de droite */
-  {2650.0,  700.0, -90.0,           MOVE_FORWARD,  NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_ASSEMBLE_BOXES, true},
+  {2650.0,  700.0, -90.0,           MOVE_FORWARD,  NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_GRAB_BOXES, true},
   /* Avance devant le Graal */
   {2650.0, 1250.0, 180.0,           MOVE_BACKWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, NOPAUSE, ACTION_MGR_ID_NONE, true},
   /* Recule pour prendre le Graal */
