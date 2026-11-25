@@ -67,7 +67,7 @@ std::vector<const char*> colors = {"None", "Blue", "Yellow"};
 
 int selectedId = 0;
 uint8_t Ids[10] = { 10, 11, 20, 21, 22, 23, 24, 25, 26, 27 };
-float dxlPosition = ACTUATOR_DXL_GRABBER_START;
+float dxlPosition = ACTUATOR_DXL_BARREL_START;
 
 bool Autonome = false;
 
@@ -264,7 +264,7 @@ MENU_SCREEN(DynamixelCfgScreen, DynamixelID10Items,
               ActuatorDxlSetLed(Ids[selectedId], state);
             }),
             ITEM_RANGE_REF<float>(
-              "Position", dxlPosition, -5.0f, ACTUATOR_DXL_GRABBER_MIN, ACTUATOR_DXL_GRABBER_MIN, [](const Ref<float> value) {
+              "Position", dxlPosition, -5.0f, ACTUATOR_DXL_BARREL_MIN, ACTUATOR_DXL_BARREL_MAX, [](const Ref<float> value) {
                 ActuatorDxlSetGoalPosition(Ids[selectedId], dxlPosition);
               },
               "%0.1f")

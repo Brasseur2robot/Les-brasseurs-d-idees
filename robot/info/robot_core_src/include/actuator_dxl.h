@@ -6,15 +6,13 @@
  ******************************************************************************/
 #define ACTUATOR_DXL_NB_DXL_CONTROLLER          1
 
-#define ACTUATOR_DXL_GRABBER_ID                 10
-#define ACTUATOR_DXL_GRABBER_SPEED_MAX          59    /* [rpm] */
-#define ACTUATOR_DXL_GRABBER_SPEED              59    /* [rpm] */
-#define ACTUATOR_DXL_GRABBER_MIN                135.0
-#define ACTUATOR_DXL_GRABBER_MAX                190.0
-#define ACTUATOR_DXL_GRABBER_START              160.0
-#define ACTUATOR_DXL_GRABBER_RETRACTED          140.0
-#define ACTUATOR_DXL_GRABBER_MINI_OPEN          165.0
-#define ACTUATOR_DXL_GRABBER_EXTENDED           190.0
+#define ACTUATOR_DXL_BARREL_ID                  11      /* was 10 */
+#define ACTUATOR_DXL_BARREL_SPEED_MAX           59      /* [rpm] */
+#define ACTUATOR_DXL_BARREL_SPEED               6       /* [rpm] */
+#define ACTUATOR_DXL_BARREL_MIN                 0.0     /* [°] */
+#define ACTUATOR_DXL_BARREL_MAX                 295.0   /* [°] */
+#define ACTUATOR_DXL_BARREL_START               0.0     /* [°] */
+#define ACTUATOR_DXL_BARREL_END                 295.0   /* [°] */
 
 /******************************************************************************
    Types declarations

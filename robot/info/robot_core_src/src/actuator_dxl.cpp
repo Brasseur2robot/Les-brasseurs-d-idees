@@ -56,7 +56,7 @@ void ActuatorDxlInit() {
 
   Serial.print("Actuator Dxl|Init : ");
 #if DEBUG_SIMULATION == false
-  if (!dxl.ping(ACTUATOR_DXL_GRABBER_ID))
+  if (!dxl.ping(ACTUATOR_DXL_BARREL_ID))
   {
     Serial.println("Failed");
   } else {
@@ -69,9 +69,9 @@ void ActuatorDxlInit() {
 #endif
 
   /* Init every dxl controller structure*/
-  ActuatorDxlControllerInit(&dxlController_tst[0], ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_MIN, ACTUATOR_DXL_GRABBER_MAX, ACTUATOR_DXL_GRABBER_SPEED);
+  ActuatorDxlControllerInit(&dxlController_tst[0], ACTUATOR_DXL_BARREL_ID, ACTUATOR_DXL_BARREL_MIN, ACTUATOR_DXL_BARREL_MAX, ACTUATOR_DXL_BARREL_SPEED);
   /* Go to start position */
-  //ActuatorDxlSetGoalPosition(ACTUATOR_DXL_GRABBER_ID, ACTUATOR_DXL_GRABBER_START);
+  //ActuatorDxlSetGoalPosition(ACTUATOR_DXL_BARREL_ID, ACTUATOR_DXL_BARREL_START);
 }
 
 void ActuatorDxlUpdate(bool timeMeasure_b)
