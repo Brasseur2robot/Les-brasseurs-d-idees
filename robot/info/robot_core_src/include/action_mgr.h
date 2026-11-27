@@ -44,6 +44,7 @@ typedef enum
   ACTION_ACTUATOR_TYPE_STEPPER = 4u,          /* Stepper motor on the TMC2209 bus */
   ACTION_ACTUATOR_TYPE_MOTOR = 5u,            /* Drive the robot somewhere , id 1 translation, 2 rotation */
   ACTION_SENSOR_TYPE_COLOR = 6u,              /* Do a color measurement */
+  ACTION_LED_ANIM = 7u,                       /* Set led anim */
 } ActuatorTypeEn;                             /* Enumeration used to select the actuator type */
 
 typedef struct ActionStepStruct {

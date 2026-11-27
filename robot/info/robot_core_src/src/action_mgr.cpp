@@ -85,13 +85,15 @@ static actionStep_t actionStepHolyGrail_st[ACTION_MGR_HOLY_GRAIL_NBSTEPS] = {
   {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 50.0, NODELAY, WAIT_ACTION_END},
 };
 
-#define ACTION_MGR_SHOOT_NBSTEPS  6
+#define ACTION_MGR_SHOOT_NBSTEPS  8
 static actionStep_t actionStepShoot_st[ACTION_MGR_SHOOT_NBSTEPS] = {
   /* Spin the wheels, wait 10s (TODO : revolve dxl during that time), stop the wheels */
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_SPINNING, NODELAY, NO_WAIT_ACTION_END},
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_SPINNING, NODELAY, WAIT_ACTION_END},
+  {ACTION_LED_ANIM, LED_ALL, LED_ANIM_STATE_BLINK_TWICE, NODELAY, NO_WAIT_ACTION_END},
   {ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL, ACTUATOR_DXL_BARREL_ID, ACTUATOR_DXL_BARREL_SPEED_WHEEL, 10000, WAIT_ACTION_END},
   {ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL, ACTUATOR_DXL_BARREL_ID, 0.0, NODELAY, WAIT_ACTION_END},
+  {ACTION_LED_ANIM, LED_ALL, LED_ANIM_STATE_ON, NODELAY, NO_WAIT_ACTION_END},
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_STOPPED, NODELAY, NO_WAIT_ACTION_END},
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_STOPPED, NODELAY, WAIT_ACTION_END},
 };
@@ -281,6 +283,13 @@ void ActionMgrUpdate(bool timeMeasure_b)
           {
             /* Launch a color measure and wait for the result */
             //ColorSensorStartMeasure();
+            nextStepSet_b = true;
+          } else if (actuatorTypeCurrent_en == ACTION_LED_ANIM)
+          {
+            if (actuatorIdCurrent_u8 != LED_ALL)
+              LedSetAnim(actuatorIdCurrent_u8, (LedAnimStateEn)actuatorTargetCurrent_d);
+            else
+              LedSetAnimAll((LedAnimStateEn)actuatorTargetCurrent_d);
             nextStepSet_b = true;
           }
 

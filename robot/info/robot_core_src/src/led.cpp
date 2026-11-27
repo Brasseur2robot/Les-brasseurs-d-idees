@@ -49,9 +49,8 @@ void LedInit()
   pinMode(LED_WS2812_PIN, OUTPUT);
   FastLED.addLeds<NEOPIXEL, LED_WS2812_PIN>(led, LED_NUMBER);
   FastLED.setMaxRefreshRate(800);
-  /* Set every Led off */
-  //fill_solid(ledColor, NUMPIXELS, CRGB::Black);
 
+  /* Set every Led off */
   LedSetAllOff();
   LedSetAllOn();
 }
@@ -100,7 +99,7 @@ void LedUpdate(bool timeMeasure_b)
           break;
 
         case LED_ANIM_STATE_ON:
-          ledBrightness[ledId_u8] = 255;
+          ledBrightness[ledId_u8] = 125;
           break;
 
         case LED_ANIM_STATE_BLINK:
@@ -268,7 +267,7 @@ void LedSetAllOn()
   for (uint8_t ledId_u8 = 0; ledId_u8 < LED_NUMBER; ledId_u8++)
   {
     ledColor_t_g[ledId_u8] = CRGB::Black;
-    ledBrightness[ledId_u8] = 255;
+    ledBrightness[ledId_u8] = 125;
     ledAnimState_ten_g[ledId_u8] = LED_ANIM_STATE_ON;
   }
 }
@@ -278,7 +277,7 @@ void LedSetColorAll(CRGB color)
   for (uint8_t ledId_u8 = 0; ledId_u8 < LED_NUMBER; ledId_u8++)
   {
     ledColor_t_g[ledId_u8] = color;
-    ledBrightness[ledId_u8] = 255;
+    ledBrightness[ledId_u8] = 125;
     ledAnimState_ten_g[ledId_u8] = LED_ANIM_STATE_ON;
   }
 }

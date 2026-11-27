@@ -300,6 +300,7 @@ void MatchMgrChangeColor(MatchMgrColorEn selectedColor_en)
       case MATCH_COLOR_BLUE:
         matchMgrColor_en_g = MATCH_COLOR_BLUE;
         LedSetColor(LED_COLOR, CRGB::Blue);
+        LedSetColorAll(CRGB::Blue);
         ComWifiSendColor(MATCH_COLOR_BLUE);
         if (MATCH_MGR_DEBUG)
         {
@@ -310,6 +311,7 @@ void MatchMgrChangeColor(MatchMgrColorEn selectedColor_en)
       case MATCH_COLOR_YELLOW:
         matchMgrColor_en_g = MATCH_COLOR_YELLOW;
         LedSetColor(LED_COLOR, CRGB::Yellow);
+        LedSetColorAll(CRGB::Yellow);
         ComWifiSendColor(MATCH_COLOR_YELLOW);
         if (MATCH_MGR_DEBUG)
         {

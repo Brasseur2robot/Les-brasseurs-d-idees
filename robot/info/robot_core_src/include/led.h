@@ -21,6 +21,7 @@
 #define LED_ACTION_MGR    9
 #define LED_LIDAR         10
 #define LED_WIFI          11
+#define LED_ALL           255
 
 typedef enum
 {
