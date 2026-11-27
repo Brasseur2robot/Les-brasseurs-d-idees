@@ -63,7 +63,7 @@ void ActuatorDxlInit() {
     Serial.println("OK");
     actuatorDxlEnable_b_g = true;
   }
-  LedSetError(ERROR_DXL, actuatorDxlEnable_b_g);
+  LedSetError(LED_DXL, actuatorDxlEnable_b_g);
 #else
     Serial.println("Simulation, no dxl connected.");
 #endif

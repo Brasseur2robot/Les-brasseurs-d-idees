@@ -82,12 +82,12 @@ void ObstacleSensorInit()
   if (newMsg_b == false)
   {
     Serial.println("Failed");
-    LedSetError(ERROR_LIDAR, false);
+    LedSetError(LED_LIDAR, false);
   }
   else
   {
     Serial.println("Ok");
-    LedSetError(ERROR_LIDAR, true);
+    LedSetError(LED_LIDAR, true);
   }
 
   detectionRect_st_g.left = 50;
@@ -111,11 +111,12 @@ void ObstacleSensorInit()
   if (!sensor.init())
   {
     Serial.println("Failed");
+   LedSetError(LED_COLOR, false);
   }
   else
   {
     Serial.println("Ok");
-    LedSetAnim(LED1_ID, ANIM_STATE_ON);
+    LedSetError(LED_COLOR, true);
   }
 
 #endif
@@ -130,9 +131,8 @@ void ObstacleSensorStart()
 {
 #if DEBUG_NO_OBS == false
   obstacleSensorEnable_b = true;
-  /* Blinking once Led 4 to indicate sensor enabled */
-  LedSetAnim(LED1_ID, ANIM_STATE_BLINK);
-  LedSetBlinkNb(LED1_ID, 1);
+  /* Blinking once to indicate sensor enabled */
+  LedSetAnim(LED_COLOR, LED_ANIM_STATE_BLINK);
 #else
     Serial.println("Simulation, no sensor started");
 #endif
@@ -143,7 +143,7 @@ void ObstacleSensorStop()
 #if DEBUG_NO_OBS == false
   obstacleSensorEnable_b = false;
   /* Led full on to indicate sensor off */
-  LedSetAnim(LED1_ID, ANIM_STATE_OFF);
+  LedSetAnim(LED_COLOR, LED_ANIM_STATE_ON);
 #else
     Serial.println("Simulation, no sensor stopped");
 #endif
@@ -173,12 +173,12 @@ void ObstacleSensorUpdate(bool timeMeasure_b)
   /* Call the Rpi to get the last measurement */
   if (lidarData_st_g.init_b == true)
   {
-    LedSetError(ERROR_LIDAR, true);
+    LedSetError(LED_LIDAR, true);
     ObstacleSensorLidarSendMessage(LIDAR_ID_OBSTACLE_POS);
   }
   else
   {
-    LedSetError(ERROR_LIDAR, false);
+    LedSetError(LED_LIDAR, false);
     ObstacleSensorLidarSendMessage(LIDAR_ID_PING);
   }
   /* Wait for answer ? */
@@ -378,12 +378,12 @@ bool ObstacleSensorLidarReceiveMessage()
   {
     /* there was a new msg */
     result_b = true;
-    LedSetError(ERROR_LIDAR, true);
+    LedSetError(LED_LIDAR, true);
   }
   else
   {
     lidarData_st_g.init_b = true;
-    LedSetError(ERROR_LIDAR, false);
+    LedSetError(LED_LIDAR, false);
     if (DEBUG_OBSTACLE_COM)
     {
       //Serial.println("ObsSensor|Received nothing.");

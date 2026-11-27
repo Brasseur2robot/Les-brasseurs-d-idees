@@ -99,22 +99,22 @@ void ControllerUpdate(bool timeMeasure_b) {
         if (e.buttonA)
         {
           /* Grab boxes */
-          ActionMgrSetNextAction(ACTION_MGR_ID_GRAB_BOXES, WAIT);
+          ActionMgrSetNextAction(ACTION_MGR_ID_GRAB_BOXES, WAIT_ACTION_END);
         }
 
         if (e.buttonB)
         {
-          ActionMgrSetNextAction(ACTION_MGR_ID_RELEASE_BOXES, WAIT);
+          ActionMgrSetNextAction(ACTION_MGR_ID_RELEASE_BOXES, WAIT_ACTION_END);
         }
 
         if (e.buttonX)
         {
-          ActionMgrSetNextAction(ACTION_MGR_ID_HOLY_GRAIL, WAIT);
+          ActionMgrSetNextAction(ACTION_MGR_ID_HOLY_GRAIL, WAIT_ACTION_END);
         }
         
         if (e.buttonY)
         {
-          ActionMgrSetNextAction(ACTION_MGR_ID_SHOOT, WAIT);
+          ActionMgrSetNextAction(ACTION_MGR_ID_SHOOT, WAIT_ACTION_END);
         }
 
         if (e.leftGripButton)

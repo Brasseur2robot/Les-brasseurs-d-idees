@@ -283,27 +283,27 @@ MENU_SCREEN(ColorSensorScreen, ColorSensorItems,
 MENU_SCREEN(ActionScreen, ActionItems,
             ITEM_COMMAND("Do READY", []() {
               /* Launch action Ready */
-              ActionMgrSetNextAction(ACTION_MGR_ID_READY, WAIT);
+              ActionMgrSetNextAction(ACTION_MGR_ID_READY, WAIT_ACTION_END);
             }),
             ITEM_COMMAND("Do GRAB BOXES", []() {
               /* Launch action Grab boxes */
-              ActionMgrSetNextAction(ACTION_MGR_ID_GRAB_BOXES, WAIT);
+              ActionMgrSetNextAction(ACTION_MGR_ID_GRAB_BOXES, WAIT_ACTION_END);
             }),
             ITEM_COMMAND("Do RELEASE BOXES", []() {
               /* Launch action Transport mode */
-              ActionMgrSetNextAction(ACTION_MGR_ID_RELEASE_BOXES, WAIT);
+              ActionMgrSetNextAction(ACTION_MGR_ID_RELEASE_BOXES, WAIT_ACTION_END);
             }),
             ITEM_COMMAND("Do HOLY GRAIL", []() {
               /* Launch action Sort All */
-              ActionMgrSetNextAction(ACTION_MGR_ID_HOLY_GRAIL, WAIT);
+              ActionMgrSetNextAction(ACTION_MGR_ID_HOLY_GRAIL, WAIT_ACTION_END);
             }),
             ITEM_COMMAND("Do SHOOT", []() {
               /* Launch action Eject */
-              ActionMgrSetNextAction(ACTION_MGR_ID_SHOOT, WAIT);
+              ActionMgrSetNextAction(ACTION_MGR_ID_SHOOT, WAIT_ACTION_END);
             }),
             ITEM_COMMAND("Do SHUTDOWN", []() {
               /* Launch action Discard */
-              ActionMgrSetNextAction(ACTION_MGR_ID_SHUTDOWN, WAIT);
+              ActionMgrSetNextAction(ACTION_MGR_ID_SHUTDOWN, WAIT_ACTION_END);
             })            
             );
 
@@ -379,7 +379,7 @@ MENU_SCREEN(mainScreen, mainItems,
                 /* Disable autonomous mode */
                 //TODO replace with an elegant PositionMgrStop()
                 PositionMgrStop();
-                //ActionMgrSetNextAction(ACTION_MGR_ID_TRANSPORT, WAIT);
+                //ActionMgrSetNextAction(ACTION_MGR_ID_TRANSPORT, WAIT_ACTION_END);
                 /* Enable controller mode */
                 controllerEnable(true);
               }

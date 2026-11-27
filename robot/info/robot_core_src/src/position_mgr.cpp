@@ -227,8 +227,7 @@ void PositionMgrUpdate(bool timeMeasure_b) {
         emergencyActivated_b_g = true;
         RampEmergencyStop(&rampDistance_st_g);
         RampEmergencyStop(&rampOrientation_st_g);
-        LedSetAnim(LED1_ID, ANIM_STATE_BLINK);
-        LedSetBlinkNb(LED1_ID, 2);
+        LedSetAnim(LED_COLOR, LED_ANIM_STATE_BLINK_TWICE);
         Serial.println("Emergency!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
       }
     }
@@ -583,13 +582,11 @@ bool PositionMgrGetEmergencyState() {
 void PositionMgrSetEmergencyState(bool state) {
   if (state == false)
   {
-    //LedSetAnim(LED4_ID, ANIM_STATE_BLINK);
-    //LedSetBlinkNb(LED4_ID, 1);
+    LedSetAnim(LED_COLOR, LED_ANIM_STATE_BLINK);
   }
   else
   {
-    //LedSetAnim(LED4_ID, ANIM_STATE_BLINK);
-    //LedSetBlinkNb(LED4_ID, 2);
+    LedSetAnim(LED_COLOR, LED_ANIM_STATE_BLINK_TWICE);
   }
   emergencyActivated_b_g = state;
 }

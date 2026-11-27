@@ -43,13 +43,13 @@ void SdcardInit() {
 
   if (!SD.begin(4)) {
     Serial.println("Card Mount Failed");
-    LedSetError(ERROR_SD_CARD, false);
+    LedSetError(LED_SD_CARD, false);
     return;
   }
   else
   {
     Serial.println("OK");
-    LedSetError(ERROR_SD_CARD, true);
+    LedSetError(LED_SD_CARD, true);
   }
   uint8_t cardType = SD.cardType();
   SdcardCsEnable(HIGH);

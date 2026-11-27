@@ -57,7 +57,7 @@ void ServoBoardInit()
     servoBoardEnable_b_g = true;
     Serial.println("OK");
   }
-  LedSetError(ERROR_SERVO_BOARD, servoBoardEnable_b_g);
+  LedSetError(LED_SERVO_BOARD, servoBoardEnable_b_g);
 #else
     Serial.println("Simulation, no board connected.");
 #endif

@@ -8,6 +8,7 @@
 #include "config_match.h"
 #include "action_mgr.h"
 #include "event_timer.h"
+#include "led.h"
 #include "match_mgr.h"
 #include "robot_mgr.h"
 #include "sdcard.h"
@@ -95,6 +96,8 @@ void RobotMgrInit()
   {
     Serial.println("FAILED");
   }
+
+  LedSetError(LED_COLOR, result_b);
 }
 
 void RobotMgrUpdate(bool timeMeasure_b)

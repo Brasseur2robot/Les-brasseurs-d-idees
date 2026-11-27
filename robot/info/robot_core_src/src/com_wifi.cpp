@@ -88,14 +88,14 @@ void ComWifiInit()
     WiFi.persistent(false);
     WiFi.begin(ssid, password);
     Serial.print("Tentative de connexion...");
-    LedSetError(ERROR_WIFI, false);
+    LedSetError(LED_WIFI, false);
 
     while (WiFi.status() != WL_CONNECTED) {
       Serial.print(".");
       delay(100);
     }
     Serial.println("\n");
-    LedSetError(ERROR_WIFI, true);
+    LedSetError(LED_WIFI, true);
 
     // Affichage des information de connexion
     get_network_info();

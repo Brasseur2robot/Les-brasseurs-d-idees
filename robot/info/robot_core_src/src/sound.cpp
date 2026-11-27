@@ -50,7 +50,7 @@ void SoundInit()
     soundEnable_b_g = true;
     Serial.println("OK");
   }
-  LedSetError(ERROR_SOUND, soundEnable_b_g);
+  LedSetError(LED_SOUND, soundEnable_b_g);
   
   if (soundEnable_b_g == true)
   {

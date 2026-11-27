@@ -2,6 +2,7 @@
    Included Files
  ******************************************************************************/
 #include <Arduino.h>
+#include <FastLED.h>
 #include "config.h"
 #include "action_mgr.h"
 #include "com_wifi.h"
@@ -128,7 +129,7 @@ void MatchMgrUpdate(bool timeMeasure_b)
           Serial.println("End");
         PositionMgrSetDistanceControl(false);     /* Sets the robot free of control loop */
         PositionMgrSetOrientationControl(false);
-        ActionMgrSetNextAction(ACTION_MGR_ID_SHUTDOWN, WAIT);
+        ActionMgrSetNextAction(ACTION_MGR_ID_SHUTDOWN, WAIT_ACTION_END);
         break;
 
       default:
@@ -164,7 +165,7 @@ void MatchMgrSwitchState()
     if ((matchMgrColor_en_g != MATCH_COLOR_NONE) && (matchMgrState_en_g == MATCH_STATE_COLOR_SELECTION) )
     {
       /* Set in transport mode */
-      //ActionMgrSetNextAction(ACTION_MGR_ID_TRANSPORT, WAIT);
+      //ActionMgrSetNextAction(ACTION_MGR_ID_TRANSPORT, WAIT_ACTION_END);
       matchMgrState_en_g = MATCH_STATE_BORDER_ADJUST;
       
       /* Load corresponding moveOrder */
@@ -289,9 +290,7 @@ void MatchMgrChangeColor(MatchMgrColorEn selectedColor_en)
     {
       case MATCH_COLOR_NONE:
         matchMgrColor_en_g = MATCH_COLOR_NONE;
-        LedSetAnim(LED1_ID, ANIM_STATE_OFF);
-        LedSetAnim(LED2_ID, ANIM_STATE_OFF);
-        LedSetAnim(LED3_ID, ANIM_STATE_OFF);
+        LedSetColor(LED_COLOR, CRGB::Black);
         if (MATCH_MGR_DEBUG)
         {
           Serial.println("Should not be possible to change back to none");
@@ -300,10 +299,8 @@ void MatchMgrChangeColor(MatchMgrColorEn selectedColor_en)
       
       case MATCH_COLOR_BLUE:
         matchMgrColor_en_g = MATCH_COLOR_BLUE;
-        LedSetAnim(LED1_ID, ANIM_STATE_OFF);
-        LedSetAnim(LED2_ID, ANIM_STATE_OFF);
-        LedSetAnim(LED3_ID, ANIM_STATE_ON);
-        ComWifiSendColor(MATCH_COLOR_YELLOW);
+        LedSetColor(LED_COLOR, CRGB::Blue);
+        ComWifiSendColor(MATCH_COLOR_BLUE);
         if (MATCH_MGR_DEBUG)
         {
           Serial.println("Color blue selected");
@@ -312,10 +309,8 @@ void MatchMgrChangeColor(MatchMgrColorEn selectedColor_en)
 
       case MATCH_COLOR_YELLOW:
         matchMgrColor_en_g = MATCH_COLOR_YELLOW;
-        LedSetAnim(LED1_ID, ANIM_STATE_ON);
-        LedSetAnim(LED2_ID, ANIM_STATE_ON);
-        LedSetAnim(LED3_ID, ANIM_STATE_OFF);
-        ComWifiSendColor(MATCH_COLOR_BLUE);
+        LedSetColor(LED_COLOR, CRGB::Yellow);
+        ComWifiSendColor(MATCH_COLOR_YELLOW);
         if (MATCH_MGR_DEBUG)
         {
           Serial.println("Color yellow selected");
