@@ -111,7 +111,7 @@ void MatchMgrUpdate(bool timeMeasure_b)
       case MATCH_STATE_ON_WAITING:
         /* In a wait timer */
         if (MATCH_MGR_DEBUG)
-          Serial.println("Waiting");
+          Serial.println("MatchMgr|Waiting");
         MatchMgrUpdateEndTimer();
         MatchMgrUpdateWaitingTimer();
         break;
@@ -119,14 +119,14 @@ void MatchMgrUpdate(bool timeMeasure_b)
       case MATCH_STATE_ON_MOVING:
         /* Moving */
         if (MATCH_MGR_DEBUG)
-          Serial.println("Moving");
+          Serial.println("MatchMgr|Moving");
         MatchMgrUpdateEndTimer();
         break;
 
       case MATCH_STATE_END:
         /* End of match */
         if (MATCH_MGR_DEBUG)
-          Serial.println("End");
+          Serial.println("MatchMgr|End");
         PositionMgrSetDistanceControl(false);     /* Sets the robot free of control loop */
         PositionMgrSetOrientationControl(false);
         ActionMgrSetNextAction(ACTION_MGR_ID_SHUTDOWN, WAIT_ACTION_END);
@@ -203,7 +203,7 @@ void MatchMgrStartMatch()
 
   if (MATCH_MGR_DEBUG)
   {
-    Serial.println("Match started!");
+    Serial.println("MatchMgr|Match started!");
   }
 }
 
@@ -232,7 +232,7 @@ void MatchMgrUpdateEndTimer()
 
     if (MATCH_MGR_DEBUG)
     {
-      Serial.println("Match end!");
+      Serial.println("MatchMgr|Match end!");
     }
   }
 }
@@ -293,7 +293,7 @@ void MatchMgrChangeColor(MatchMgrColorEn selectedColor_en)
         LedSetColor(LED_COLOR, CRGB::Black);
         if (MATCH_MGR_DEBUG)
         {
-          Serial.println("Should not be possible to change back to none");
+          Serial.println("MatchMgr|Should not be possible to change back to none");
         }
         break;
       
@@ -304,7 +304,7 @@ void MatchMgrChangeColor(MatchMgrColorEn selectedColor_en)
         ComWifiSendColor(MATCH_COLOR_BLUE);
         if (MATCH_MGR_DEBUG)
         {
-          Serial.println("Color blue selected");
+          Serial.println("MatchMgr|Color blue selected");
         }
         break;
 
@@ -315,7 +315,7 @@ void MatchMgrChangeColor(MatchMgrColorEn selectedColor_en)
         ComWifiSendColor(MATCH_COLOR_YELLOW);
         if (MATCH_MGR_DEBUG)
         {
-          Serial.println("Color yellow selected");
+          Serial.println("MatchMgr|Color yellow selected");
         }
         break;
       

@@ -6,7 +6,8 @@
 /******************************************************************************
    Constants and Macros
  ******************************************************************************/
-#define LED_NUMBER        19
+#define LED_NUMBER          19
+#define LED_MAX_BRIGHTNESS  125
 
 #define LED_COLOR         0
 #define LED_IO_EXP        1
@@ -30,6 +31,7 @@ typedef enum
   LED_ANIM_STATE_BLINK = 2u,        /* Simple blink */
   LED_ANIM_STATE_BLINK_TWICE = 3u,  /* Double blink */
   LED_ANIM_STATE_BREATH = 4u,       /* Breathing animation */
+  LED_ANIM_STATE_SHOOT = 5u,        /* Shoot animation */
 } LedAnimStateEn;  
 
 /******************************************************************************

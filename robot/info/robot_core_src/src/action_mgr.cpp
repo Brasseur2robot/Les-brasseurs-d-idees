@@ -90,7 +90,7 @@ static actionStep_t actionStepShoot_st[ACTION_MGR_SHOOT_NBSTEPS] = {
   /* Spin the wheels, wait 10s (TODO : revolve dxl during that time), stop the wheels */
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_SPINNING, NODELAY, NO_WAIT_ACTION_END},
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_SPINNING, NODELAY, WAIT_ACTION_END},
-  {ACTION_LED_ANIM, LED_ALL, LED_ANIM_STATE_BLINK_TWICE, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_LED_ANIM, LED_ALL, LED_ANIM_STATE_SHOOT, NODELAY, NO_WAIT_ACTION_END},
   {ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL, ACTUATOR_DXL_BARREL_ID, ACTUATOR_DXL_BARREL_SPEED_WHEEL, 10000, WAIT_ACTION_END},
   {ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL, ACTUATOR_DXL_BARREL_ID, 0.0, NODELAY, WAIT_ACTION_END},
   {ACTION_LED_ANIM, LED_ALL, LED_ANIM_STATE_ON, NODELAY, NO_WAIT_ACTION_END},
@@ -284,12 +284,24 @@ void ActionMgrUpdate(bool timeMeasure_b)
             /* Launch a color measure and wait for the result */
             //ColorSensorStartMeasure();
             nextStepSet_b = true;
-          } else if (actuatorTypeCurrent_en == ACTION_LED_ANIM)
+          } else if (actuatorTypeCurrent_en == ACTION_LED_COLOR)
           {
+            /* If the led color is for a specific led or for all leds*/
+            /* TODO how to transmit color id here? */
+            if (actuatorIdCurrent_u8 != LED_ALL)
+              LedSetColor(actuatorIdCurrent_u8, (CRGB)actuatorTargetCurrent_d);
+            else
+              LedSetColorAll((CRGB)actuatorTargetCurrent_d);
+              
+            nextStepSet_b = true;
+          }else if (actuatorTypeCurrent_en == ACTION_LED_ANIM)
+          {
+            /* If the led anim is for a specific led or for all leds*/
             if (actuatorIdCurrent_u8 != LED_ALL)
               LedSetAnim(actuatorIdCurrent_u8, (LedAnimStateEn)actuatorTargetCurrent_d);
             else
               LedSetAnimAll((LedAnimStateEn)actuatorTargetCurrent_d);
+              
             nextStepSet_b = true;
           }
 

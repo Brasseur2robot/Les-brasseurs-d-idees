@@ -6,6 +6,7 @@
 #include <FastLED.h>
 #include "config.h"
 #include "led.h"
+#include "match_mgr.h"
 #include "position_mgr.h"
 
 /******************************************************************************
@@ -91,6 +92,9 @@ void LedUpdate(bool timeMeasure_b)
 
     for (ledId_u8 = 0; ledId_u8 < LED_NUMBER; ledId_u8++)
     { 
+      /* Retrieve color */
+      led[ledId_u8] = ledColor_t_g[ledId_u8];
+
       /* Compute brightness according to animation state */
       switch ( ledAnimState_ten_g[ledId_u8] )
       {
@@ -99,7 +103,7 @@ void LedUpdate(bool timeMeasure_b)
           break;
 
         case LED_ANIM_STATE_ON:
-          ledBrightness[ledId_u8] = 125;
+          ledBrightness[ledId_u8] = LED_MAX_BRIGHTNESS;
           break;
 
         case LED_ANIM_STATE_BLINK:
@@ -107,7 +111,7 @@ void LedUpdate(bool timeMeasure_b)
 
           if (currentBlinkTime < ANIM_BLINK_TIME_UP)
           {
-            ledBrightness[ledId_u8] = 125;
+            ledBrightness[ledId_u8] = LED_MAX_BRIGHTNESS;
           }
           else
           {
@@ -125,14 +129,14 @@ void LedUpdate(bool timeMeasure_b)
 
           if (currentBlinkTime < ANIM_BLINK_TIME_UP)
           {
-            ledBrightness[ledId_u8] = 125;
+            ledBrightness[ledId_u8] = LED_MAX_BRIGHTNESS;
           }
           else if (currentBlinkTime < (ANIM_BLINK_TIME_UP + ANIM_BLINK_TIME_DOWN) )
           {
             ledBrightness[ledId_u8] = 0;      
           } else if (currentBlinkTime < (ANIM_BLINK_TIME_UP + ANIM_BLINK_TIME_DOWN + ANIM_BLINK_TIME_UP))
           {
-            ledBrightness[ledId_u8] = 125;
+            ledBrightness[ledId_u8] = LED_MAX_BRIGHTNESS;
           } else
           {
             ledBrightness[ledId_u8] = 0; 
@@ -145,13 +149,26 @@ void LedUpdate(bool timeMeasure_b)
           break;
 
         case LED_ANIM_STATE_BREATH:
-            uint8_t brightness = beatsin8(ANIM_BREATH_FRAME, ANIM_BREATH_FLOOR, ANIM_BREATH_CEIL);
-            ledBrightness[ledId_u8] = brightness;
-            break;
+          ledBrightness[ledId_u8] = beatsin8(ANIM_BREATH_FRAME, ANIM_BREATH_FLOOR, LED_MAX_BRIGHTNESS);
+          break;
+                
+        case LED_ANIM_STATE_SHOOT:
+          currentBlinkTime =  ledBlinkIdx_tu8[ledId_u8] * (uint16_t)(LED_UPDATE_PERIOD_S * 1000.0);
+
+          if (currentBlinkTime < 2 * ANIM_BLINK_TIME_UP)
+          {
+            led[ledId_u8] = CRGB::Red;
+          }
+          if (currentBlinkTime < 1000)
+            ledBlinkIdx_tu8[ledId_u8]++;
+          else
+            ledBlinkIdx_tu8[ledId_u8] = 0;
+          break;
+        
+        default:
+          break;
       }
 
-      /* Retrieve color */
-      led[ledId_u8] = ledColor_t_g[ledId_u8];
       /* Apply brightness*/
       led[ledId_u8].fadeToBlackBy(255 - ledBrightness[ledId_u8]);
     }
@@ -189,29 +206,40 @@ void LedSetPositionState(int stateCode)
   switch (stateCode)
   {
     case POSITION_STATE_NONE:
-      color_u32 = CRGB(0, 0, 0);
+      color_u32 = CRGB::Black;
       break;
     
     case POSITION_STATE_MOVING:
-      color_u32 = CRGB(150, 80, 0);
+      color_u32 = CRGB::Orange;
       break;
     
     case POSITION_STATE_STOPPED:
-      color_u32 = CRGB(0, 150, 0);
+      switch(MatchMgrGetColor())
+      {
+        case MATCH_COLOR_YELLOW:
+          color_u32 = CRGB::Yellow;
+          break;
+        case MATCH_COLOR_BLUE:
+          color_u32 = CRGB::Blue;
+          break;
+        case MATCH_COLOR_NONE:
+          color_u32 = CRGB::Green;
+          break;
+      }
       break;
     
     case POSITION_STATE_BLOCKED:
-      color_u32 = CRGB(150, 35, 0);
+      color_u32 = CRGB::OrangeRed;
 
     case POSITION_STATE_TIMEOUT:
-      color_u32 = CRGB(138,43,226);
+      color_u32 = CRGB::Lavender;
 
     case POSITION_STATE_EMERGENCY_ACTIVATED:
-      color_u32 = CRGB(150, 0, 0);
+      color_u32 = CRGB::Red;
       break;
 
     default:
-      color_u32 = CRGB(0, 0, 0);
+      color_u32 = CRGB::Black;
       break;  
   }
 
@@ -241,7 +269,18 @@ void LedSetActionState(ActionMgrStateEn state_en)
       break;
 
     case ACTION_MGR_STATE_DONE:
-      color_u32 = CRGB::Green;
+      switch(MatchMgrGetColor())
+      {
+        case MATCH_COLOR_YELLOW:
+          color_u32 = CRGB::Yellow;
+          break;
+        case MATCH_COLOR_BLUE:
+          color_u32 = CRGB::Blue;
+          break;
+        case MATCH_COLOR_NONE:
+          color_u32 = CRGB::Green;
+          break;
+      }
       break;
 
     default:
@@ -267,7 +306,7 @@ void LedSetAllOn()
   for (uint8_t ledId_u8 = 0; ledId_u8 < LED_NUMBER; ledId_u8++)
   {
     ledColor_t_g[ledId_u8] = CRGB::Black;
-    ledBrightness[ledId_u8] = 125;
+    ledBrightness[ledId_u8] = LED_MAX_BRIGHTNESS;
     ledAnimState_ten_g[ledId_u8] = LED_ANIM_STATE_ON;
   }
 }
@@ -277,7 +316,7 @@ void LedSetColorAll(CRGB color)
   for (uint8_t ledId_u8 = 0; ledId_u8 < LED_NUMBER; ledId_u8++)
   {
     ledColor_t_g[ledId_u8] = color;
-    ledBrightness[ledId_u8] = 125;
+    ledBrightness[ledId_u8] = LED_MAX_BRIGHTNESS;
     ledAnimState_ten_g[ledId_u8] = LED_ANIM_STATE_ON;
   }
 }
@@ -286,7 +325,7 @@ void LedSetAnimAll(LedAnimStateEn ledAnimState_en)
 {
   for (uint8_t ledId_u8 = 0; ledId_u8 < LED_NUMBER; ledId_u8++)
   {
-    ledBrightness[ledId_u8] = 255;
+    ledBrightness[ledId_u8] = LED_MAX_BRIGHTNESS;
     ledAnimState_ten_g[ledId_u8] = ledAnimState_en;
   }
 }
