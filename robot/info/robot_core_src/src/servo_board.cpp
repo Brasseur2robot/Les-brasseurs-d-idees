@@ -179,7 +179,7 @@ void ServoBoardUpdate(bool timeMeasure_b)
       durationMeasure_u32 = micros() - durationMeasureStart_u32;
       Serial.print("ServoBoard loop lasted ");
       Serial.print(durationMeasure_u32);
-      Serial.print(" us, ");
+      Serial.println(" us, ");
     }
   }
 }

@@ -182,7 +182,6 @@ void LedUpdate(bool timeMeasure_b)
       Serial.print("Led loop lasted ");
       Serial.print(durationMeasure_u32);
       Serial.print(" us, ");
-      Serial.println();
     }
   }
 }
