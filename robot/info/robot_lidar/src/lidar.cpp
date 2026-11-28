@@ -1,6 +1,7 @@
 /******************************************************************************
   Included Files
 ******************************************************************************/
+#include <FastLED.h>
 #include "ld06.h"
 #include "lidar.h"
 #include "com_wifi.h"
@@ -98,7 +99,7 @@ void LidarUpdate() {
     // --- Recommended real-time visualization ---
     //ld06.printScanTeleplot(Serial);  // Format compatible with https://teleplot.fr/
 
-    LedAllGreen();
+    LedSetColorAll(CRGB::Green);
     int n = ld06.getNbPointsInScan();
     if (n) {
       for (uint16_t i = 0; i < n; i += 2) {
@@ -106,49 +107,49 @@ void LidarUpdate() {
         if (pt->distance < 500) {
           switch ((int16_t)(round(pt->angle))) {
             case 0 ... 24:
-              LedSetColor(14, 255, 0, 0);
+              LedSetColor(14, CRGB::Red);
               break;
             case 25 ... 48:
-              LedSetColor(13, 255, 0, 0);
+              LedSetColor(13, CRGB::Red);
               break;
             case 49 ... 72:
-              LedSetColor(12, 255, 0, 0);
+              LedSetColor(12, CRGB::Red);
               break;
             case 73 ... 96:
-              LedSetColor(11, 255, 0, 0);
+              LedSetColor(11, CRGB::Red);
               break;
             case 97 ... 120:
-              LedSetColor(10, 255, 0, 0);
+              LedSetColor(10, CRGB::Red);
               break;
             case 121 ... 144:
-              LedSetColor(9, 255, 0, 0);
+              LedSetColor(9, CRGB::Red);
               break;
             case 145 ... 168:
-              LedSetColor(8, 255, 0, 0);
+              LedSetColor(8, CRGB::Red);
               break;
             case 169 ... 192:
-              LedSetColor(7, 255, 0, 0);
+              LedSetColor(7, CRGB::Red);
               break;
             case 193 ... 216:
-              LedSetColor(6, 255, 0, 0);
+              LedSetColor(6, CRGB::Red);
               break;
             case 217 ... 240:
-              LedSetColor(5, 255, 0, 0);
+              LedSetColor(5, CRGB::Red);
               break;
             case 241 ... 264:
-              LedSetColor(4, 255, 0, 0);
+              LedSetColor(4, CRGB::Red);
               break;
             case 265 ... 288:
-              LedSetColor(3, 255, 0, 0);
+              LedSetColor(3, CRGB::Red);
               break;
             case 289 ... 312:
-              LedSetColor(2, 255, 0, 0);
+              LedSetColor(2, CRGB::Red);
               break;
             case 313 ... 336:
-              LedSetColor(1, 255, 0, 0);
+              LedSetColor(1, CRGB::Red);
               break;
             case 337 ... 360:
-              LedSetColor(0, 255, 0, 0);
+              LedSetColor(0, CRGB::Red);
               break;
             default:
               break;

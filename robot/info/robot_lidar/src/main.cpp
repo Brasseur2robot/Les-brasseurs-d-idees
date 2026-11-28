@@ -33,10 +33,14 @@
 void setup() {
   Serial.begin(2000000);  // Main serial output (for debug or visualization)
 
+  /* Init de tous les modules */
+  Serial.println();
+  Serial.println("Init Robot Lidar Brd");
+
   //initialisation des Leds
   LedInit();  
-  LedAllGreen();
-  LedUpdate();
+  LedSetColorAll(CRGB::Green);
+  LedUpdate(true);
 
   ComSerialInit();
   ComWifiInit();
@@ -47,5 +51,5 @@ void setup() {
 void loop() {
   ComSerialUpdate();
   LidarUpdate();
-  LedUpdate();
+  LedUpdate(true);
 }
