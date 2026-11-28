@@ -85,7 +85,7 @@ void send_packet() {
 
   if (n) {
     for (uint16_t ipckt = 0; ipckt < nbPacket; ipckt++) {
-      udp.beginPacket("teleplot.fr", port);
+      udp.beginPacket("192.168.0.34", port);
       udp.printf("lidar:");
       for (uint16_t i = ipckt * 400; i < (ipckt + 1) * 400; i += 4) {
         if (i < n) {
