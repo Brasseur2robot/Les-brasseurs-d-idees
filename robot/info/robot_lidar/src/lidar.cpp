@@ -30,6 +30,7 @@ LD06 ld06(lidarSerial, LD06_PWM_PIN);
 /******************************************************************************
    Module Global Variables
  ******************************************************************************/
+CRGB lidarRobotColor_g = CRGB::Green;
 
 /******************************************************************************
    Functions Definitions
@@ -99,7 +100,9 @@ void LidarUpdate() {
     // --- Recommended real-time visualization ---
     //ld06.printScanTeleplot(Serial);  // Format compatible with https://teleplot.fr/
 
-    LedSetColorAll(CRGB::Green);
+    LedSetColorAll(lidarRobotColor_g);
+    LedSetAnimAll(LED_ANIM_STATE_BLINK);
+    
     int n = ld06.getNbPointsInScan();
     if (n) {
       for (uint16_t i = 0; i < n; i += 2) {
@@ -256,4 +259,9 @@ void toggleBuiltinLed() {
     ledState = !ledState;
     digitalWrite(21, ledState);
   }
+}
+
+void lidarSetRobotColor(CRGB color)
+{
+  lidarRobotColor_g = color;
 }

@@ -38,13 +38,9 @@ void setup() {
   Serial.println("Init Robot Lidar Brd");
 
   //initialisation des Leds
-  LedInit();  
-  LedSetColorAll(CRGB::Green);
-  LedUpdate(true);
-
+  LedInit();
   ComSerialInit();
   ComWifiInit();
-
   LidarInit();
 }
 

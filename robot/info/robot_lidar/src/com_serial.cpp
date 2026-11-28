@@ -4,6 +4,7 @@
 #include <Arduino.h>
 #include "com_serial.h"
 #include "led.h"
+#include "lidar.h"
 
 /******************************************************************************
    Constants and Macros
@@ -111,6 +112,28 @@ bool ComSerialReceiveMessage()
           Serial.print(100);
           Serial.print(", angle : ");
           Serial.println(180);
+        }
+        break;
+
+      case LIDAR_ID_COLOR:
+        /* Robot Core is sending the chosen color */
+        switch((MatchMgrColorEn)msgPlayload1_u16)
+        {
+          case MATCH_COLOR_NONE:
+            lidarSetRobotColor(CRGB::Green);
+            break;
+
+          case MATCH_COLOR_BLUE:
+            lidarSetRobotColor(CRGB::Blue);
+            break;
+
+          case MATCH_COLOR_YELLOW:
+            lidarSetRobotColor(CRGB::Yellow);
+            break;
+
+          default:
+            lidarSetRobotColor(CRGB::Black);
+            break;
         }
         break;
 

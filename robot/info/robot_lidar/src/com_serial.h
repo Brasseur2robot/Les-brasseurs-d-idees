@@ -7,7 +7,15 @@
 #define LIDAR_ID_NONE		      0
 #define LIDAR_ID_PING		      1
 #define LIDAR_ID_OBSTACLE_POS 2
+#define LIDAR_ID_COLOR        3
 #define LIDAR_PLAYLOAD_PING	  42
+
+typedef enum
+{
+  MATCH_COLOR_NONE = 0u,    /* No color selected */
+  MATCH_COLOR_BLUE = 1u,    /* Color blue */
+  MATCH_COLOR_YELLOW = 2u,  /* Color yellow */
+} MatchMgrColorEn; /* Enumeration used to select the color */
 
 /******************************************************************************
  * Function Declarations

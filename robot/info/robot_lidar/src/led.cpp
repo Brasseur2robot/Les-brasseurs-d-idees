@@ -81,7 +81,6 @@ void LedUpdate(bool timeMeasure_b) {
       durationMeasureStart_u32 = micros();
 
     /* Actual code */
-/* Actual code */
     uint8_t ledId_u8 = 0;
     uint16_t currentBlinkTime = 0;
 

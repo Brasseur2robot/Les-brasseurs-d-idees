@@ -10,6 +10,7 @@
 #include "event_timer.h"
 #include "led.h"
 #include "match_mgr.h"
+#include "obstacle_sensor.h"
 #include "robot_mgr.h"
 #include "sdcard.h"
 #include "trajectory_mgr.h"
@@ -98,6 +99,8 @@ void RobotMgrInit()
   }
 
   LedSetError(LED_COLOR, result_b);
+
+  ObstacleSensorLidarSendMessage(LIDAR_ID_COLOR);
 }
 
 void RobotMgrUpdate(bool timeMeasure_b)

@@ -301,6 +301,7 @@ void MatchMgrChangeColor(MatchMgrColorEn selectedColor_en)
         matchMgrColor_en_g = MATCH_COLOR_BLUE;
         LedSetColor(LED_COLOR, CRGB::Blue);
         LedSetColorAll(CRGB::Blue);
+        ObstacleSensorLidarSendMessage(LIDAR_ID_COLOR);
         ComWifiSendColor(MATCH_COLOR_BLUE);
         if (MATCH_MGR_DEBUG)
         {
@@ -312,6 +313,7 @@ void MatchMgrChangeColor(MatchMgrColorEn selectedColor_en)
         matchMgrColor_en_g = MATCH_COLOR_YELLOW;
         LedSetColor(LED_COLOR, CRGB::Yellow);
         LedSetColorAll(CRGB::Yellow);
+        ObstacleSensorLidarSendMessage(LIDAR_ID_COLOR);
         ComWifiSendColor(MATCH_COLOR_YELLOW);
         if (MATCH_MGR_DEBUG)
         {

@@ -9,6 +9,7 @@
 #include <VL53L0X_mod.h>
 #include "config.h"
 #include "led.h"
+#include "match_mgr.h"
 #include "obstacle_sensor.h"
 #include "Wire.h"
 
@@ -411,6 +412,10 @@ bool ObstacleSensorLidarSendMessage(uint16_t msgId_u16)
     
     case LIDAR_ID_OBSTACLE_POS:
       msg = (String(LIDAR_ID_OBSTACLE_POS) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
+      break;
+    
+    case LIDAR_ID_COLOR:
+      msg = (String(LIDAR_ID_COLOR) + ";" + String(MatchMgrGetColor()) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
       break;
     
     default:
