@@ -20,7 +20,7 @@
    Constants and Macros
  ******************************************************************************/
 #define ACTION_MGR_DEBUG            true
-#define ACTION_MGR_UPDATE_PERIOD    0.1
+#define ACTION_MGR_UPDATE_PERIOD    0.01
 
 #define SENSOR_COLOR_ID             1
 #define COLOR_VALUE                 5000.0

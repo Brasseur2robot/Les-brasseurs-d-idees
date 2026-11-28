@@ -10,7 +10,7 @@
 /******************************************************************************
    Constants and Macros
  ******************************************************************************/
-#define ACTUATOR_DXL_UPDATE_PERIOD  0.1
+#define ACTUATOR_DXL_UPDATE_PERIOD  0.01
 #define ACTUATOR_DXL_DEBUG          false
 #define ACTUATOR_DXL_BAUDRATE       1000000
 #define ACTUATOR_DXL_PROTOCOL       1.0
@@ -130,6 +130,21 @@ void ActuatorDxlControllerInit(DxlControllerSt * dxlController_st, uint8_t id_u8
     dxl.setOperatingMode(id_u8, OP_POSITION);
     dxl.setGoalVelocity(id_u8, speed_d/0.111, UNIT_RAW);    /* unit is 0.111 rpm approx. */
     dxl.torqueOn(id_u8);
+
+    static uint8_t returnDelay_u8 = 0;
+    dxl.read(dxlController_st->id_u8, 5, 1, (uint8_t*)&returnDelay_u8, sizeof(returnDelay_u8), ACTUATOR_DXL_TIMEOUT);
+    Serial.print("Actuator Dxl|Id : ");
+    Serial.print(dxlController_st->id_u8);
+    Serial.print(", return delay : ");
+    Serial.print(returnDelay_u8);
+    if (returnDelay_u8 != 150)
+    {
+      returnDelay_u8 = 150;
+      dxl.write(dxlController_st->id_u8, 5, (uint8_t*)&returnDelay_u8, sizeof(returnDelay_u8), ACTUATOR_DXL_TIMEOUT);
+      Serial.print(", changed to : ");
+      Serial.print(returnDelay_u8);
+    }
+    Serial.println();
   }
 #endif
 }
@@ -155,11 +170,14 @@ void ActuatorDxlControllerUpdate(DxlControllerSt * dxlController_st)
 
   if (isMoving == 0)
   {
-    dxlController_st->isFinished_b = true;
+    if (dxlController_st->isFinished_b == false)
+    {
+      dxlController_st->isFinished_b = true;
 #if DEBUG_SIMULATION == false
-    /* If not moving, turn off Led */
-    ActuatorDxlSetLed(dxlController_st->id_u8, false);
+      /* If not moving, turn off Led */
+      ActuatorDxlSetLed(dxlController_st->id_u8, false);
 #endif
+    }
   }
   else
   {
