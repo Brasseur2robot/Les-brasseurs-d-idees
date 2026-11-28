@@ -2,6 +2,7 @@
    Included Files
  ******************************************************************************/
 #include <Arduino.h>
+#include "config.h"
 #include "com_serial.h"
 #include "com_wifi.h"
 #include "led.h"
@@ -47,5 +48,5 @@ void setup() {
 void loop() {
   ComSerialUpdate();
   LidarUpdate();
-  LedUpdate(true);
+  LedUpdate(DEBUG_TIME);
 }
