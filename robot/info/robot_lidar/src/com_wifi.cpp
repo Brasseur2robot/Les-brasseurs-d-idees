@@ -2,7 +2,7 @@
   Included Files
 ******************************************************************************/
 #include <WiFi.h>
-#include <NetworkUdp.h>
+#include <WiFiUdp.h>
 #include "com_wifi.h"
 #include "lidar.h"
 #include "ld06.h"
@@ -25,7 +25,7 @@ const char *password = "interdit_aux_mioches!";
    Global Variables Declarations
  ******************************************************************************/
 int port;
-NetworkUDP udp;
+WiFiUDP udp;
 
 /******************************************************************************
    Module Global Variables
@@ -51,22 +51,24 @@ void ComWifiInit() {
 
   Serial.println("\n");
 
-  // Attente de la réception du port
-  Serial.println("Indiquez le port du serveur teleplot:\n");
-  while (!Serial.available())
-    ;
-  // Lecture du port
-  port = 0;
-  while (Serial.available()) {
-    int chiffre;
-    chiffre = Serial.read();
-    if (chiffre < '0' || chiffre > '9') {
-      break;
-    }
-    port = port * 10 + (chiffre - '0');
-  }
+  port = 47269;
 
-  Serial.printf("port lu:%d\n", port);
+  // // Attente de la réception du port
+  // Serial.println("Indiquez le port du serveur teleplot:\n");
+  // while (!Serial.available())
+  //   ;
+  // // Lecture du port
+  // port = 0;
+  // while (Serial.available()) {
+  //   int chiffre;
+  //   chiffre = Serial.read();
+  //   if (chiffre < '0' || chiffre > '9') {
+  //     break;
+  //   }
+  //   port = port * 10 + (chiffre - '0');
+  // }
+
+  //Serial.printf("port lu:%d\n", port);
 }
 
 void send_packet() {

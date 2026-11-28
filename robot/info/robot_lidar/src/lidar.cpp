@@ -3,6 +3,7 @@
 ******************************************************************************/
 #include "ld06.h"
 #include "lidar.h"
+#include "com_wifi.h"
 #include "led.h"
 
 /******************************************************************************
@@ -51,8 +52,9 @@ void LidarInit() {
 
 // --- PWM speed control ---
 #ifdef LD06_PWM_PIN
-  analogWriteFrequency(LD06_PWM_PIN, 30000);  // PWM frequency: 20–50kHz recommended
-  analogWrite(LD06_PWM_PIN, 210);             // Duty cycle (~40%) sets rotation speed 210->4500 °/s
+  ledcAttachPin(LD06_PWM_PIN, 0);
+  ledcSetup(0, 30000, 8);           // PWM frequency: 20–50kHz recommended
+  ledcWrite(LD06_PWM_PIN, 210);     // Duty cycle (~40%) sets rotation speed 210->4500 °/s
 #endif
 
 
@@ -87,7 +89,7 @@ void LidarUpdate() {
 
   // Read LiDAR data (returns true when a new full scan is ready)
   if (ld06.readScan()) {
-    //send_packet();
+    send_packet();
     time = micros();
     //Serial.print("Since last scan : ");
     //Serial.println(time - time_prev);
@@ -101,7 +103,7 @@ void LidarUpdate() {
     if (n) {
       for (uint16_t i = 0; i < n; i += 2) {
         const auto *pt = ld06.getPoints(i);
-        if (pt->distance < 300) {
+        if (pt->distance < 500) {
           switch ((int16_t)(round(pt->angle))) {
             case 0 ... 24:
               LedSetColor(14, 255, 0, 0);

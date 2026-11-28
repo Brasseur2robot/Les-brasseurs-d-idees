@@ -39,6 +39,7 @@ void setup() {
   LedUpdate();
 
   ComSerialInit();
+  ComWifiInit();
 
   LidarInit();
 }
