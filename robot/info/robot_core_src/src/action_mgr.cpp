@@ -98,11 +98,14 @@ static actionStep_t actionStepShoot_st[ACTION_MGR_SHOOT_NBSTEPS] = {
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_STOPPED, NODELAY, WAIT_ACTION_END},
 };
 
-#define ACTION_MGR_SHUTDOWN_NBSTEPS  2
+#define ACTION_MGR_SHUTDOWN_NBSTEPS  4
 static actionStep_t actionStepShutdown_st[ACTION_MGR_SHUTDOWN_NBSTEPS] = {
   /* Wheels out */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, -1, NODELAY, NO_WAIT_ACTION_END},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, -1, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_STOPPED, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_BOTTOM_STOPPED, NODELAY, NO_WAIT_ACTION_END},
+  /* TODO shut off dxl */
+  {ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL, ACTUATOR_DXL_BARREL_ID, 0.0, NODELAY, WAIT_ACTION_END},
+  {ACTION_LED_ANIM, LED_ALL, LED_ANIM_STATE_OFF, NODELAY, NO_WAIT_ACTION_END},
   /* TODO dynamixel out */
 };
 
@@ -126,6 +129,8 @@ uint8_t actionMgrNbStep_u8_g;
 bool actionMgrCurrentActionIsWait_b_g;
 
 uint32_t actionMgrCurrentActionStartTime_u32;
+bool actionMgrDbgFlag;
+
 /******************************************************************************
    Functions Definitions
  ******************************************************************************/
@@ -145,6 +150,7 @@ void ActionMgrInit()
   actionMgrCurrentStep_u8_g = 0;
   actionMgrNbStep_u8_g = 0;
   actionMgrCurrentActionIsWait_b_g = false;
+  actionMgrDbgFlag = false;
   ServoBoardInit();
   ActuatorDxlInit();
   /* Load action READY at startup */
@@ -400,8 +406,12 @@ void ActionMgrUpdate(bool timeMeasure_b)
         /* Test if a supplementary delay is needed */
         if ( (currentTime_u32 - actuatorStartDelayMs_u32) < actuatorSupplDelayMs_u32 )
         {
-          /* Waiting for the delay to finish */
-          Serial.println("ActionMgr|Waiting supplementary delay.");
+          if (actionMgrDbgFlag == false)
+          {
+            actionMgrDbgFlag = true;
+            /* Waiting for the delay to finish */
+            Serial.println("ActionMgr|Waiting supplementary delay.");
+          }
         }
         else
         {
@@ -450,9 +460,10 @@ void ActionMgrUpdate(bool timeMeasure_b)
 bool ActionMgrSetNextAction(uint8_t actionId_u8, bool isWait_b)
 {
   bool result_b = false;
+  actionMgrDbgFlag = false;
 
   /* Verify if the action mgr has nothing to do, else do not proceed */
-  if ( (actionMgrState_en_g == ACTION_MGR_STATE_NONE) || (actionMgrState_en_g == ACTION_MGR_STATE_DONE) )
+  if ( (actionMgrState_en_g == ACTION_MGR_STATE_NONE) || (actionMgrState_en_g == ACTION_MGR_STATE_DONE) || (actionId_u8 == ACTION_MGR_ID_SHUTDOWN) )
   {
     actionMgrCurrentActionStartTime_u32 = millis();
     /* This loads the new action, by id reference */
