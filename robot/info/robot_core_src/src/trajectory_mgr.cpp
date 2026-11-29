@@ -45,6 +45,7 @@
 TrajectoryMgrWaypointState trajectoryMgrWaypointState_en_g;
 
 moveOrder_t moveOrderGoal_st_g;
+WaypointPile_t *trajectoryWaypointsFile_st_g;
 
 double orientationToGoDeg_d_g;
 double distanceToGoMm_d_g;
@@ -68,14 +69,46 @@ bool trajectoryMgrWaypointReachedDbg_g;
 void TrajectoryMgrInit()
 {
   trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_NONE;
-  trajectoryMgrWaypointReachedDbg_g = false;
- 
+  trajectoryWaypointsFile_st_g = NULL;
+
   orientationToGoDeg_d_g = 0.0;
   distanceToGoMm_d_g = 0.0;
   orientationFinalToGoDeg_d_g = 0.0;
+
+  trajectoryMgrWaypointReachedDbg_g = false;
 }
 
-void TrajectoryNewMoveOrder(moveOrder_t moveOrder_st)
+bool TrajectoryMgrSetGoal(moveOrder_t moveOrderSetGoal_st)
+{
+  bool result_b;
+  result_b = false;
+
+  /* Test if it possible to have a new Goal (if the present Goal is reached)*/
+  if (trajectoryMgrWaypointState_en_g == TRAJECTORY_WAYPOINT_GOAL_REACHED)
+  {    
+    WaypointClear(&trajectoryWaypointsFile_st_g);
+    /* Determine if a straight line is ok or not */
+    /* TODO : if not, determine waypoints and add them in a file (fifo) */
+
+    /* Add the goal as the last waypoint */
+    WaypointFile(&trajectoryWaypointsFile_st_g, moveOrderSetGoal_st);
+    /* Set the state to load next point */
+    trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_LOAD_NEXT;
+    
+    result_b = true;
+
+    Serial.println("TrajMgr|New Goal set, the waypoint file contains :");
+    View(trajectoryWaypointsFile_st_g);
+  }
+  else
+  {
+    Serial.println("TrajMgr|New Goal could not be set.");
+  }
+
+  return result_b;
+}
+
+void TrajectoryMgrProcessWaypoint(moveOrder_t moveOrder_st)
 {
   trajectoryMgrWaypointReachedDbg_g = false;
 
@@ -99,7 +132,7 @@ void TrajectoryNewMoveOrder(moveOrder_t moveOrder_st)
   /* Get the new move order, only if previous goal achieved, sets the goal */
   moveOrderGoal_st_g = moveOrder_st;
 
-  /* Determine if it is a relative move or a x,y,theta move */
+  /* Determine if it is a relative move or a x,y,theta move or a reset move */
   switch (moveOrderGoal_st_g.moveId_en)
   {
     case MOVEMENT_ID_ABSOLUTE:
@@ -108,10 +141,7 @@ void TrajectoryNewMoveOrder(moveOrder_t moveOrder_st)
       yMilliMeterActual = OdometryGetYMilliMeter();
       thetaDegActual = OdometryGetThetaRad() * RAD_TO_DEG;
 
-      /* Determine if a straight line is ok or not */
-      /* if not, determine waypoints and add them in a file (fifo) */
-
-      /* if yes, compute distance and orientation */
+      /* Compute distance and orientation */
       distanceWaypoint = pythagoraCalculation(xMilliMeterActual, yMilliMeterActual, moveOrderGoal_st_g.coordXMm_d, moveOrderGoal_st_g.coordYMm_d, true);
       orientationWaypoint = pythagoraCalculation(xMilliMeterActual, yMilliMeterActual, moveOrderGoal_st_g.coordXMm_d, moveOrderGoal_st_g.coordYMm_d, false);
 
@@ -233,7 +263,7 @@ void TrajectoryNewMoveOrder(moveOrder_t moveOrder_st)
       PositionMgrStart();
 
       /* moveOrder treated, so state reached */
-      trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_REACHED;
+      trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_GOAL_REACHED;
       
       if (TRAJECTORY_DEBUG)
       {
@@ -297,6 +327,34 @@ void Trajectory()
         Serial.println("[No state]");
       }
 
+    case TRAJECTORY_WAYPOINT_LOAD_NEXT:
+      if (TRAJECTORY_DEBUG)
+      {
+        Serial.print("[Loading next Waypoint] File length is ");
+        Serial.print(Length(trajectoryWaypointsFile_st_g));
+      }
+      /* Test if the waypoint file is 0 */
+      if (Length(trajectoryWaypointsFile_st_g) == 0)
+      {
+        /* If yes, go to goal reached */
+        if (TRAJECTORY_DEBUG)
+          Serial.println(" : no new wp");
+        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_GOAL_REACHED;
+      }
+      else
+      {
+        /* If no, load the next waypoint with unfile and treat it with processWaypoint, which takes care of the traj state also */
+        moveOrder_t nextWaypoint_st = WaypointUnfile(&trajectoryWaypointsFile_st_g);
+        TrajectoryMgrProcessWaypoint(nextWaypoint_st);
+        
+        if (TRAJECTORY_DEBUG)
+        {
+          Serial.println(" : processing this moveOrder :");
+          TrajectoryMgrWaypointPrint(nextWaypoint_st, 0);
+        }
+      }
+      break;
+
     case TRAJECTORY_WAYPOINT_AIM:
       /* First align with target */
       if (TRAJECTORY_DEBUG)
@@ -320,6 +378,7 @@ void Trajectory()
       }
       /* Do the Go to */
       PositionMgrGotoDistanceMilliMeter(distanceToGoMm_d_g, true, moveOrderGoal_st_g.speed_d, moveOrderGoal_st_g.accel_d);
+      
       /* Set the state to Rotation, if alignement is required */
       if (moveOrderGoal_st_g.coordThetaDeg_d != 361.0)
       {
@@ -327,7 +386,7 @@ void Trajectory()
       }
       else
       {
-        /* Set waiting state */
+        /* Go to end state detection */
         trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_END_STATE;
 
         if (DEBUG_SIMULATION)
@@ -348,7 +407,8 @@ void Trajectory()
       }
       /* Do the Rotation */
       PositionMgrGotoOrientationDegree(orientationFinalToGoDeg_d_g, moveOrderGoal_st_g.speed_d, moveOrderGoal_st_g.accel_d);
-      /* Set waiting state */
+      
+      /* Go to end state detection */
       trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_END_STATE;
 
       if (DEBUG_SIMULATION)
@@ -363,9 +423,10 @@ void Trajectory()
       /* If the position mgr reached the wanted end state, proceed */
       if (TRAJECTORY_DEBUG)
       {
-        Serial.print("[End state] waiting for ");
+        Serial.print("[End state] waiting for state ");
         Serial.println(moveOrderGoal_st_g.endState_en);
       }
+
       if (PositionMgrGetState() == moveOrderGoal_st_g.endState_en)
       {
         if ( (PositionMgrGetState() == POSITION_STATE_BLOCKED) && (MatchMgrGetState() == MATCH_STATE_BORDER_ADJUST) )
@@ -375,23 +436,43 @@ void Trajectory()
           PositionMgrStop();
           PositionMgrStart();
         }
-        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_SUPP_DELAY;
+        /* State end is reached, test if it is needed to wait or go to ... */
+        if (moveOrderGoal_st_g.waitingTimeMs_u32 != 0)
+        {
+          trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_SUPP_DELAY;
+        }
+        else
+        {
+          /* If there is no need to wait, is there an action to do */
+          if ( moveOrderGoal_st_g.actionId_en != ACTION_MGR_ID_NONE)
+          {
+            trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_ACTION;
+          }
+          else
+          {
+            /* If not, set the state to next waypoint */
+            trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_LOAD_NEXT;
+          }
+        }
       }
       
     case TRAJECTORY_WAYPOINT_SUPP_DELAY:
-      /* Test if it needs to wait */
-      if (moveOrderGoal_st_g.waitingTimeMs_u32 != 0)
+      if (TRAJECTORY_DEBUG)
       {
-        MatchMgrSetWaitingTimer(moveOrderGoal_st_g.waitingTimeMs_u32);
+        Serial.print("[Supp Wait]");
       }
+      /* We need to wait */
+      MatchMgrSetWaitingTimer(moveOrderGoal_st_g.waitingTimeMs_u32);
+      
+      /* After waiting, is there an action to do */
       if ( moveOrderGoal_st_g.actionId_en != ACTION_MGR_ID_NONE)
       {
         trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_ACTION;
       }
       else
       {
-        /* Set the state to next point */
-        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_REACHED;
+        /* If not, set the state to next waypoint */
+        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_LOAD_NEXT;
       }
       break;
     
@@ -402,8 +483,18 @@ void Trajectory()
       }
       /* Do the action with wait or not */
       ActionMgrSetNextAction(moveOrderGoal_st_g.actionId_en, moveOrderGoal_st_g.actionIsWait_b);
-      /* Set the state to next point */
-      trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_ACTION_WAIT;
+      
+      /* Do we need to wait for the end of the action */
+      if (moveOrderGoal_st_g.actionIsWait_b == true)
+      {
+        /* Set the state to action wait */
+        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_ACTION_WAIT;
+      }
+      else
+      {
+        /* If not, set the state to next waypoint */
+        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_LOAD_NEXT;
+      }
       break;
 
     case TRAJECTORY_WAYPOINT_ACTION_WAIT:
@@ -412,10 +503,10 @@ void Trajectory()
         Serial.println("[Action wait?]");
       }
       /* Wait for the action_mgr to finish */
-      if ( ActionMgrGetState() == ACTION_MGR_STATE_DONE )
+      if (ActionMgrGetState() == ACTION_MGR_STATE_DONE)
       {
-        /* Set the state to next point */
-        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_REACHED;
+        /* If finished, set the state to next waypoint */
+        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_LOAD_NEXT;
       }
       break;
 
@@ -440,6 +531,8 @@ void Trajectory()
         //trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_1ST_ROTATION;
         /* For now, we will wait only */
         trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_WAIT;
+        /* TODO replace the next four step with a computation of 2 or 3 WP, or first 3 relative moveOrders to insert in the WP file */
+        /* And go to Waypoint Next */
       }
       break;
 
@@ -497,12 +590,12 @@ void Trajectory()
       trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_AIM;
       break;
 
-    case TRAJECTORY_WAYPOINT_REACHED:
+    case TRAJECTORY_WAYPOINT_GOAL_REACHED:
       if (TRAJECTORY_DEBUG)
       {
         if (trajectoryMgrWaypointReachedDbg_g == false)
         {
-          Serial.println("[Waypoint Reached]");
+          Serial.println("[Goal Reached]");
           trajectoryMgrWaypointReachedDbg_g = true;
         }
         else
@@ -661,22 +754,27 @@ bool WaypointFile(WaypointPile_t **wpFile, moveOrder_t moveOrder_st)
   return result_b;
 }
 
-moveOrder_t WaypointUnFile(WaypointPile_t **wpFile)
+moveOrder_t WaypointUnfile(WaypointPile_t **wpFile)
 {
-  moveOrder_t poseUnfiled_st;
+  moveOrder_t moveOrderUnfiled_st;
 
   /* On vérifie s'il y a quelque chose à défiler */
-  if ((*wpFile)->prec != NULL)
+  if (*wpFile != NULL)
   {
-    WaypointPile_t *elementDefile = (*wpFile)->prec;
-    poseUnfiled_st = elementDefile->moveOrder_st;
-    (*wpFile)->prec = elementDefile->prec;
-    free(elementDefile);
+    /* Si la file n'est pas vide, on crée une file tmp */
+    WaypointPile_t *tmp = (*wpFile)->prec;
+    /* On récupère la donnée */
+    moveOrderUnfiled_st = (*wpFile)->moveOrder_st;
+    /* On efface l'élément récupéré */
+    free(*wpFile);
+    *wpFile = NULL;
+    /* On fait pointer la file vers le prochain élément */
+    *wpFile = tmp;
   }
-  return poseUnfiled_st;
+  return moveOrderUnfiled_st;
 }
 
-void Clear(WaypointPile_t **wpPile)
+void WaypointClear(WaypointPile_t **wpPile)
 {
   WaypointPile_t *tmp;
   while(*wpPile)
@@ -703,34 +801,39 @@ void View(WaypointPile_t *wpPile)
   uint8_t nb_u8 = 0;
   while(wpPile != NULL)
   {
-    Serial.print("RobotMgr|Pile Move Order nb :");
-    Serial.print(nb_u8);
-    Serial.print(", move Id :");
-    Serial.print(wpPile->moveOrder_st.moveId_en);
-    Serial.print(", x : ");
-    Serial.print(wpPile->moveOrder_st.coordXMm_d);
-    Serial.print(", y : ");
-    Serial.print(wpPile->moveOrder_st.coordYMm_d);
-    Serial.print(", angle : ");
-    Serial.print(wpPile->moveOrder_st.coordThetaDeg_d);
-    Serial.print(", direction : ");
-    Serial.print(wpPile->moveOrder_st.direction_b);
-    Serial.print(", speed : ");
-    Serial.print(wpPile->moveOrder_st.speed_d);
-    Serial.print(", accel : ");
-    Serial.print(wpPile->moveOrder_st.accel_d);
-    Serial.print(", endState : ");
-    Serial.print(wpPile->moveOrder_st.endState_en);
-    Serial.print(", pause : ");
-    Serial.print(wpPile->moveOrder_st.waitingTimeMs_u32);
-    Serial.print(", obstacle : ");
-    Serial.print(wpPile->moveOrder_st.obstacleSensorEnable_b);
-    Serial.print(", action : ");
-    Serial.print(wpPile->moveOrder_st.actionId_en);
-    Serial.print(", wait end action : ");
-    Serial.print(wpPile->moveOrder_st.actionIsWait_b);
-    Serial.println();
+    TrajectoryMgrWaypointPrint(wpPile->moveOrder_st, nb_u8);
     nb_u8++;
     wpPile = wpPile->prec;
   }
+}
+
+void TrajectoryMgrWaypointPrint(moveOrder_t moveOrder_st, uint8_t nb_u8)
+{
+  Serial.print("TrajMgr|Move order nb : ");
+  Serial.print(nb_u8);
+  Serial.print("|move Id : ");
+  Serial.print(moveOrder_st.moveId_en);
+  Serial.print(", x : ");
+  Serial.print(moveOrder_st.coordXMm_d);
+  Serial.print(", y : ");
+  Serial.print(moveOrder_st.coordYMm_d);
+  Serial.print(", angle : ");
+  Serial.print(moveOrder_st.coordThetaDeg_d);
+  Serial.print(", direction : ");
+  Serial.print(moveOrder_st.direction_b);
+  Serial.print(", speed : ");
+  Serial.print(moveOrder_st.speed_d);
+  Serial.print(", accel : ");
+  Serial.print(moveOrder_st.accel_d);
+  Serial.print(", endState : ");
+  Serial.print(moveOrder_st.endState_en);
+  Serial.print(", pause : ");
+  Serial.print(moveOrder_st.waitingTimeMs_u32);
+  Serial.print(", obstacle : ");
+  Serial.print(moveOrder_st.obstacleSensorEnable_b);
+  Serial.print(", action : ");
+  Serial.print(moveOrder_st.actionId_en);
+  Serial.print(", wait end action : ");
+  Serial.print(moveOrder_st.actionIsWait_b);
+  Serial.println();
 }

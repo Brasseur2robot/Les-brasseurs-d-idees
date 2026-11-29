@@ -131,7 +131,7 @@ void RobotMgrUpdate(bool timeMeasure_b)
     {
       case MATCH_STATE_BORDER_ADJUST:
         /* If robot is in match state border adjust (not waiting) and last waypoint was reached */
-        if (TrajectoryMgrGetState() == TRAJECTORY_WAYPOINT_REACHED)
+        if (TrajectoryMgrGetState() == TRAJECTORY_WAYPOINT_GOAL_REACHED)
         {
           if (robotMoveOrderArrayIdx_u08_g < robotMoveOrderArraySize_u08_g)
           {
@@ -141,7 +141,7 @@ void RobotMgrUpdate(bool timeMeasure_b)
             Serial.println(robotMoveOrderArraySize_u08_g);
 
             /* Takes the next step in the json object */
-            TrajectoryNewMoveOrder(robotMoveOrderArray_pst_g[robotMoveOrderArrayIdx_u08_g]);
+            TrajectoryMgrSetGoal(robotMoveOrderArray_pst_g[robotMoveOrderArrayIdx_u08_g]);
             robotMoveOrderArrayIdx_u08_g++;
           }
           else
@@ -163,7 +163,7 @@ void RobotMgrUpdate(bool timeMeasure_b)
 
       case MATCH_STATE_ON_MOVING:
         /* If robot is in match state moving (not waiting) and last waypoint was reached */
-        if (TrajectoryMgrGetState() == TRAJECTORY_WAYPOINT_REACHED)
+        if (TrajectoryMgrGetState() == TRAJECTORY_WAYPOINT_GOAL_REACHED)
         {
           if (robotMoveOrderArrayIdx_u08_g < robotMoveOrderArraySize_u08_g)
           {
@@ -173,7 +173,7 @@ void RobotMgrUpdate(bool timeMeasure_b)
             Serial.println(robotMoveOrderArraySize_u08_g);
 
             /* Takes the next step in the json object */
-            TrajectoryNewMoveOrder(robotMoveOrderArray_pst_g[robotMoveOrderArrayIdx_u08_g]);
+            TrajectoryMgrSetGoal(robotMoveOrderArray_pst_g[robotMoveOrderArrayIdx_u08_g]);
             robotMoveOrderArrayIdx_u08_g++;
           }
 
@@ -189,7 +189,7 @@ void RobotMgrUpdate(bool timeMeasure_b)
                 Serial.print(eventIdx_u8+1);
                 Serial.print("/");
                 Serial.println(MOVE_ORDER_END_EVENT_BLUE_NB);
-                TrajectoryNewMoveOrder(moveOrderEndEventBlue_tst_g[eventIdx_u8]);
+                TrajectoryMgrSetGoal(moveOrderEndEventBlue_tst_g[eventIdx_u8]);
                 eventIdx_u8++;
               }
             }
@@ -202,7 +202,7 @@ void RobotMgrUpdate(bool timeMeasure_b)
                 Serial.print(eventIdx_u8+1);
                 Serial.print("/");
                 Serial.println(MOVE_ORDER_END_EVENT_YELLOW_NB);
-                TrajectoryNewMoveOrder(moveOrderEndEventYellow_tst_g[eventIdx_u8]);
+                TrajectoryMgrSetGoal(moveOrderEndEventYellow_tst_g[eventIdx_u8]);
                 eventIdx_u8++;
               }
             }
