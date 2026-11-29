@@ -181,6 +181,13 @@ void PositionMgrStop() {
   BlockDetectorStop(&blockDetectorOrientation_st_g);
 }
 
+/* In order to properly stop the robot */
+void PositionMgrFullStop() {
+  Serial.println("PosMgr|Full stop");
+  RampEmergencyStop(&rampDistance_st_g);
+  RampEmergencyStop(&rampOrientation_st_g);
+}
+
 /**
    @brief     This function updates the position manager module, each delta time
                   odometry
@@ -225,8 +232,7 @@ void PositionMgrUpdate(bool timeMeasure_b) {
     if (positionMgrState_en_g == POSITION_STATE_MOVING) {
       if ((ObstacleSensorDetected() == true) && (emergencyActivated_b_g == false)) {
         emergencyActivated_b_g = true;
-        RampEmergencyStop(&rampDistance_st_g);
-        RampEmergencyStop(&rampOrientation_st_g);
+        PositionMgrFullStop();
         LedSetAnim(LED_COLOR, LED_ANIM_STATE_BLINK_TWICE);
         Serial.println("Emergency!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
       }

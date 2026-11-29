@@ -4,6 +4,8 @@
 #include <Arduino.h>
 #include "config.h"
 #include "event_timer.h"
+#include "position_mgr.h"
+#include "robot_mgr.h"
 
 /******************************************************************************
    Constants and Macros
@@ -101,6 +103,10 @@ void EventTimerUpdate(eventTimer_t * eventTimer_pst, bool timeMeasure_b) {
             /* Trigger the flag and disable the timer */
             eventTimer_pst->eventTimerTriggeredFlag_b = true;
             eventTimer_pst->eventTimerEnable_b = false;
+
+            /* Stops the robot if needed and changed the moveOrderArray */
+            PositionMgrFullStop();
+            RobotMgrSetMoveOrderArray(eventTimer_pst->moverOrder_pst, eventTimer_pst->nbMoveOrder_u8);
 
             Serial.print("EventTimer|Event triggered at ");
             Serial.print(elapsedTime_u32);

@@ -148,14 +148,17 @@ void RobotMgrUpdate(bool timeMeasure_b)
           {
             /* The calib is done, robot is ready */
             MatchMgrSetState(MATCH_STATE_READY);
-            /* Load the match moveOrder */
+
+            /* Load the match moveOrder and the event moveOrder */
             if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
             {
               RobotMgrSetMoveOrderArray(robotMoveOrderBlueJsonArray_pst_g, nbPointBlue_u8_g);
+              EventTimerSetMoveOrder(&robotMgrEndEventTimer_st_g, moveOrderEndEventBlue_tst_g, MOVE_ORDER_END_EVENT_BLUE_NB);
             }
             else
             {
               RobotMgrSetMoveOrderArray(robotMoveOrderYellowJsonArray_pst_g, nbPointYellow_u8_g);
+              EventTimerSetMoveOrder(&robotMgrEndEventTimer_st_g, moveOrderEndEventYellow_tst_g, MOVE_ORDER_END_EVENT_YELLOW_NB);
             }
           }
         }
@@ -175,37 +178,6 @@ void RobotMgrUpdate(bool timeMeasure_b)
             /* Takes the next step in the json object */
             TrajectoryMgrSetGoal(robotMoveOrderArray_pst_g[robotMoveOrderArrayIdx_u08_g]);
             robotMoveOrderArrayIdx_u08_g++;
-          }
-
-          /* According to color, send the next waypoint to trajectory mgr */
-          if (EventTimerGetState(&robotMgrEndEventTimer_st_g) == true )
-          {
-            if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
-            {
-              static uint8_t eventIdx_u8 = 0;
-              if (eventIdx_u8 < MOVE_ORDER_END_EVENT_BLUE_NB)
-              {
-                Serial.print("RobotMgr|Blue load Event waypoint : ");
-                Serial.print(eventIdx_u8+1);
-                Serial.print("/");
-                Serial.println(MOVE_ORDER_END_EVENT_BLUE_NB);
-                TrajectoryMgrSetGoal(moveOrderEndEventBlue_tst_g[eventIdx_u8]);
-                eventIdx_u8++;
-              }
-            }
-            else
-            {
-              static uint8_t eventIdx_u8 = 0;
-              if (eventIdx_u8 < MOVE_ORDER_END_EVENT_YELLOW_NB)
-              {
-                Serial.print("RobotMgr|Yellow load Event waypoint : ");
-                Serial.print(eventIdx_u8+1);
-                Serial.print("/");
-                Serial.println(MOVE_ORDER_END_EVENT_YELLOW_NB);
-                TrajectoryMgrSetGoal(moveOrderEndEventYellow_tst_g[eventIdx_u8]);
-                eventIdx_u8++;
-              }
-            }
           }
         }
         /* TODO if action, launches the action and looks if it has to wait for the end or not ? */
@@ -298,35 +270,11 @@ moveOrder_t * RobotMgrLoadConfiguration(String name_str, String color_str, uint8
     Serial.print("RobotMgr|The number of move orders is : ");
     Serial.print(array.size());
     Serial.println();
+
     for (uint8_t idx; idx < array.size(); idx++)
     {
-      Serial.print("RobotMgr|Move order nb : ");
-      Serial.print(idx);
-      Serial.print(", move Id : ");
-      Serial.print(robotMoveOrderJsonArray_pst[idx].moveId_en);
-      Serial.print(", x : ");
-      Serial.print(robotMoveOrderJsonArray_pst[idx].coordXMm_d);
-      Serial.print(", y : ");
-      Serial.print(robotMoveOrderJsonArray_pst[idx].coordYMm_d);
-      Serial.print(", angle : ");
-      Serial.print(robotMoveOrderJsonArray_pst[idx].coordThetaDeg_d);
-      Serial.print(", direction : ");
-      Serial.print(robotMoveOrderJsonArray_pst[idx].direction_b);
-      Serial.print(", vitesse : ");
-      Serial.print(robotMoveOrderJsonArray_pst[idx].speed_d);
-      Serial.print(", acceleration : ");
-      Serial.print(robotMoveOrderJsonArray_pst[idx].accel_d);
-      Serial.print(", fin : ");
-      Serial.print(robotMoveOrderJsonArray_pst[idx].endState_en);
-      Serial.print(", temps de pause : ");
-      Serial.print(robotMoveOrderJsonArray_pst[idx].waitingTimeMs_u32);
-      Serial.print(", obstacle : ");
-      Serial.print(robotMoveOrderJsonArray_pst[idx].obstacleSensorEnable_b);
-      Serial.print(", action : ");
-      Serial.print(robotMoveOrderJsonArray_pst[idx].actionId_en);
-      Serial.print(", wait end of action : ");
-      Serial.print(robotMoveOrderJsonArray_pst[idx].actionIsWait_b);
-      Serial.println();
+      Serial.print("RobotMgr|");
+      TrajectoryMgrWaypointPrint(robotMoveOrderJsonArray_pst[idx], idx);
     }
   }
   
@@ -366,4 +314,8 @@ void RobotMgrSetMoveOrderArray(moveOrder_t * moveOrder_st, uint8_t moveOrderNb_u
   robotMoveOrderArray_pst_g = moveOrder_st;
   robotMoveOrderArraySize_u08_g = moveOrderNb_u8;
   robotMoveOrderArrayIdx_u08_g = 0;
+
+  Serial.print("RobotMgr|New moveOrder Array set, with ");
+  Serial.print(robotMoveOrderArraySize_u08_g);
+  Serial.println(" move orders.");
 }

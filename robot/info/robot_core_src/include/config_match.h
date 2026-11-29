@@ -119,7 +119,7 @@ static moveOrder_t moveOrderEndEventYellow_tst_g[MOVE_ORDER_END_EVENT_YELLOW_NB]
   /* Recule pour prendre le Graal */
   {MOVEMENT_ID_ABSOLUTE,           175.0,                       1250.0, NO_THETA_ALIGN, MOVE_BACKWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
   /* Avance au centre de la zone de fin */
-  {MOVEMENT_ID_ABSOLUTE,           250.0,                                1000.0,   0.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+  {MOVEMENT_ID_ABSOLUTE,           250.0,                                1000.0,   0.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_SHOOT, true}
 };
 
 /* côté bleu */
@@ -165,7 +165,7 @@ static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
   /* Recule pour prendre le Graal */
   {MOVEMENT_ID_ABSOLUTE,          2825.0,                       1250.0, NO_THETA_ALIGN, MOVE_BACKWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
   /* Avance au centre de la zone de fin */
-  {MOVEMENT_ID_ABSOLUTE,          2750.0,                                1000.0, 180.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+  {MOVEMENT_ID_ABSOLUTE,          2750.0,                                1000.0, 180.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_SHOOT, true}
 };
 
 #endif

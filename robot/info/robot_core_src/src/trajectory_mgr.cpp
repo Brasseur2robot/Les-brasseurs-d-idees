@@ -350,6 +350,7 @@ void Trajectory()
         if (TRAJECTORY_DEBUG)
         {
           Serial.println(" : processing this moveOrder :");
+          Serial.print("TrajMgr|");
           TrajectoryMgrWaypointPrint(nextWaypoint_st, 0);
         }
       }
@@ -799,6 +800,7 @@ int Length(WaypointPile_t *wpPile)
 void View(WaypointPile_t *wpPile)
 {
   uint8_t nb_u8 = 0;
+  Serial.print("TrajMgr|");
   while(wpPile != NULL)
   {
     TrajectoryMgrWaypointPrint(wpPile->moveOrder_st, nb_u8);
@@ -809,7 +811,7 @@ void View(WaypointPile_t *wpPile)
 
 void TrajectoryMgrWaypointPrint(moveOrder_t moveOrder_st, uint8_t nb_u8)
 {
-  Serial.print("TrajMgr|Move order nb : ");
+  Serial.print("Move order nb : ");
   Serial.print(nb_u8);
   Serial.print("|move Id : ");
   Serial.print(moveOrder_st.moveId_en);
