@@ -289,14 +289,22 @@ moveOrder_t * RobotMgrLoadConfiguration(String name_str, String color_str, uint8
   // Serial.print("RobotMgr|Pile Pose nb :");
   // Serial.println(Length(wpPile_st));
   // View(wpPile_st);
-
-  /* Try File */
+  //
+  // /* Try File */
   // WaypointPile_t *wpFile_st = NULL;   /* Impératif de l'initialiser à NULL */
   // for (uint8_t idx; idx < array.size(); idx++)
   // {
-  //   WaypointFile(&wpFile_st, robotMoveOrderJsonArray_pst_g[idx]);
+  //   WaypointFile(&wpFile_st, robotMoveOrderJsonArray_pst[idx]);
   // }
-  //  /* Debug print */
+  // /* Debug print */
+  // Serial.print("RobotMgr|File move order nb : ");
+  // Serial.println(Length(wpFile_st));
+  // View(wpFile_st);
+
+  // /* Try File at pose */
+  // moveOrder_t moveToFile = {MOVEMENT_ID_RELATIVE, 1000.0, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_BLOCKED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true};
+  // WaypointFileAtPosition(&wpFile_st, moveToFile, 6);
+  // /* Debug print */
   // Serial.print("RobotMgr|File move order nb : ");
   // Serial.println(Length(wpFile_st));
   // View(wpFile_st);

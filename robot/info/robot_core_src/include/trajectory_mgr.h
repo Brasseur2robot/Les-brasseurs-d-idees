@@ -62,6 +62,7 @@ TrajectoryMgrWaypointState TrajectoryMgrGetState();
 bool Push(WaypointPile_t **wpPile, moveOrder_t moveOrder_st);
 moveOrder_t Pop(WaypointPile_t **wpPile);
 bool WaypointFile(WaypointPile_t **wpFile, moveOrder_t moveOrder_st);
+bool WaypointFileAtPosition(WaypointPile_t **wpFile, moveOrder_t moveOrder_st, uint16_t position_u16);
 moveOrder_t WaypointUnfile(WaypointPile_t **wpFile);
 void WaypointClear(WaypointPile_t **wpPile);
 int Length(WaypointPile_t *wpPile);

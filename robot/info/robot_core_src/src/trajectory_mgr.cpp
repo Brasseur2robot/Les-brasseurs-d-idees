@@ -755,6 +755,64 @@ bool WaypointFile(WaypointPile_t **wpFile, moveOrder_t moveOrder_st)
   return result_b;
 }
 
+bool WaypointFileAtPosition(WaypointPile_t **wpFile, moveOrder_t moveOrder_st, uint16_t position_u16)
+{
+  bool result_b = false;
+
+  WaypointPile_t *element = (WaypointPile_t*)malloc(sizeof(WaypointPile_t));
+  if(element) 
+    result_b = true;     /* Si l'allocation a reussi. */
+
+  /* On stocke le modeOrder ici */
+  element->moveOrder_st = moveOrder_st;
+
+  if (position_u16 == 0)
+  {
+    /* L'élément arrive en zéro comme un push */
+    element->prec = *wpFile;
+    *wpFile = element;
+    result_b = true;
+  }
+  else
+  {
+    /* Si la file n'est pas vide */
+    if(*wpFile != NULL)
+    {
+      /* Sinon on crée deux files tmp */
+      WaypointPile_t *tmpPrevious = *wpFile;
+      WaypointPile_t *tmp = *wpFile;                                           
+
+      uint16_t index_u16 = 0;
+      if (Length(*wpFile) <= position_u16)
+      {
+        for (uint16_t index_u16 = 0; index_u16 < position_u16; index_u16++)
+        {
+          tmpPrevious = tmp;
+          tmp = tmp->prec;
+          //index_u16++;
+        }
+        /* On fait pointer cet élément vers le tmp */
+        element->prec = tmp;
+        /* Et le tmpPrevious vers cet élément */
+        tmpPrevious->prec = element;
+      }
+      else
+      {
+        /* File pas assez longue, mettre quad même à la fin? */
+        Serial.println("File not long enough, impossible.");
+        result_b = false;
+      }
+    }
+    else
+    {
+      /* File vide, mettre au début? */
+      Serial.println("File is null, impossible.");
+      result_b = false;
+    } 
+  }
+  return result_b;
+}
+
 moveOrder_t WaypointUnfile(WaypointPile_t **wpFile)
 {
   moveOrder_t moveOrderUnfiled_st;
