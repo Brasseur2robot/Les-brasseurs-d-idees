@@ -34,7 +34,7 @@ HardwareSerial comSerial(0);
  ******************************************************************************/
 void ComSerialInit() {
 
-  // Start Serial 0 with the defined RX and TX pins and a baud rate of 9600
+  // Start Serial 0 with the defined RX and TX pins and a baud rate of 1000000
   comSerial.begin(1000000, SERIAL_8N1, 44, 43);
   Serial.println("Init done");
 }
