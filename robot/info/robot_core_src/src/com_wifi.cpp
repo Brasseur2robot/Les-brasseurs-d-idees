@@ -151,6 +151,16 @@ void SendPacketPid(long time, double pidDistanceRef, double pidDistanceMesure, d
   udp.endPacket();
 }
 
+void SendPacketSpeed(long time, double speedDistRamp, double speedDistMes, double speedOrientRamp, double speedOrientMes)
+{
+  udp.beginPacket("192.168.0.34", port);
+  udp.printf("speedDistRamp:%lu:%2.3f\n", time, speedDistRamp);
+  udp.printf("speedDistMes:%lu:%2.3f\n", time, speedDistMes);
+  udp.printf("speedOrientRamp:%lu:%2.3f\n", time, speedOrientRamp);
+  udp.printf("speedOrientMes:%lu:%2.3f\n", time, speedOrientMes);
+  udp.endPacket();
+}
+
 void SendPacketServoBoard(long time, float accel0_f, float speed0_f, float angle0_f, float accel1_f, float speed1_f, float angle1_f)
 {
   udp.beginPacket("192.168.0.34", port);

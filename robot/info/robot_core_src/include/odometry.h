@@ -11,6 +11,8 @@ int32_t OdometryGetXTop();
 int32_t OdometryGetYTop();
 int32_t OdometryGetDistanceTop();
 int32_t OdometryGetOrientationTop();
+int32_t OdometryGetSpeedDistanceTop();
+int32_t OdometryGetSpeedOrientationTop();
 double OdometryGetXMilliMeter();
 double OdometryGetYMilliMeter();
 double OdometryGetThetaRad();

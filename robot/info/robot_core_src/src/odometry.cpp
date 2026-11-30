@@ -47,6 +47,9 @@ int32_t odometryOrientationTop_i32_g;
 int32_t orient_precedente_i32_g;
 int32_t orient_i32_g;
 
+int32_t delta_distance_i32_g;
+int32_t delta_orient_i32_g;
+
 /******************************************************************************
    Functions Definitions
  ******************************************************************************/
@@ -112,6 +115,16 @@ int32_t OdometryGetYTop()
   return odometryYTop_i32_g;
 }
 
+int32_t OdometryGetSpeedDistanceTop()
+{
+  return delta_distance_i32_g;
+}
+
+int32_t OdometryGetSpeedOrientationTop()
+{
+  return delta_orient_i32_g;
+}
+
 double OdometryGetXMilliMeter()
 {
   return TopToMilliMeter((double)odometryXTop_i32_g);
@@ -174,9 +187,6 @@ void OdometryUpdate(bool timeMeasure_b)
 
   static int32_t distance_precedente;
 
-  int32_t delta_d;
-  int32_t delta_orient;
-
   double orient_moy_radian;
   double delta_orient_radian;
   double K;
@@ -198,15 +208,15 @@ void OdometryUpdate(bool timeMeasure_b)
 
   odometryDistanceTop_i32_g = ( distanceRight_i32_g + distanceLeft_i32_g ) / 2; // distance en pas parcourue à tn
   orient_i32_g = orient_init_i32_g + (distanceRight_i32_g - distanceLeft_i32_g); //correspond à qn mais en pas
-  delta_d = odometryDistanceTop_i32_g - distance_precedente; // correspond à L mais en pas
-  delta_orient = orient_i32_g - orient_precedente_i32_g; // correspond à Dqn mais en pas
+  delta_distance_i32_g = odometryDistanceTop_i32_g - distance_precedente; // correspond à L mais en pas
+  delta_orient_i32_g = orient_i32_g - orient_precedente_i32_g; // correspond à Dqn mais en pas
 
   odometryOrientationTop_i32_g = (orient_i32_g + orient_precedente_i32_g) / 2; // correspond à qmoy en pas
 
-  delta_orient_radian = TopToRad((double)delta_orient); // correspond à Dqn en rd
+  delta_orient_radian = TopToRad((double)delta_orient_i32_g); // correspond à Dqn en rd
   odometryThetaRad_d_g = TopToRad((double)odometryOrientationTop_i32_g); // correspond à qmoy en rd
 
-  if (delta_orient == 0) // Pour éviter la division par zéro
+  if (delta_orient_i32_g == 0) // Pour éviter la division par zéro
   {
     K = 1.0;
   }
@@ -215,8 +225,8 @@ void OdometryUpdate(bool timeMeasure_b)
     K = ( sin(delta_orient_radian / 2)) / (delta_orient_radian / 2);
   }
 
-  dx = K * (double)delta_d * cos(odometryThetaRad_d_g);
-  dy = K * (double)delta_d * sin(odometryThetaRad_d_g);
+  dx = K * (double)delta_distance_i32_g * cos(odometryThetaRad_d_g);
+  dy = K * (double)delta_distance_i32_g * sin(odometryThetaRad_d_g);
 
   odometryXTop_i32_g = odometryXTop_i32_g + (int32_t)dx; // valeurs exprimées dans le système d’unité robot
   odometryYTop_i32_g = odometryYTop_i32_g + (int32_t)dy;
@@ -237,7 +247,7 @@ void OdometryUpdate(bool timeMeasure_b)
     Serial.print(", orientation = ");
     Serial.print(orient_i32_g);
     Serial.print(", Delta orient = ");
-    Serial.print(delta_orient);
+    Serial.print(delta_orient_i32_g);
     Serial.print(", orientationMoyenne = ");
     Serial.print(odometryOrientationTop_i32_g);
     Serial.print(", delta OrientRadian = ");
