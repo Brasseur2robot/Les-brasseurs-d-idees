@@ -366,6 +366,7 @@ bool ObstacleSensorLidarReceiveMessage()
           Serial.println(lidarData_st_g.angle_i16);
         }
         break;
+
       default:
         if (DEBUG_OBSTACLE_COM)
         {
@@ -417,8 +418,12 @@ bool ObstacleSensorLidarSendMessage(uint16_t msgId_u16)
     case LIDAR_ID_COLOR:
       msg = (String(LIDAR_ID_COLOR) + ";" + String(MatchMgrGetColor()) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
       break;
+
+    case LIDAR_ID_SHUTDOWN:
+      msg = (String(LIDAR_ID_SHUTDOWN) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
+      break;
     
-    default:
+     default:
       break;
   }
 

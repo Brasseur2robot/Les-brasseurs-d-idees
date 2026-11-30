@@ -130,6 +130,7 @@ void MatchMgrUpdate(bool timeMeasure_b)
         PositionMgrSetDistanceControl(false);     /* Sets the robot free of control loop */
         PositionMgrSetOrientationControl(false);
         ActionMgrSetNextAction(ACTION_MGR_ID_SHUTDOWN, WAIT_ACTION_END);
+        ObstacleSensorLidarSendMessage(LIDAR_ID_SHUTDOWN);
         break;
 
       default:

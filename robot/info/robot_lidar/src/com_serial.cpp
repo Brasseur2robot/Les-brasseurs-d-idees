@@ -2,6 +2,7 @@
   Included Files
 ******************************************************************************/
 #include <Arduino.h>
+#include "config.h"
 #include "com_serial.h"
 #include "led.h"
 #include "lidar.h"
@@ -135,6 +136,13 @@ bool ComSerialReceiveMessage()
             lidarSetRobotColor(CRGB::Black);
             break;
         }
+        break;
+      
+      case LIDAR_ID_SHUTDOWN:
+        /* Robot Core is telling to shutdown operation */
+        lidarSetLedControl(false);
+        LedSetAllOff();
+        ledcWrite(LD06_PWM_PIN, 116);
         break;
 
       default:

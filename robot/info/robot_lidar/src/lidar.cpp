@@ -2,6 +2,7 @@
   Included Files
 ******************************************************************************/
 #include <FastLED.h>
+#include "config.h"
 #include "ld06.h"
 #include "lidar.h"
 #include "com_wifi.h"
@@ -10,7 +11,6 @@
 /******************************************************************************
    Constants and Macros
  ******************************************************************************/
-#define LD06_PWM_PIN 47
 
 /******************************************************************************
   Types declarations
@@ -31,6 +31,7 @@ LD06 ld06(lidarSerial, LD06_PWM_PIN);
    Module Global Variables
  ******************************************************************************/
 CRGB lidarRobotColor_g = CRGB::Green;
+bool lidarLedControl_b_g;
 
 /******************************************************************************
    Functions Definitions
@@ -47,6 +48,9 @@ void LidarInit() {
 
   ld06.init();  // Initialize LiDAR serial (230400 bauds) and PWM if defined
   Serial.println("Init done");
+
+  LedSetAnimAll(LED_ANIM_STATE_ON);
+  lidarLedControl_b_g = true;
 
 // --------------------------------------------------------------------------
 // OPTIONAL CONFIGURATION ZONES
@@ -100,62 +104,64 @@ void LidarUpdate() {
     // --- Recommended real-time visualization ---
     //ld06.printScanTeleplot(Serial);  // Format compatible with https://teleplot.fr/
 
-    LedSetColorAll(lidarRobotColor_g);
-    LedSetAnimAll(LED_ANIM_STATE_BLINK);
-    
-    int n = ld06.getNbPointsInScan();
-    if (n) {
-      for (uint16_t i = 0; i < n; i += 2) {
-        const auto *pt = ld06.getPoints(i);
-        if (pt->distance < 500) {
-          switch ((int16_t)(round(pt->angle))) {
-            case 0 ... 24:
-              LedSetColor(14, CRGB::Red);
-              break;
-            case 25 ... 48:
-              LedSetColor(13, CRGB::Red);
-              break;
-            case 49 ... 72:
-              LedSetColor(12, CRGB::Red);
-              break;
-            case 73 ... 96:
-              LedSetColor(11, CRGB::Red);
-              break;
-            case 97 ... 120:
-              LedSetColor(10, CRGB::Red);
-              break;
-            case 121 ... 144:
-              LedSetColor(9, CRGB::Red);
-              break;
-            case 145 ... 168:
-              LedSetColor(8, CRGB::Red);
-              break;
-            case 169 ... 192:
-              LedSetColor(7, CRGB::Red);
-              break;
-            case 193 ... 216:
-              LedSetColor(6, CRGB::Red);
-              break;
-            case 217 ... 240:
-              LedSetColor(5, CRGB::Red);
-              break;
-            case 241 ... 264:
-              LedSetColor(4, CRGB::Red);
-              break;
-            case 265 ... 288:
-              LedSetColor(3, CRGB::Red);
-              break;
-            case 289 ... 312:
-              LedSetColor(2, CRGB::Red);
-              break;
-            case 313 ... 336:
-              LedSetColor(1, CRGB::Red);
-              break;
-            case 337 ... 360:
-              LedSetColor(0, CRGB::Red);
-              break;
-            default:
-              break;
+    if (lidarLedControl_b_g == true)
+    {
+      LedSetColorAll(lidarRobotColor_g);
+      
+      int n = ld06.getNbPointsInScan();
+      if (n) {
+        for (uint16_t i = 0; i < n; i += 2) {
+          const auto *pt = ld06.getPoints(i);
+          if (pt->distance < 500) {
+            switch ((int16_t)(round(pt->angle))) {
+              case 0 ... 24:
+                LedSetColor(14, CRGB::Red);
+                break;
+              case 25 ... 48:
+                LedSetColor(13, CRGB::Red);
+                break;
+              case 49 ... 72:
+                LedSetColor(12, CRGB::Red);
+                break;
+              case 73 ... 96:
+                LedSetColor(11, CRGB::Red);
+                break;
+              case 97 ... 120:
+                LedSetColor(10, CRGB::Red);
+                break;
+              case 121 ... 144:
+                LedSetColor(9, CRGB::Red);
+                break;
+              case 145 ... 168:
+                LedSetColor(8, CRGB::Red);
+                break;
+              case 169 ... 192:
+                LedSetColor(7, CRGB::Red);
+                break;
+              case 193 ... 216:
+                LedSetColor(6, CRGB::Red);
+                break;
+              case 217 ... 240:
+                LedSetColor(5, CRGB::Red);
+                break;
+              case 241 ... 264:
+                LedSetColor(4, CRGB::Red);
+                break;
+              case 265 ... 288:
+                LedSetColor(3, CRGB::Red);
+                break;
+              case 289 ... 312:
+                LedSetColor(2, CRGB::Red);
+                break;
+              case 313 ... 336:
+                LedSetColor(1, CRGB::Red);
+                break;
+              case 337 ... 360:
+                LedSetColor(0, CRGB::Red);
+                break;
+              default:
+                break;
+            }
           }
         }
       }
@@ -264,4 +270,9 @@ void toggleBuiltinLed() {
 void lidarSetRobotColor(CRGB color)
 {
   lidarRobotColor_g = color;
+}
+
+void lidarSetLedControl(bool state_b)
+{
+  lidarLedControl_b_g = state_b;
 }

@@ -6,6 +6,7 @@
 #define LIDAR_ID_PING		      1
 #define LIDAR_ID_OBSTACLE_POS 2
 #define LIDAR_ID_COLOR        3
+#define LIDAR_ID_SHUTDOWN     4
 #define LIDAR_PLAYLOAD_PING	  42
 
 typedef struct LidarDataStruct {
