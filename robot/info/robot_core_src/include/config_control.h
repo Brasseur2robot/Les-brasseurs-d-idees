@@ -16,7 +16,7 @@
 #define KI_DISTANCE         0.0
 #define KD_DISTANCE         0.001
 
-#define KP_ORIENTATION      0.004
+#define KP_ORIENTATION      0.0045
 #define KI_ORIENTATION      0.0
 #define KD_ORIENTATION      0.0002
 
