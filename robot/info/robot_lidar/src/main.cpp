@@ -32,7 +32,7 @@
    Functions Definitions
  ******************************************************************************/
 void setup() {
-  Serial.begin(2000000);  // Main serial output (for debug or visualization)
+  Serial.begin(115200);  // Main serial output (for debug or visualization)
 
   /* Init de tous les modules */
   Serial.println();
