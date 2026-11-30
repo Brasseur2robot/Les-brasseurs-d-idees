@@ -5,6 +5,7 @@
 //#include <esp32-hal-ledc.h>
 #include "config.h"
 #include "motor.h"
+#include "eeprom.h"
 
 /******************************************************************************
    Constants and Macros
@@ -30,6 +31,7 @@
  ******************************************************************************/
 int16_t motorLeftSpeed_i16;
 int16_t motorRightSpeed_i16;
+uint16_t motorDeadzone_u16_g;
 
 /******************************************************************************
    Functions Definitions
@@ -55,6 +57,27 @@ void MotorInit() {
   //ledcAttachPin(MOTOR_RIGHT_PIN_PWM, 20000, 8);
   ledcAttachPin(MOTOR_RIGHT_PIN_PWM, MOTOR_RIGHT_CHANNEL);
   ledcSetup(MOTOR_RIGHT_CHANNEL, 20000, 8);
+
+   if (EepromGetEnable() == true) {
+    /* Get parameters from eeprom if enabled */
+    motorDeadzone_u16_g = EepromGetUInt("motorDeadZone");
+  } else {
+    /* else get the standard paramters */
+    motorDeadzone_u16_g = MOTOR_DEADZONE;
+  }
+
+  Serial.print("Motor|Deadzone : ");
+  Serial.println(motorDeadzone_u16_g);
+}
+
+void MotorSetDeadzone(uint16_t value_u16)
+{
+  motorDeadzone_u16_g = value_u16;
+}
+
+uint16_t MotorGetDeadzone()
+{
+  return motorDeadzone_u16_g;
 }
 
 /**
@@ -95,9 +118,9 @@ void MotorRightBrake() {
 void MotorLeftSetSpeed(double motorSpeed_d) {
   /* Suppress deadzone */
   if (motorSpeed_d > 0.0) {
-    motorSpeed_d = motorSpeed_d + MOTOR_DEADZONE;
+    motorSpeed_d = motorSpeed_d + motorDeadzone_u16_g;
   } else {
-    motorSpeed_d = motorSpeed_d - MOTOR_DEADZONE;
+    motorSpeed_d = motorSpeed_d - motorDeadzone_u16_g;
   }
 
   /* Saturate to 255 */
@@ -144,9 +167,9 @@ void MotorLeftSetSpeed(double motorSpeed_d) {
 void MotorRightSetSpeed(double motorSpeed_d) {
   /* Suppress deadzone */
   if (motorSpeed_d > 0.0) {
-    motorSpeed_d = motorSpeed_d + MOTOR_DEADZONE;
+    motorSpeed_d = motorSpeed_d + motorDeadzone_u16_g;
   } else {
-    motorSpeed_d = motorSpeed_d - MOTOR_DEADZONE;
+    motorSpeed_d = motorSpeed_d - motorDeadzone_u16_g;
   }
 
   /* Saturate to 255 */

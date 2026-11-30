@@ -66,6 +66,7 @@ BlockedDetectorSt blockDetectorOrientation_st_g;
 bool positionMgrEnable_b;
 bool positionTimeoutEnable_b;
 uint8_t positionTimeOutCount_u8 = 0;
+bool positionMgrTuneDeadzone_b;
 
 /******************************************************************************
    Functions Definitions
@@ -85,6 +86,7 @@ void PositionMgrInit() {
   positionMgrState_en_g = POSITION_STATE_NONE;
   positionMgrEnable_b = false;
   positionTimeoutEnable_b = false;
+  positionMgrTuneDeadzone_b = false;
 
   startDistance_i32_g = 0;
   startOrientation_i32_g = 0;
@@ -337,8 +339,25 @@ void PositionMgrUpdate(bool timeMeasure_b) {
     }
     else
     {
-      MotorLeftSetSpeed(0.0);
-      MotorRightSetSpeed(0.0);
+      if (positionMgrTuneDeadzone_b == true)
+      {
+        static uint8_t tc_u8 = 0;
+        static int8_t dir_i8 = 1;
+
+        if (tc_u8 >= 200u)
+        {
+          tc_u8 = 0;
+          dir_i8 = -dir_i8;
+        }
+        MotorLeftSetSpeed(dir_i8 * MotorGetDeadzone());
+        MotorRightSetSpeed(dir_i8 * MotorGetDeadzone());
+        tc_u8++;
+      }
+      else
+      {
+        MotorLeftSetSpeed(0.0);
+        MotorRightSetSpeed(0.0);
+      }
     }
 
     switch (positionMgrMvtType_en_g) {
@@ -719,6 +738,18 @@ void PositionMgrTuneOrientation(bool state_b)
   } else {
     PositionMgrStop();
     PositionMgrStart();
+  }
+}
+
+void PositionMgrTuneDeadzone(bool state_b)
+{
+  if (state_b == true)
+  {
+    PositionMgrStop();
+    positionMgrTuneDeadzone_b = true;
+  } else {
+    PositionMgrStart();
+    positionMgrTuneDeadzone_b = false;
   }
 }
 

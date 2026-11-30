@@ -19,8 +19,8 @@ void EepromInit()
         eepromEnable_b_g = true;
     }
 
+    //EepromClear();
     //EepromReset();
-    //Serial.println(EepromGetDouble("pidDistKP"));
 }
 
 bool EepromGetEnable()
@@ -44,7 +44,8 @@ void EepromReset()
         EepromSetDouble("pidOrieKP", KP_ORIENTATION);
         EepromSetDouble("pidOrieKI", KI_ORIENTATION);
         EepromSetDouble("pidOrieKD", KD_ORIENTATION);
-        Serial.println("Eeprom | gains reset");
+        EepromSetUInt("motorDeadZone", MOTOR_DEADZONE);
+        Serial.println("Eeprom | parameters reset");
     }
 }
 

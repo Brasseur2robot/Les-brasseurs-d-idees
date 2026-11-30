@@ -85,6 +85,7 @@ double controlDistancePidKd;
 double controlOrientationPidKp;
 double controlOrientationPidKi;
 double controlOrientationPidKd;
+uint16_t motorDeadzone;
 
 bool ihmCalibCW_b_g = false;
 
@@ -141,12 +142,12 @@ MENU_SCREEN(CalibrationScreen, CalibrationItems,
 
 MENU_SCREEN(DistanceScreen, DistanceItems,
               ITEM_BOOL("Tune Pdist", false, "On", "Off", [](const bool value) {
-              /* if true, autonomous mode is on, if false, controller mode is on*/
+              /* if true, tune mode is on, if false, normal mode is on*/
               if (value == true) {
                 /* tune */
                 PositionMgrTuneDistance(true);
               } else {
-                /* Disable autonomous mode */
+                /* Disable tune mode */
                 PositionMgrTuneDistance(false);
               }
               Serial.println(value ? "Dist tune" : "Dist not tune");
@@ -170,12 +171,12 @@ MENU_SCREEN(DistanceScreen, DistanceItems,
 
 MENU_SCREEN(OrientationScreen, OrientationItems,
             ITEM_BOOL("Tune POrie", false, "On", "Off", [](const bool value) {
-              /* if true, autonomous mode is on, if false, controller mode is on*/
+              /* if true, tune mode is on, if false, normal mode is on*/
               if (value == true) {
                 /* tune */
                 PositionMgrTuneOrientation(true);
               } else {
-                /* Disable autonomous mode */
+                /* Disable tune mode */
                 PositionMgrTuneOrientation(false);
               }
               Serial.println(value ? "Orie tune" : "Orie not tune");
@@ -197,10 +198,32 @@ MENU_SCREEN(OrientationScreen, OrientationItems,
             }, "%0.1f"),
             );
 
+MENU_SCREEN(DeadzoneScreen, DeadzoneItems,
+            ITEM_BOOL("Tune Dzone", false, "On", "Off", [](const bool value) {
+              /* if true, tune mode is on, if false, normal mode is on*/
+              if (value == true) {
+                /* tune */
+                PositionMgrTuneDeadzone(true);
+              } else {
+                /* Disable tune mode */
+                PositionMgrTuneDeadzone(false);
+              }
+              Serial.println(value ? "Dzone tune" : "Dzone not tune");
+            }),
+            ITEM_RANGE_REF<uint16_t>("Dzone", motorDeadzone, 1, 0, 50, [](const Ref<uint16_t> value_u16) {
+              /* Sets the coefficient accordingly and save it */
+              MotorSetDeadzone(value_u16);
+              EepromSetUInt("motorDeadZone", value_u16);
+              Serial.print("Deadzone set to : ");
+              Serial.println(value_u16);
+            }, "%d"),
+            );
+
 MENU_SCREEN(ControlCfgScreen, ControlCfgItems,
+            ITEM_SUBMENU("Deadzone", DeadzoneScreen),
             ITEM_SUBMENU("Distance", DistanceScreen),
             ITEM_SUBMENU("Orientation", OrientationScreen),
-            ITEM_COMMAND("Reset gains", []() {
+            ITEM_COMMAND("Reset param", []() {
               /* Reset all gains */
               EepromReset();
             }),
@@ -424,6 +447,7 @@ void IhmInit() {
   controlOrientationPidKp = PositionMgrGetOrientationCoefficientKp() * 1000.0;
   controlOrientationPidKi = PositionMgrGetOrientationCoefficientKi() * 1000.0;
   controlOrientationPidKd = PositionMgrGetOrientationCoefficientKd() * 10000.0;
+  motorDeadzone = MotorGetDeadzone();
 }
 
 void IhmUpdate(bool timeMeasure_b) {

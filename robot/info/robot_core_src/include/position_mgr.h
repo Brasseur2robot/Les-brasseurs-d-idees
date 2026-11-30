@@ -64,5 +64,6 @@ double PositionMgrGetOrientationCoefficientKi();
 double PositionMgrGetOrientationCoefficientKd();
 void PositionMgrTuneDistance(bool state_b);
 void PositionMgrTuneOrientation(bool state_b);
+void PositionMgrTuneDeadzone(bool state_b);
 
 #endif
