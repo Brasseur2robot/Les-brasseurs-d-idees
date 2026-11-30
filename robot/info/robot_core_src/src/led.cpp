@@ -191,9 +191,24 @@ void LedSetError(int ledId_u8, bool set_b)
   CRGB color_u32;
 
   if (set_b == true)
-    color_u32 = CRGB(0, 150, 0);
+  {
+    switch(MatchMgrGetColor())
+    {
+      case MATCH_COLOR_YELLOW:
+        color_u32 = CRGB::Yellow;
+        break;
+      case MATCH_COLOR_BLUE:
+        color_u32 = CRGB::Blue;
+        break;
+      case MATCH_COLOR_NONE:
+        color_u32 = CRGB::Green;
+        break;
+    }
+  }
   else
-    color_u32 = CRGB(150, 0, 0);
+  {
+    color_u32 = CRGB::Red;
+  }
 
   ledColor_t_g[ledId_u8] = CRGB(color_u32);
 }
