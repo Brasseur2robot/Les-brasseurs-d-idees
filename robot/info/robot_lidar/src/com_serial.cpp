@@ -105,7 +105,7 @@ bool ComSerialReceiveMessage()
 
       case LIDAR_ID_OBSTACLE_POS:
         /* robot core is requesting adversary position */
-        ComSerialSendMessage(LIDAR_ID_OBSTACLE_POS, 100, 180);
+        ComSerialSendMessage(LIDAR_ID_OBSTACLE_POS, 1000, 45);
 
         if (DEBUG_COM_SERIAL)
         {
