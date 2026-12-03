@@ -520,20 +520,6 @@ void PositionMgrUpdate(bool timeMeasure_b) {
 }
 
 /**
-   @brief     This function computes a distance and an orientation to reach the specified target
-
-
-   @param     x_m         : target x coordinate in meter
-              y_m         : target y coordinate in meter
-              theta_deg   : target theta corrdinate in degrees
-
-*/
-void PositionMgrGotoXYTheta(double x_m, double y_m, double theta_deg) {
-  //IhmStop();
-  positionMgrState_en_g = POSITION_STATE_MOVING;
-}
-
-/**
    @brief     This function computes the mouvement to reach a distance
 
 

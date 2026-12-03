@@ -16,19 +16,6 @@ typedef enum
   POSITION_STATE_TIMEOUT = 5u,      /* Position mgr in timeout */
 } PositionManagerStateEn;           /* Enumeration used to select the position manager state */
 
-typedef struct PoseStruct {
-    // Member definitions
-    double x;                   // x [m]
-    double y;                   // y [m]
-    double theta;               // theta [°]
-    bool direction;             // if true, forward move else backwards
-    bool resetTheta;            // if theta is to be reset
-    bool obstacleSensorEnable;  // if obstacle sensor active or not
-    uint32_t waitingTimeMs_u32; // if non null, waitingTime after arriving at position
-    ActionMgrIdEn actionId_en;  /* Action to do at pose */
-    bool actionIsWait_b;        /* if the robot should wait the action to finish */
-} pose_t;
-
 /******************************************************************************
  * Function Declarations
  ******************************************************************************/
@@ -37,8 +24,6 @@ void PositionMgrStart();
 void PositionMgrStop();
 void PositionMgrFullStop();
 void PositionMgrUpdate(bool timeMeasure_b);
-void PositionMgrGotoXYTheta(double x_m, double y_m, double theta_deg);
-void PositionMgrGotoPose(pose_t pose);
 void PositionMgrGotoDistanceMilliMeter(double distanceMm_d, bool braking_b, double speed_d, double accel_d);
 void PositionMgrGotoOrientationDegree(double theta_deg, double speed_d, double accel_d);
 PositionManagerStateEn PositionMgrGetState();
