@@ -95,11 +95,22 @@ void RobotMgrInit()
   // EventTimerInit(&robotMgrObstacleEventTimer_st_g);
   // EventTimerSetTriggerTime(&robotMgrObstacleEventTimer_st_g, 750);
 
-  String filename_str = "/test_"; 
+  if (SdCardIsMounted() == true)
+  {
+    String filename_str = "/test_"; 
 
-  /* Takes the file from the SD file system */
-  robotMoveOrderBlueJsonArray_pst_g = RobotMgrLoadConfiguration(filename_str, "blue", &nbPointBlue_u8_g);
-  robotMoveOrderYellowJsonArray_pst_g = RobotMgrLoadConfiguration(filename_str, "yellow", &nbPointYellow_u8_g);
+    /* Takes the file from the SD file system */
+    robotMoveOrderBlueJsonArray_pst_g = RobotMgrLoadConfiguration(filename_str, "blue", &nbPointBlue_u8_g);
+    robotMoveOrderYellowJsonArray_pst_g = RobotMgrLoadConfiguration(filename_str, "yellow", &nbPointYellow_u8_g);
+  }
+  else
+  {
+    /* Default to the trajectory stored in flash */
+    robotMoveOrderBlueJsonArray_pst_g = &matchYellowMoveOrderArray_tst_g[0];
+    nbPointBlue_u8_g = TRAJECTORY_BLUE_MOVE_ORDER_NB;
+    robotMoveOrderYellowJsonArray_pst_g = &matchYellowMoveOrderArray_tst_g[0];
+    nbPointYellow_u8_g = TRAJECTORY_YELLOW_MOVE_ORDER_NB;
+  }
 
   /* Should be a result of last function, not a separate test */
   if ( (robotMoveOrderBlueJsonArray_pst_g == NULL) && (robotMoveOrderYellowJsonArray_pst_g == NULL) )
@@ -277,11 +288,11 @@ void RobotMgrSetStateBorderCalib()
     RobotMgrSetMoveOrderArray(calibYellowMoveOrderArray, CALIB_YELLOW_MOVE_ORDER_NB);
   }
   
-  /* wait a bit */
-  RobotMgrSetWaitingTimer(2000);
-  
   /* Change the robot state to border calib */
   robotMgrState_en_g = ROBOT_STATE_BORDER_CALIB;
+
+  /* wait a bit before launching calib */
+  RobotMgrSetWaitingTimer(2000);
 }
 
 void RobotMgrSetStateReady()
