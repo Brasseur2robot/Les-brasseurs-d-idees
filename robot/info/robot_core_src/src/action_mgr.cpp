@@ -64,7 +64,7 @@ static actionStep_t actionStepGrabBoxes_st[ACTION_MGR_GRAB_BOXES_NBSTEPS] = {
   /* Approach, wait 1s to simulate other actuator acting */
   {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 50.0, 1000, WAIT_ACTION_END},
   /* Go back*/
-  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, -50.0, NODELAY, WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, -70.0, NODELAY, WAIT_ACTION_END},
 };
 
 #define ACTION_MGR_RELEASE_BOXES_NBSTEPS  2
@@ -72,16 +72,15 @@ static actionStep_t actionStepReleaseBoxes_st[ACTION_MGR_RELEASE_BOXES_NBSTEPS] 
   /* Approach, wait 1s to simulate other actuator acting */
   {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 50.0, 1000, WAIT_ACTION_END},
   /* Go back*/
-  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, -50.0, NODELAY, WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, -70.0, NODELAY, WAIT_ACTION_END},
 };
-
 
 #define ACTION_MGR_HOLY_GRAIL_NBSTEPS  2
 static actionStep_t actionStepHolyGrail_st[ACTION_MGR_HOLY_GRAIL_NBSTEPS] = {
   /* Approach, wait 1s to simulate other actuator acting */
   {ACTION_ACTUATOR_TYPE_MOTOR, 1u, -50.0, 1000, WAIT_ACTION_END},
   /* Go back*/
-  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 50.0, NODELAY, WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 70.0, NODELAY, WAIT_ACTION_END},
 };
 
 #define ACTION_MGR_SHOOT_NBSTEPS  8
