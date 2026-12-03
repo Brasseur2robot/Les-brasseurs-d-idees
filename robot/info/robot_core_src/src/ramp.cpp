@@ -247,7 +247,7 @@ void RampEmergencyStop(RampParametersSt * ramp_pst)
   ramp_pst->accelerationCurrentTopPerS_i32 = - ramp_pst->accelerationMaxTopPerS_i32;
 
   /* Compute the breaking distance, from the actual speed */
-  ramp_pst->distanceBrakeTop_i32 = ramp_pst->speedCurrentTopPerS_i32 * ramp_pst->speedCurrentTopPerS_i32 / 2 / ramp_pst->accelerationMaxTopPerS_i32;
+  ramp_pst->distanceBrakeTop_i32 = (int32_t)( round((double)ramp_pst->direction_g_i8 * ((double)ramp_pst->speedCurrentTopPerS_i32 * (double)ramp_pst->speedCurrentTopPerS_i32 / 2.0 / (double)ramp_pst->accelerationMaxTopPerS_i32) ) );
 
   /* Replace the total distance to by distanceCurrent + breakingDistance */
   ramp_pst->distanceTotalTop_i32 = ramp_pst->distanceCurrentTop_i32 + ramp_pst->distanceBrakeTop_i32;
