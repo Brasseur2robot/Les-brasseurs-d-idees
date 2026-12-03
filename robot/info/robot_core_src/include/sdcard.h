@@ -7,6 +7,7 @@
  * Function Declarations
  ******************************************************************************/
 void SdcardInit();
+bool SdCardIsMounted();
 void SdcardCsEnable(bool state);
 
 void SdcardListDir(fs::FS &fs, const char *dirname, uint8_t levels);

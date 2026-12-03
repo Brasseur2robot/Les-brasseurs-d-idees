@@ -31,11 +31,14 @@
 /******************************************************************************
    Module Global Variables
  ******************************************************************************/
+bool sdCardMounted_b_g;
 
 /******************************************************************************
    Functions Definitions
  ******************************************************************************/
 void SdcardInit() {
+  sdCardMounted_b_g = false;
+
   /* Chip select */
   SdcardCsEnable(LOW);
 
@@ -44,12 +47,14 @@ void SdcardInit() {
   if (!SD.begin(4)) {
     Serial.println("Card Mount Failed");
     LedSetError(LED_SD_CARD, false);
+    sdCardMounted_b_g = false;
     return;
   }
   else
   {
     Serial.println("OK");
     LedSetError(LED_SD_CARD, true);
+    sdCardMounted_b_g = true;
   }
   uint8_t cardType = SD.cardType();
   SdcardCsEnable(HIGH);
@@ -81,6 +86,11 @@ void SdcardInit() {
   // SdcardTestFileIO(SD, "/test.txt");
   // Serial.printf("Total space: %lluMB\n", SD.totalBytes() / (1024 * 1024));
   // Serial.printf("Used space: %lluMB\n", SD.usedBytes() / (1024 * 1024));
+}
+
+bool SdCardIsMounted()
+{
+  return sdCardMounted_b_g;
 }
 
 void SdcardCsEnable(bool state) {
