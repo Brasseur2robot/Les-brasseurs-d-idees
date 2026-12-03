@@ -20,11 +20,11 @@
 #define TRAJECTORY_DEBUG            true
 #define TRAJECTORY_UPDATE_PERIOD_S  0.1
 
-#define TRAJECTORY_EMERGENCY_WAIT_TIME_MS       1000
-#define TRAJECTORY_EMERGENCY_1ST_ROTATION_DEG   90.0
-#define TRAJECTORY_EMERGENCY_1ST_TRANSLATION_MM 200.0
-#define TRAJECTORY_EMERGENCY_2ND_ROTATION_DEG   90.0
-#define TRAJECTORY_EMERGENCY_2ND_TRANSLATION_MM 200.0
+#define TRAJECTORY_AVOIDANCE_WAIT_TIME_MS       1000
+#define TRAJECTORY_AVOIDANCE_1ST_ROTATION_DEG   -90.0
+#define TRAJECTORY_AVOIDANCE_1ST_TRANSLATION_MM 200.0
+#define TRAJECTORY_AVOIDANCE_2ND_ROTATION_DEG   90.0
+#define TRAJECTORY_AVOIDANCE_2ND_TRANSLATION_MM 200.0
 
 /******************************************************************************
    Types declarations
@@ -48,10 +48,10 @@ bool trajectoryMgrWaypointReachedDbg_g;
 
 #define WAYPOINT_OBSTACLE_AVOIDANCE_SIZE 4
 moveOrder_t trajectoryMgrWaypointObstacleAvoidance_st_g[WAYPOINT_OBSTACLE_AVOIDANCE_SIZE] = {
-  {MOVEMENT_ID_RELATIVE,          0.0,                                   0.0, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  {MOVEMENT_ID_RELATIVE,        200.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  {MOVEMENT_ID_RELATIVE,          0.0,                                   0.0,  90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  {MOVEMENT_ID_RELATIVE,        200.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE, 0.0,                                     0.0,  TRAJECTORY_AVOIDANCE_1ST_ROTATION_DEG,  MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE, TRAJECTORY_AVOIDANCE_1ST_TRANSLATION_MM, 0.0,                                    0.0,  MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,          0.0,                            0.0,  TRAJECTORY_AVOIDANCE_2ND_ROTATION_DEG,  MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE, TRAJECTORY_AVOIDANCE_2ND_TRANSLATION_MM, 0.0,                                    0.0,  MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
 };
 
 /******************************************************************************
@@ -132,7 +132,7 @@ void TrajectoryMgrUpdate(bool timeMeasure_b)
             Serial.println("TrajMgr|Emergency stop!");
             ObstacleSensorStop();
             trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_WAIT;
-            MatchMgrSetWaitingTimer(1000);
+            MatchMgrSetWaitingTimer(TRAJECTORY_AVOIDANCE_WAIT_TIME_MS);
             PositionMgrSetEmergencyState(false);
             ObstacleSensorStart();
           }
@@ -719,34 +719,28 @@ void Trajectory()
       {
         Serial.println("[Emergency wait]");
       }
-      // /* Should wait a few second, re-test obstacle */
-      // if ( ObstacleSensorDetected() == false)
-      // {
-      //   if (TRAJECTORY_DEBUG)
-      //   {
-      //     Serial.println("[No more obstacle]");
-      //   }
-      //   /* No more, re process current waypoint */
-      //   trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_PROCESS;
-      // }
-      // else
-      // {
-      //   /* Still here, next state of emergency */
-      //   //trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_1ST_ROTATION;
-      //   /* For now, we will wait only */
-      //   trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_WAIT;
-      //   /* TODO replace the next four step with a computation of 2 or 3 WP, or first 3 relative moveOrders to insert in the WP file */
-      //   /* And go to Waypoint Next */
-      // }
-      /* TODO compute waypoints according to position on table */
-      WaypointFileAtPosition(&trajectoryWaypointsFile_st_g, trajectoryMgrWaypointObstacleAvoidance_st_g[0], 0);
-      WaypointFileAtPosition(&trajectoryWaypointsFile_st_g, trajectoryMgrWaypointObstacleAvoidance_st_g[1], 1);
-      WaypointFileAtPosition(&trajectoryWaypointsFile_st_g, trajectoryMgrWaypointObstacleAvoidance_st_g[2], 2);
-      WaypointFileAtPosition(&trajectoryWaypointsFile_st_g, trajectoryMgrWaypointObstacleAvoidance_st_g[3], 3);
-      /* Refile the current Waypoint */
-      WaypointFileAtPosition(&trajectoryWaypointsFile_st_g, currentWaypoint_st, 4);
-      /* Load next Waypoint */
-      trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_LOAD_NEXT;
+      /* Should wait a few second, re-test obstacle */
+      if ( ObstacleSensorDetected() == false)
+      {
+        if (TRAJECTORY_DEBUG)
+        {
+          Serial.println("[No more obstacle]");
+        }
+        /* No more, re process current waypoint */
+        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_PROCESS;
+      }
+      else
+      {
+        /* TODO compute waypoints according to position on table, instead of fixed relative moves */
+        WaypointFileAtPosition(&trajectoryWaypointsFile_st_g, trajectoryMgrWaypointObstacleAvoidance_st_g[0], 0);
+        WaypointFileAtPosition(&trajectoryWaypointsFile_st_g, trajectoryMgrWaypointObstacleAvoidance_st_g[1], 1);
+        WaypointFileAtPosition(&trajectoryWaypointsFile_st_g, trajectoryMgrWaypointObstacleAvoidance_st_g[2], 2);
+        WaypointFileAtPosition(&trajectoryWaypointsFile_st_g, trajectoryMgrWaypointObstacleAvoidance_st_g[3], 3);
+        /* Refile the current Waypoint */
+        WaypointFileAtPosition(&trajectoryWaypointsFile_st_g, currentWaypoint_st, 4);
+        /* Load next Waypoint */
+        trajectoryMgrWaypointState_en_g = TRAJECTORY_WAYPOINT_LOAD_NEXT;
+      }
       break;
 
     case TRAJECTORY_WAYPOINT_GOAL_REACHED:
