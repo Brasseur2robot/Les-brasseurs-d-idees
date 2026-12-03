@@ -114,12 +114,12 @@ void EventTimerUpdate(eventTimer_t * eventTimer_pst, bool timeMeasure_b) {
             {
               RobotMgrSetMoveOrderArray(eventTimer_pst->moverOrder_pst, eventTimer_pst->nbMoveOrder_u8);
             }
-            else
-            {
-              /* fake obstacle */
-              PositionMgrSetEmergencyState(true);
-              Serial.println("EventTimer|No move order to set, Fake obs.");
-            }
+            // else
+            // {
+            //   /* fake obstacle */
+            //   PositionMgrSetEmergencyState(true);
+            //   Serial.println("EventTimer|No move order to set, Fake obs.");
+            // }
         }
     }
 
