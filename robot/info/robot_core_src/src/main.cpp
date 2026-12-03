@@ -15,7 +15,6 @@
 #include "io_expander.h"
 #include "led.h"
 #include "motor.h"
-#include "match_mgr.h"
 #include "obstacle_sensor.h"
 #include "odometry.h"
 #include "pid.h"
@@ -73,7 +72,6 @@ void setup() {
   //ColorSensorInit();
   EepromInit();
   IoExpanderInit();
-  MatchMgrInit();
   MotorInit();
   ObstacleSensorInit();
   OdometryInit();
@@ -98,7 +96,6 @@ void loop() {
   ControllerUpdate(DEBUG_TIME);
   IhmUpdate(DEBUG_TIME);
   LedUpdate(DEBUG_TIME);
-  MatchMgrUpdate(DEBUG_TIME);
   PositionMgrUpdate(DEBUG_TIME);
   RobotMgrUpdate(DEBUG_TIME);
   //  SensorUpdate(DEBUG_TIME);

@@ -26,7 +26,6 @@
 #include "ihm.h"
 #include "io_expander.h"
 #include "motor.h"
-#include "match_mgr.h"
 #include "position_mgr.h"
 #include "robot_mgr.h"
 #include "servo_board.h"
@@ -95,18 +94,18 @@ void changeColor()
   if (selectedColor == 0)
   {
     IhmSetColor(0, 255, 0);
-    MatchMgrChangeColor(MATCH_COLOR_NONE);
+    RobotMgrSetColor(ROBOT_COLOR_NONE);
   } else if (selectedColor == 1)
   {
     /* Set color to blue */
     IhmSetColor(0, 0, 255);
-    MatchMgrChangeColor(MATCH_COLOR_BLUE);
+    RobotMgrSetColor(ROBOT_COLOR_BLUE);
 
   } else if (selectedColor == 2)
   {
     /* Set color to yellow */
     IhmSetColor(255, 255, 0);
-    MatchMgrChangeColor(MATCH_COLOR_YELLOW);
+    RobotMgrSetColor(ROBOT_COLOR_YELLOW);
   }
 }
 
@@ -116,27 +115,27 @@ MENU_SCREEN(CalibrationScreen, CalibrationItems,
             }),
             ITEM_COMMAND("Distance", []() {
               /* */
-              MatchMgrSetState(MATCH_STATE_BORDER_ADJUST);
+              RobotMgrSetState(ROBOT_STATE_BORDER_ADJUST);
               RobotMgrSetMoveOrderArray(calibDistanceMoveOrderArray, CALIB_DISTANCE_MOVE_ORDER_NB);
-              MatchMgrSetWaitingTimer(2000);
+              RobotMgrSetWaitingTimer(2000);
             }),
             ITEM_COMMAND("Rotation", []() {
               /* */
-              MatchMgrSetState(MATCH_STATE_BORDER_ADJUST);
+              RobotMgrSetState(ROBOT_STATE_BORDER_ADJUST);
               if (ihmCalibCW_b_g == true)
                 RobotMgrSetMoveOrderArray(calibRotationCWMoveOrderArray, CALIB_ROTATION_MOVE_ORDER_NB);
               else
                 RobotMgrSetMoveOrderArray(calibRotationCCWMoveOrderArray, CALIB_ROTATION_MOVE_ORDER_NB);
-              MatchMgrSetWaitingTimer(2000);
+              RobotMgrSetWaitingTimer(2000);
             }),
             ITEM_COMMAND("Square", []() {
               /* */
-              MatchMgrSetState(MATCH_STATE_BORDER_ADJUST);
+              RobotMgrSetState(ROBOT_STATE_BORDER_ADJUST);
               if (ihmCalibCW_b_g == true)
                 RobotMgrSetMoveOrderArray(calibSquareCWMoveOrderArray, CALIB_SQUARE_MOVE_ORDER_NB);
               else
                 RobotMgrSetMoveOrderArray(calibSquareCCWMoveOrderArray, CALIB_SQUARE_MOVE_ORDER_NB);
-              MatchMgrSetWaitingTimer(2000);
+              RobotMgrSetWaitingTimer(2000);
             }),
             );
 

@@ -7,8 +7,8 @@
 #include "config.h"
 #include "action_mgr.h"
 #include "ihm.h"
-#include "match_mgr.h"
 #include "motor.h"
+#include "robot_mgr.h"
 
 /******************************************************************************
    Constants and Macros
@@ -84,15 +84,15 @@ void ControllerUpdate(bool timeMeasure_b) {
         /* Take care of buttons */
         if (e.selectButton == true) {
           /* Change color */
-          if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
+          if (RobotMgrGetColor() == ROBOT_COLOR_BLUE)
           {
             IhmSetColor(255, 255, 0);
-            MatchMgrChangeColor(MATCH_COLOR_YELLOW);
+            RobotMgrSetColor(ROBOT_COLOR_YELLOW);
           }
           else
           {
             IhmSetColor(0, 0, 255);
-            MatchMgrChangeColor(MATCH_COLOR_BLUE);
+            RobotMgrSetColor(ROBOT_COLOR_BLUE);
           }
         }
 

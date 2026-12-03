@@ -7,9 +7,9 @@
 #include "config.h"
 #include "config_match.h"
 #include "action_mgr.h"
+#include "com_wifi.h"
 #include "event_timer.h"
 #include "led.h"
-#include "match_mgr.h"
 #include "obstacle_sensor.h"
 #include "robot_mgr.h"
 #include "sdcard.h"
@@ -36,6 +36,9 @@
 /******************************************************************************
    Module Global Variables
  ******************************************************************************/
+RobotMgrStateEn robotMgrState_en_g;
+RobotMgrColorEn robotMgrColor_en_g;
+
 moveOrder_t * robotMoveOrderBlueJsonArray_pst_g = NULL; /* Create the pointer to the moveOrder array variable */
 moveOrder_t * robotMoveOrderYellowJsonArray_pst_g = NULL; /* Create the pointer to the moveOrder array variable */
 uint8_t nbPointBlue_u8_g;
@@ -44,6 +47,13 @@ uint8_t nbPointYellow_u8_g;
 moveOrder_t * robotMoveOrderArray_pst_g = NULL;           /* Create the pointer to the moveOrder array variable */
 uint8_t robotMoveOrderArraySize_u08_g;
 uint8_t robotMoveOrderArrayIdx_u08_g;
+
+uint32_t robotMgrStartTimeMs_u32_g;
+uint32_t robotMgrElapsedTimeMs_u32_g;
+
+uint32_t robotMgrWaitingTimerDuration_u32_g;
+uint32_t robotMgrWaitingTimerStartTime_u32_g;
+RobotMgrStateEn robotMgrWaitingTimerReturnState_en_g;
 
 eventTimer_t robotMgrEndEventTimer_st_g;
 eventTimer_t robotMgrObstacleEventTimer_st_g;
@@ -63,6 +73,15 @@ void RobotMgrInit()
 {
   bool result_b;
 
+  robotMgrStartTimeMs_u32_g = 0;
+  robotMgrElapsedTimeMs_u32_g = 0;
+
+  robotMgrState_en_g = ROBOT_STATE_COLOR_SELECTION;
+  robotMgrColor_en_g = ROBOT_COLOR_NONE;
+
+  /* Set up the interrupt on the reed switch to start the preparation (falling) and the match (rising) */
+  attachInterrupt(digitalPinToInterrupt(SWITCH_REED_START_PIN), RobotMgrSwitchState, CHANGE);
+
   robotMoveOrderArray_pst_g = NULL;
   robotMoveOrderArraySize_u08_g = 0;
   robotMoveOrderArrayIdx_u08_g = 0;
@@ -78,9 +97,9 @@ void RobotMgrInit()
   EventTimerSetTriggerTime(&robotMgrEndEventTimer_st_g, MATCH_GOTO_END_EVENT_MS);
   EventTimerSetMoveOrder(&robotMgrEndEventTimer_st_g, moveOrderEndEventYellow_tst_g, MOVE_ORDER_END_EVENT_YELLOW_NB);
 
-  /* Init the fake obstacle event timer */
-  EventTimerInit(&robotMgrObstacleEventTimer_st_g);
-  EventTimerSetTriggerTime(&robotMgrObstacleEventTimer_st_g, 750.0);
+  // /* Init the fake obstacle event timer */
+  // EventTimerInit(&robotMgrObstacleEventTimer_st_g);
+  // EventTimerSetTriggerTime(&robotMgrObstacleEventTimer_st_g, 750);
 
   /* Should be a result of last function, not a separate test */
   if ( (robotMoveOrderBlueJsonArray_pst_g == NULL) && (robotMoveOrderYellowJsonArray_pst_g == NULL) )
@@ -131,12 +150,28 @@ void RobotMgrUpdate(bool timeMeasure_b)
 
     /* Update timer*/
     EventTimerUpdate(&robotMgrEndEventTimer_st_g, DEBUG_TIME);
-    EventTimerUpdate(&robotMgrObstacleEventTimer_st_g, DEBUG_TIME);
+    //EventTimerUpdate(&robotMgrObstacleEventTimer_st_g, DEBUG_TIME);
 
-    switch (MatchMgrGetState())
+    switch (robotMgrState_en_g)
     {
-      case MATCH_STATE_BORDER_ADJUST:
-        /* If robot is in match state border adjust (not waiting) and last waypoint was reached */
+      case ROBOT_STATE_NONE:
+        //Serial.println("no robot state");
+        break;
+
+      case ROBOT_STATE_COLOR_SELECTION:
+        /* Waiting for color selection */
+        robotMgrStartTimeMs_u32_g = millis();
+        //        if (ROBOT_MGR_DEBUG)
+        //          Serial.println("Waiting for color selection");
+        break;
+
+      case ROBOT_STATE_BORDER_ADJUST:
+        robotMgrStartTimeMs_u32_g = millis();
+        /* Adjusting to border */
+        // if (ROBOT_MGR_DEBUG)
+        //  Serial.println("Border calibration");
+
+        /* If robot is in robot state border adjust (not waiting) and last waypoint was reached */
         if (TrajectoryMgrGetState() == TRAJECTORY_WAYPOINT_GOAL_REACHED)
         {
           if (robotMoveOrderArrayIdx_u08_g < robotMoveOrderArraySize_u08_g)
@@ -153,10 +188,10 @@ void RobotMgrUpdate(bool timeMeasure_b)
           else
           {
             /* The calib is done, robot is ready */
-            MatchMgrSetState(MATCH_STATE_READY);
+            RobotMgrSetState(ROBOT_STATE_READY);
 
-            /* Load the match moveOrder and the event moveOrder */
-            if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
+            /* Load the robot moveOrder and the event moveOrder */
+            if (RobotMgrGetColor() == ROBOT_COLOR_BLUE)
             {
               RobotMgrSetMoveOrderArray(robotMoveOrderBlueJsonArray_pst_g, nbPointBlue_u8_g);
               EventTimerSetMoveOrder(&robotMgrEndEventTimer_st_g, moveOrderEndEventBlue_tst_g, MOVE_ORDER_END_EVENT_BLUE_NB);
@@ -170,8 +205,29 @@ void RobotMgrUpdate(bool timeMeasure_b)
         }
         break;
 
-      case MATCH_STATE_ON_MOVING:
-        /* If robot is in match state moving (not waiting) and last waypoint was reached */
+      case ROBOT_STATE_READY:
+        /* Ready, waiting to start */
+        robotMgrStartTimeMs_u32_g = millis();
+        //        if (ROBOT_MGR_DEBUG)
+        //          Serial.println("Ready to start");
+        //LedSetAnim(LED3_ID, ANIM_STATE_BREATH);
+        break;
+
+      case ROBOT_STATE_ON_WAITING:
+        /* In a wait timer */
+        if (ROBOT_MGR_DEBUG)
+          Serial.println("MatchMgr|Waiting");
+        RobotMgrUpdateEndTimer();
+        RobotMgrUpdateWaitingTimer();
+        break;
+
+      case ROBOT_STATE_ON_MOVING:
+        /* Moving */
+        if (ROBOT_MGR_DEBUG)
+          Serial.println("MatchMgr|Moving");
+        RobotMgrUpdateEndTimer();
+
+        /* If robot is in robot state moving (not waiting) and last waypoint was reached */
         if (TrajectoryMgrGetState() == TRAJECTORY_WAYPOINT_GOAL_REACHED)
         {
           if (robotMoveOrderArrayIdx_u08_g < robotMoveOrderArraySize_u08_g)
@@ -187,7 +243,19 @@ void RobotMgrUpdate(bool timeMeasure_b)
           }
         }
         /* TODO if action, launches the action and looks if it has to wait for the end or not ? */
+        break;
 
+      case ROBOT_STATE_END:
+        /* End of match */
+        if (ROBOT_MGR_DEBUG)
+          Serial.println("MatchMgr|End");
+        PositionMgrSetDistanceControl(false);     /* Sets the robot free of control loop */
+        PositionMgrSetOrientationControl(false);
+        ActionMgrSetNextAction(ACTION_MGR_ID_SHUTDOWN, WAIT_ACTION_END);
+        ObstacleSensorLidarSendMessage(LIDAR_ID_SHUTDOWN);
+        break;
+
+      default:
         break;
     }
 
@@ -318,10 +386,130 @@ moveOrder_t * RobotMgrLoadConfiguration(String name_str, String color_str, uint8
   return robotMoveOrderJsonArray_pst;
 }
 
-void RobotMgrStartMatch(uint32_t startTime_u32)
+double RobotMgrGetElapsedTimeS()
 {
-  EventTimerStart(&robotMgrEndEventTimer_st_g, startTime_u32);
-  EventTimerStart(&robotMgrObstacleEventTimer_st_g, startTime_u32);
+  robotMgrElapsedTimeMs_u32_g = millis() - robotMgrStartTimeMs_u32_g;
+  return ((double)robotMgrElapsedTimeMs_u32_g / 1000.0);
+}
+
+void RobotMgrUpdateEndTimer()
+{
+  /* Compute elapsed time */
+  robotMgrElapsedTimeMs_u32_g = millis() - robotMgrStartTimeMs_u32_g;
+
+  /* Test if it is time to end */
+  if (robotMgrElapsedTimeMs_u32_g >= MATCH_DURATION_MS)
+  {
+    /* Proceed to end */
+    robotMgrState_en_g = ROBOT_STATE_END;
+    /* TODO signal this by leds! */
+
+    if (ROBOT_MGR_DEBUG)
+    {
+      Serial.println("MatchMgr|Match end!");
+    }
+  }
+}
+
+void RobotMgrSetWaitingTimer(uint32_t waitingPeriodMs_u32)
+{
+  /* Record the state in which we were */
+  robotMgrWaitingTimerReturnState_en_g = robotMgrState_en_g;
+  /* Set the robot manager to on_waiting */
+  /* This should be done only if robot is not moving !!! */
+  robotMgrState_en_g = ROBOT_STATE_ON_WAITING;
+  /* Store the wished period of waiting */
+  robotMgrWaitingTimerDuration_u32_g = waitingPeriodMs_u32;
+  /* store starting period time */
+  robotMgrWaitingTimerStartTime_u32_g = millis();
+
+  if (ROBOT_MGR_DEBUG)
+  {
+    Serial.print("Waiting period of : ");
+    Serial.print(robotMgrWaitingTimerDuration_u32_g);
+    Serial.print(" set. I should return to state : ");
+    Serial.print(robotMgrWaitingTimerReturnState_en_g);
+    Serial.println();
+  }
+}
+
+void RobotMgrUpdateWaitingTimer()
+{
+  uint32_t elapsedWaitingTime_u32;
+
+  elapsedWaitingTime_u32 = millis() - robotMgrWaitingTimerStartTime_u32_g;
+
+  if ( elapsedWaitingTime_u32 >= robotMgrWaitingTimerDuration_u32_g )
+  {
+    /* Return to the state we were before timer */
+    robotMgrState_en_g = robotMgrWaitingTimerReturnState_en_g;
+
+    if (ROBOT_MGR_DEBUG)
+    {
+      Serial.print(elapsedWaitingTime_u32);
+      Serial.print("ms elapsed, I finished waiting.");
+      Serial.println();
+    }
+  }
+  /* else, still waiting! */
+}
+
+void RobotMgrSwitchState()
+{
+  if (digitalRead(SWITCH_REED_START_PIN) == true)
+  {
+    /* Reed switch is not there */
+    /* if preparation is done, this is the signal to start, if not, nothing to do */
+    if (robotMgrState_en_g == ROBOT_STATE_READY)
+    {
+      RobotMgrStartMatch();
+    }
+  }
+  else
+  {
+    /* Reed switch is there */
+    /* if color selection is done, launches the preparation, if not not, nothing to do */
+    if ((robotMgrColor_en_g != ROBOT_COLOR_NONE) && (robotMgrState_en_g == ROBOT_STATE_COLOR_SELECTION) )
+    {
+      /* Set in transport mode */
+      //ActionMgrSetNextAction(ACTION_MGR_ID_TRANSPORT, WAIT_ACTION_END);
+      robotMgrState_en_g = ROBOT_STATE_BORDER_ADJUST;
+      
+      /* Load corresponding moveOrder */
+      if (RobotMgrGetColor() == ROBOT_COLOR_BLUE)
+      {
+        RobotMgrSetMoveOrderArray(calibBlueMoveOrderArray, CALIB_BLUE_MOVE_ORDER_NB);
+      }
+      else
+      {
+        RobotMgrSetMoveOrderArray(calibYellowMoveOrderArray, CALIB_YELLOW_MOVE_ORDER_NB);
+      }
+      
+      /* wait a bit */
+      RobotMgrSetWaitingTimer(2000);
+    }
+  }
+}
+
+void RobotMgrStartMatch()
+{
+  /* Log the start time */
+  robotMgrStartTimeMs_u32_g = millis();
+
+  EventTimerStart(&robotMgrEndEventTimer_st_g, robotMgrStartTimeMs_u32_g);
+  //EventTimerStart(&robotMgrObstacleEventTimer_st_g, startTime_u32);
+
+  /* Set the state to moving */
+  robotMgrState_en_g = ROBOT_STATE_ON_MOVING;
+  /* Set the start delay (use for a delayed Pami start) */
+  RobotMgrSetWaitingTimer(MATCH_START_DELAY_MS);
+  /* Send the start signal to the PAMIs TODO : define at which condition this should happen */
+  ComWifiSendStart();
+
+  if (ROBOT_MGR_DEBUG)
+  {
+    Serial.println("MatchMgr|Match started!");
+  }
 }
 
 void RobotMgrSetMoveOrderArray(moveOrder_t * moveOrder_st, uint8_t moveOrderNb_u8)
@@ -336,4 +524,66 @@ void RobotMgrSetMoveOrderArray(moveOrder_t * moveOrder_st, uint8_t moveOrderNb_u
   Serial.print("RobotMgr|New moveOrder Array set, with ");
   Serial.print(robotMoveOrderArraySize_u08_g);
   Serial.println(" move orders.");
+}
+
+void RobotMgrSetState(RobotMgrStateEn robotMgrState_en)
+{
+  robotMgrState_en_g = robotMgrState_en;
+}
+
+RobotMgrStateEn RobotMgrGetState()
+{
+  return robotMgrState_en_g;
+}
+
+void RobotMgrSetColor(RobotMgrColorEn selectedColor_en)
+{
+  /* Change color only if match not started */
+  if (robotMgrState_en_g == ROBOT_STATE_COLOR_SELECTION)
+  {
+    /* if function is called, change the color to the other one */
+    switch(selectedColor_en)
+    {
+      case ROBOT_COLOR_NONE:
+        robotMgrColor_en_g = ROBOT_COLOR_NONE;
+        LedSetColor(LED_COLOR, CRGB::Black);
+        if (ROBOT_MGR_DEBUG)
+        {
+          Serial.println("RobotMgr|Should not be possible to change back to none");
+        }
+        break;
+      
+      case ROBOT_COLOR_BLUE:
+        robotMgrColor_en_g = ROBOT_COLOR_BLUE;
+        LedSetColor(LED_COLOR, CRGB::Blue);
+        LedSetColorAll(CRGB::Blue);
+        ObstacleSensorLidarSendMessage(LIDAR_ID_COLOR);
+        ComWifiSendColor(ROBOT_COLOR_BLUE);
+        if (ROBOT_MGR_DEBUG)
+        {
+          Serial.println("RobotMgr|Color blue selected");
+        }
+        break;
+
+      case ROBOT_COLOR_YELLOW:
+        robotMgrColor_en_g = ROBOT_COLOR_YELLOW;
+        LedSetColor(LED_COLOR, CRGB::Yellow);
+        LedSetColorAll(CRGB::Yellow);
+        ObstacleSensorLidarSendMessage(LIDAR_ID_COLOR);
+        ComWifiSendColor(ROBOT_COLOR_YELLOW);
+        if (ROBOT_MGR_DEBUG)
+        {
+          Serial.println("RobotMgr|Color yellow selected");
+        }
+        break;
+      
+      default:
+        break;
+    }
+  }
+}
+
+RobotMgrColorEn RobotMgrGetColor()
+{
+  return robotMgrColor_en_g;
 }

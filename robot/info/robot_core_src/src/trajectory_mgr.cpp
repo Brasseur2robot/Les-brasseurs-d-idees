@@ -7,9 +7,9 @@
 #include "actuator.h"
 #include "action_mgr.h"
 #include "obstacle_sensor.h"
-#include "match_mgr.h"
 #include "odometry.h"
 #include "position_mgr.h"
+#include "robot_mgr.h"
 #include "servo_board.h"
 #include "trajectory_mgr.h"
 #include "trajectory_pythagora.h"
@@ -17,7 +17,7 @@
 /******************************************************************************
    Constants and Macros
  ******************************************************************************/
-#define TRAJECTORY_DEBUG            true
+#define TRAJECTORY_DEBUG            false
 #define TRAJECTORY_UPDATE_PERIOD_S  0.1
 
 #define TRAJECTORY_AVOIDANCE_WAIT_TIME_MS       1000
@@ -104,7 +104,7 @@ void TrajectoryMgrUpdate(bool timeMeasure_b)
 
     /* Actual code */
 
-    if (MatchMgrGetState() != MATCH_STATE_ON_WAITING)
+    if (RobotMgrGetState() != ROBOT_STATE_ON_WAITING)
     {
       /* According to the robot state, wait, go to next position or do evasion */
       switch (PositionMgrGetState())
@@ -132,7 +132,7 @@ void TrajectoryMgrUpdate(bool timeMeasure_b)
             Serial.println("TrajMgr|Emergency stop!");
             ObstacleSensorStop();
             trajectoryMgrWaypointState_en_g = TRAJECTORY_EMERGENCY_WAIT;
-            MatchMgrSetWaitingTimer(TRAJECTORY_AVOIDANCE_WAIT_TIME_MS);
+            RobotMgrSetWaitingTimer(TRAJECTORY_AVOIDANCE_WAIT_TIME_MS);
             PositionMgrSetEmergencyState(false);
             ObstacleSensorStart();
           }
@@ -245,7 +245,7 @@ processedWaypoint_t TrajectoryMgrProcessWaypoint(moveOrder_t moveOrder_st)
 
   if (TRAJECTORY_DEBUG) {
     Serial.print("TrajMgr|Time : ");
-    Serial.print(MatchMgrGetElapsedTimeS());
+    Serial.print(RobotMgrGetElapsedTimeS());
     Serial.print("s ");
   }
 
@@ -451,7 +451,7 @@ void Trajectory()
 
   if (TRAJECTORY_DEBUG) {
     Serial.print("TrajMgr|Time : ");
-    Serial.print(MatchMgrGetElapsedTimeS());
+    Serial.print(RobotMgrGetElapsedTimeS());
     Serial.print("s ");
   }
 
@@ -616,7 +616,7 @@ void Trajectory()
 
       if ( (PositionMgrGetState() == currentWaypoint_st.endState_en) || (PositionMgrGetState() == POSITION_STATE_TIMEOUT) )
       {
-        if ( (PositionMgrGetState() == POSITION_STATE_BLOCKED) && (MatchMgrGetState() == MATCH_STATE_BORDER_ADJUST) )
+        if ( (PositionMgrGetState() == POSITION_STATE_BLOCKED) && (RobotMgrGetState() == ROBOT_STATE_BORDER_ADJUST) )
         {
           if (TRAJECTORY_DEBUG)
             Serial.println(", ok. unblocked!");
@@ -666,7 +666,7 @@ void Trajectory()
         Serial.println("[Supp Wait]");
       }
       /* We need to wait */
-      MatchMgrSetWaitingTimer(currentWaypoint_st.waitingTimeMs_u32);
+      RobotMgrSetWaitingTimer(currentWaypoint_st.waitingTimeMs_u32);
       
       /* After waiting, is there an action to do */
       if ( currentWaypoint_st.actionId_en != ACTION_MGR_ID_NONE)

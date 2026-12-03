@@ -11,7 +11,6 @@
 #include "actuator_dxl.h"
 #include "color_sensor.h"
 #include "led.h"
-#include "match_mgr.h"
 #include "position_mgr.h"
 #include "servo_board.h"
 #include "sound.h"

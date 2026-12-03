@@ -6,8 +6,8 @@
 #include <FastLED.h>
 #include "config.h"
 #include "led.h"
-#include "match_mgr.h"
 #include "position_mgr.h"
+#include "robot_mgr.h"
 
 /******************************************************************************
    Constants and Macros
@@ -192,15 +192,15 @@ void LedSetError(int ledId_u8, bool set_b)
 
   if (set_b == true)
   {
-    switch(MatchMgrGetColor())
+    switch(RobotMgrGetColor())
     {
-      case MATCH_COLOR_YELLOW:
+      case ROBOT_COLOR_YELLOW:
         color_u32 = CRGB::Yellow;
         break;
-      case MATCH_COLOR_BLUE:
+      case ROBOT_COLOR_BLUE:
         color_u32 = CRGB::Blue;
         break;
-      case MATCH_COLOR_NONE:
+      case ROBOT_COLOR_NONE:
         color_u32 = CRGB::Green;
         break;
     }
@@ -228,15 +228,15 @@ void LedSetPositionState(int stateCode)
       break;
     
     case POSITION_STATE_STOPPED:
-      switch(MatchMgrGetColor())
+      switch(RobotMgrGetColor())
       {
-        case MATCH_COLOR_YELLOW:
+        case ROBOT_COLOR_YELLOW:
           color_u32 = CRGB::Yellow;
           break;
-        case MATCH_COLOR_BLUE:
+        case ROBOT_COLOR_BLUE:
           color_u32 = CRGB::Blue;
           break;
-        case MATCH_COLOR_NONE:
+        case ROBOT_COLOR_NONE:
           color_u32 = CRGB::Green;
           break;
       }
@@ -285,15 +285,15 @@ void LedSetActionState(ActionMgrStateEn state_en)
       break;
 
     case ACTION_MGR_STATE_DONE:
-      switch(MatchMgrGetColor())
+      switch(RobotMgrGetColor())
       {
-        case MATCH_COLOR_YELLOW:
+        case ROBOT_COLOR_YELLOW:
           color_u32 = CRGB::Yellow;
           break;
-        case MATCH_COLOR_BLUE:
+        case ROBOT_COLOR_BLUE:
           color_u32 = CRGB::Blue;
           break;
-        case MATCH_COLOR_NONE:
+        case ROBOT_COLOR_NONE:
           color_u32 = CRGB::Green;
           break;
       }
