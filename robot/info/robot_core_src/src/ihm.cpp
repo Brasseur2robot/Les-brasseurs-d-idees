@@ -115,13 +115,13 @@ MENU_SCREEN(CalibrationScreen, CalibrationItems,
             }),
             ITEM_COMMAND("Distance", []() {
               /* */
-              RobotMgrSetState(ROBOT_STATE_BORDER_ADJUST);
+              RobotMgrSetState(ROBOT_STATE_BORDER_CALIB);
               RobotMgrSetMoveOrderArray(calibDistanceMoveOrderArray, CALIB_DISTANCE_MOVE_ORDER_NB);
               RobotMgrSetWaitingTimer(2000);
             }),
             ITEM_COMMAND("Rotation", []() {
               /* */
-              RobotMgrSetState(ROBOT_STATE_BORDER_ADJUST);
+              RobotMgrSetState(ROBOT_STATE_BORDER_CALIB);
               if (ihmCalibCW_b_g == true)
                 RobotMgrSetMoveOrderArray(calibRotationCWMoveOrderArray, CALIB_ROTATION_MOVE_ORDER_NB);
               else
@@ -130,7 +130,7 @@ MENU_SCREEN(CalibrationScreen, CalibrationItems,
             }),
             ITEM_COMMAND("Square", []() {
               /* */
-              RobotMgrSetState(ROBOT_STATE_BORDER_ADJUST);
+              RobotMgrSetState(ROBOT_STATE_BORDER_CALIB);
               if (ihmCalibCW_b_g == true)
                 RobotMgrSetMoveOrderArray(calibSquareCWMoveOrderArray, CALIB_SQUARE_MOVE_ORDER_NB);
               else
@@ -383,7 +383,11 @@ MENU_SCREEN(mainScreen, mainItems,
             ITEM_BASIC("Robot Setup"),
 #endif
             ITEM_LIST_REF("Color", colors, [](const Ref<uint8_t> color) {
-              Serial.println(colors[color.value]);
+              if (IHM_DEBUG)
+              {
+                Serial.print("Ihm|Color : ");
+                Serial.println(colors[color.value]);
+              }
               changeColor();
               }, selectedColor),
             

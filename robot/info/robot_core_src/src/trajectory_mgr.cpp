@@ -104,7 +104,7 @@ void TrajectoryMgrUpdate(bool timeMeasure_b)
 
     /* Actual code */
 
-    if (RobotMgrGetState() != ROBOT_STATE_ON_WAITING)
+    if (RobotMgrGetState() != ROBOT_STATE_MATCH_WAIT)
     {
       /* According to the robot state, wait, go to next position or do evasion */
       switch (PositionMgrGetState())
@@ -616,7 +616,7 @@ void Trajectory()
 
       if ( (PositionMgrGetState() == currentWaypoint_st.endState_en) || (PositionMgrGetState() == POSITION_STATE_TIMEOUT) )
       {
-        if ( (PositionMgrGetState() == POSITION_STATE_BLOCKED) && (RobotMgrGetState() == ROBOT_STATE_BORDER_ADJUST) )
+        if ( (PositionMgrGetState() == POSITION_STATE_BLOCKED) && (RobotMgrGetState() == ROBOT_STATE_BORDER_CALIB) )
         {
           if (TRAJECTORY_DEBUG)
             Serial.println(", ok. unblocked!");
