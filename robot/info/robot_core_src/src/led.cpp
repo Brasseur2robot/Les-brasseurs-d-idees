@@ -244,9 +244,11 @@ void LedSetPositionState(int stateCode)
     
     case POSITION_STATE_BLOCKED:
       color_u32 = CRGB::OrangeRed;
+      break;
 
     case POSITION_STATE_TIMEOUT:
       color_u32 = CRGB::Lavender;
+      break;
 
     case POSITION_STATE_EMERGENCY_ACTIVATED:
       color_u32 = CRGB::Red;
@@ -271,11 +273,11 @@ void LedSetActionState(ActionMgrStateEn state_en)
       break;
     
     case ACTION_MGR_STATE_NEXT_STEP:
-      color_u32 = CRGB::Orange;
+      color_u32 = CRGB::OrangeRed;
       break;
     
     case ACTION_MGR_STATE_WAITING:
-      color_u32 = CRGB::Orange;
+      color_u32 = CRGB::OrangeRed;
       break;
     
     case ACTION_MGR_STATE_SUPP_DELAY:
