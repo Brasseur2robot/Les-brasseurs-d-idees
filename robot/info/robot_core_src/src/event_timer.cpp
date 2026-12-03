@@ -100,17 +100,26 @@ void EventTimerUpdate(eventTimer_t * eventTimer_pst, bool timeMeasure_b) {
 
         if (elapsedTime_u32 > eventTimer_pst->eventTimerTriggerTime_u32)
         {
+            Serial.print("EventTimer|Event triggered at ");
+            Serial.print(elapsedTime_u32);
+            Serial.println("ms");
+
             /* Trigger the flag and disable the timer */
             eventTimer_pst->eventTimerTriggeredFlag_b = true;
             eventTimer_pst->eventTimerEnable_b = false;
 
-            /* Stops the robot if needed and changed the moveOrderArray */
+            /* Stops the robot if needed and changes the moveOrderArray */
             PositionMgrFullStop();
-            RobotMgrSetMoveOrderArray(eventTimer_pst->moverOrder_pst, eventTimer_pst->nbMoveOrder_u8);
-
-            Serial.print("EventTimer|Event triggered at ");
-            Serial.print(elapsedTime_u32);
-            Serial.println("ms");
+            if (eventTimer_pst->moverOrder_pst != NULL)
+            {
+              RobotMgrSetMoveOrderArray(eventTimer_pst->moverOrder_pst, eventTimer_pst->nbMoveOrder_u8);
+            }
+            else
+            {
+              /* fake obstacle */
+              PositionMgrSetEmergencyState(true);
+              Serial.println("EventTimer|No move order to set, Fake obs.");
+            }
         }
     }
 

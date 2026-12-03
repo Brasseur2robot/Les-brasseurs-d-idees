@@ -3,21 +3,20 @@
 
 typedef enum
 {
-  TRAJECTORY_WAYPOINT_NONE = 0u,              /* No state */
-  TRAJECTORY_WAYPOINT_LOAD_NEXT = 1u,         /* Load next waypoint */
-  TRAJECTORY_WAYPOINT_AIM = 2u,               /* First aim towards waypoint */
-  TRAJECTORY_WAYPOINT_GO_TO = 3u,             /* Then go to waypoint */
-  TRAJECTORY_WAYPOINT_ROTATION = 4u,          /* Then final orientation */
-  TRAJECTORY_WAYPOINT_END_STATE = 5u,         /* Then wait for end state */
-  TRAJECTORY_WAYPOINT_SUPP_DELAY = 6u,        /* If wanted, wait on destination */
-  TRAJECTORY_EMERGENCY_WAIT = 7u,             /* Emergency wait */
-  TRAJECTORY_EMERGENCY_1ST_ROTATION = 8u,     /* First phase of an emergency */
-  TRAJECTORY_EMERGENCY_1ST_TRANSLATION = 9u,  /* Second phase of an emergency */
-  TRAJECTORY_EMERGENCY_2ND_ROTATION = 10u,    /* Third phase of an emergency */
-  TRAJECTORY_EMERGENCY_2ND_TRANSLATION = 11u, /* Fourth phase of an emergency */
-  TRAJECTORY_WAYPOINT_ACTION = 12u,           /* Action to do if needed */
-  TRAJECTORY_WAYPOINT_ACTION_WAIT = 13u,      /* Action waiting */
-  TRAJECTORY_WAYPOINT_GOAL_REACHED = 14u,     /* When goal reached */
+  TRAJECTORY_WAYPOINT_NONE = 0u,                  /* No state */
+  TRAJECTORY_WAYPOINT_LOAD_NEXT = 1u,             /* Load next waypoint */
+  TRAJECTORY_WAYPOINT_PROCESS = 2u,               /* Process current waypoint */
+  TRAJECTORY_WAYPOINT_AIM = 3u,                   /* First aim towards waypoint */
+  TRAJECTORY_WAYPOINT_GO_TO = 4u,                 /* Then go to waypoint */
+  TRAJECTORY_WAYPOINT_ROTATION = 5u,              /* Then final orientation */
+  TRAJECTORY_WAYPOINT_RELATIVE_DISTANCE = 6u,     /* */
+  TRAJECTORY_WAYPOINT_RELATIVE_ORIENTATION = 7u,  /* */
+  TRAJECTORY_WAYPOINT_END_STATE = 8u,             /* Then wait for end state */
+  TRAJECTORY_WAYPOINT_SUPP_DELAY = 9u,            /* If wanted, wait on destination */
+  TRAJECTORY_EMERGENCY_WAIT = 10u,                /* Emergency wait */
+  TRAJECTORY_WAYPOINT_ACTION = 11u,               /* Action to do if needed */
+  TRAJECTORY_WAYPOINT_ACTION_WAIT = 12u,          /* Action waiting */
+  TRAJECTORY_WAYPOINT_GOAL_REACHED = 13u,         /* When goal reached */
 } TrajectoryMgrWaypointState;         /* Enumeration used to select the mvt type */
 
 typedef enum
@@ -43,6 +42,12 @@ typedef struct MoveOrderStruct {
     bool actionIsWait_b;        /* if the robot should wait the action to finish */
 } moveOrder_t;
 
+typedef struct ProcessedWaypointStruct {
+    double orientationToGoDeg_d_g;        /* Move Id (Absolute, relative etc...) */
+    double distanceToGoMm_d_g;            /* */
+    double orientationFinalToGoDeg_d_g;   /* */
+} processedWaypoint_t;
+
 typedef struct WaypointPile_t
 {
   moveOrder_t moveOrder_st;
@@ -54,19 +59,20 @@ typedef struct WaypointPile_t
  ******************************************************************************/
 void TrajectoryMgrInit();
 bool TrajectoryMgrSetGoal(moveOrder_t moveOrderSetGoal_st);
-void TrajectoryMgrProcessWaypoint(moveOrder_t moveOrder_st);
+processedWaypoint_t TrajectoryMgrProcessWaypoint(moveOrder_t moveOrder_st);
 void Trajectory();
 void TrajectoryMgrUpdate(bool timeMeasure_b);
 TrajectoryMgrWaypointState TrajectoryMgrGetState();
+void TrajectoryMgrSetState(TrajectoryMgrWaypointState trajectoryMgrWaypointState_en);
 
 bool Push(WaypointPile_t **wpPile, moveOrder_t moveOrder_st);
 moveOrder_t Pop(WaypointPile_t **wpPile);
 bool WaypointFile(WaypointPile_t **wpFile, moveOrder_t moveOrder_st);
 bool WaypointFileAtPosition(WaypointPile_t **wpFile, moveOrder_t moveOrder_st, uint16_t position_u16);
 moveOrder_t WaypointUnfile(WaypointPile_t **wpFile);
-void WaypointClear(WaypointPile_t **wpPile);
-int Length(WaypointPile_t *wpPile);
-void View(WaypointPile_t *wpPile);
+void WaypointFileClear(WaypointPile_t **wpPile);
+int WaypointFileGetLength(WaypointPile_t *wpPile);
+void WaypointFileView(WaypointPile_t *wpPile);
 void TrajectoryMgrWaypointPrint(moveOrder_t moveOrder_st, uint8_t nb_u8);
 
 #endif

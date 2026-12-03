@@ -267,56 +267,59 @@ void PositionMgrUpdate(bool timeMeasure_b) {
     /* With the new braking distance, set the detection threshold */
     ObstacleSensorSetThreshold( (uint16_t)( 2.0 * TopToMilliMeter(RampGetDistanceBrake(&rampDistance_st_g)) ) );
 
-    /* According to ramp state, estimate if move is finished or not */
-     if ((RampGetState(&rampDistance_st_g) == RAMP_STATE_INIT) && (RampGetState(&rampOrientation_st_g) == RAMP_STATE_INIT)) {
-      /* if Ramp init, then stopped */
-      positionMgrState_en_g = POSITION_STATE_STOPPED;
-      if (POSITION_MGR_DEBUG)
-        Serial.print("Ramp init, state stopped, ");
-    } else {
-      /* if one of both ramp finished */
-      if (((positionMgrMvtType_en_g == MVT_TYPE_DISTANCE) && (RampGetState(&rampDistance_st_g) == RAMP_STATE_FINISHED))
-          || ((positionMgrMvtType_en_g == MVT_TYPE_ORIENTATION) && (RampGetState(&rampOrientation_st_g) == RAMP_STATE_FINISHED))) {
-
-        if (POSITION_MGR_DEBUG)  
-          Serial.print("Ramp finished, ");
-
-        /* if both pid error < acceptable range -> stopped */
-        if ( (abs(pidDistance_st_g.error_d) < POSITION_MGR_DISTANCE_MAX_ERROR_TOP) && (abs(pidOrientation_st_g.error_d) < POSITION_MGR_ORIENTATION_MAX_ERROR_TOP) ) {
-          positionMgrState_en_g = POSITION_STATE_STOPPED;
-          if (POSITION_MGR_DEBUG)
-            Serial.print("Position reached, ");
-
-        } else {
-          /* Timeout detection */
-          if (positionTimeoutEnable_b == true) {
-            if (positionTimeOutCount_u8 < 200) {
-              positionTimeOutCount_u8 += 1;
-              positionMgrState_en_g = POSITION_STATE_MOVING;
-              //Serial.print("Incrementing timeout, ");
-              //Serial.print(positionTimeOutCount_u8);
-              //Serial.print(", ");
-            } else {
-              positionMgrState_en_g = POSITION_STATE_STOPPED;
-              positionTimeOutCount_u8 = 0;
-              //Serial.println("Timeout reached");
-              LedSetPositionState(positionMgrState_en_g);
-              
-              /* Both ramp should finish, robot should stay controlled at current pos */
-              PositionMgrStop();
-              PositionMgrStart();
-            }
-          } else {
-            positionMgrState_en_g = POSITION_STATE_MOVING;
-            if (POSITION_MGR_DEBUG)
-              Serial.print("Position not reached, ");
-          }
-        }
-      } else {
-        /* else still moving */
-        positionMgrState_en_g = POSITION_STATE_MOVING;
+    if ( (positionMgrState_en_g != POSITION_STATE_BLOCKED) && (positionMgrState_en_g != POSITION_STATE_TIMEOUT) )
+    {
+      /* According to ramp state, estimate if move is finished or not */
+      if ((RampGetState(&rampDistance_st_g) == RAMP_STATE_INIT) && (RampGetState(&rampOrientation_st_g) == RAMP_STATE_INIT)) {
+        /* if Ramp init, then stopped */
+        positionMgrState_en_g = POSITION_STATE_STOPPED;
         if (POSITION_MGR_DEBUG)
-          Serial.print("Ramp not finished, state Moving");
+          Serial.print("Ramp init, state stopped, ");
+      } else {
+        /* if one of both ramp finished */
+        if (((positionMgrMvtType_en_g == MVT_TYPE_DISTANCE) && (RampGetState(&rampDistance_st_g) == RAMP_STATE_FINISHED))
+            || ((positionMgrMvtType_en_g == MVT_TYPE_ORIENTATION) && (RampGetState(&rampOrientation_st_g) == RAMP_STATE_FINISHED))) {
+
+          if (POSITION_MGR_DEBUG)  
+            Serial.print("Ramp finished, ");
+
+          /* if both pid error < acceptable range -> stopped */
+          if ( (abs(pidDistance_st_g.error_d) < POSITION_MGR_DISTANCE_MAX_ERROR_TOP) && (abs(pidOrientation_st_g.error_d) < POSITION_MGR_ORIENTATION_MAX_ERROR_TOP) ) {
+            positionMgrState_en_g = POSITION_STATE_STOPPED;
+            if (POSITION_MGR_DEBUG)
+              Serial.print("Position reached, ");
+
+          } else {
+            /* Timeout detection */
+            if (positionTimeoutEnable_b == true) {
+              if (positionTimeOutCount_u8 < 200) {
+                positionTimeOutCount_u8 += 1;
+                positionMgrState_en_g = POSITION_STATE_MOVING;
+                //Serial.print("Incrementing timeout, ");
+                //Serial.print(positionTimeOutCount_u8);
+                //Serial.print(", ");
+              } else {
+                positionMgrState_en_g = POSITION_STATE_TIMEOUT;
+                positionTimeOutCount_u8 = 0;
+                Serial.println("PosMgr|Timeout reached");
+                LedSetPositionState(positionMgrState_en_g);
+                
+                /* Both ramp should finish, robot should stay controlled at current pos */
+                PositionMgrStop();
+                PositionMgrStart();
+              }
+            } else {
+              positionMgrState_en_g = POSITION_STATE_MOVING;
+              if (POSITION_MGR_DEBUG)
+                Serial.print("Position not reached, ");
+            }
+          }
+        } else {
+          /* else still moving */
+          positionMgrState_en_g = POSITION_STATE_MOVING;
+          if (POSITION_MGR_DEBUG)
+            Serial.print("Ramp not finished, state Moving");
+        }
       }
     }
 
@@ -382,6 +385,7 @@ void PositionMgrUpdate(bool timeMeasure_b) {
       PositionMgrStart();
 
       /* TODO make the posMgr stay at blocked state until unblocked from trajectory */
+      Serial.println("PosMgr|Blocked!");
     }
 
     /* Update Led */

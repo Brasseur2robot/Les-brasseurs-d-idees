@@ -46,6 +46,7 @@ uint8_t robotMoveOrderArraySize_u08_g;
 uint8_t robotMoveOrderArrayIdx_u08_g;
 
 eventTimer_t robotMgrEndEventTimer_st_g;
+eventTimer_t robotMgrObstacleEventTimer_st_g;
 
 /******************************************************************************
    Functions Definitions
@@ -76,6 +77,10 @@ void RobotMgrInit()
   EventTimerInit(&robotMgrEndEventTimer_st_g);
   EventTimerSetTriggerTime(&robotMgrEndEventTimer_st_g, MATCH_GOTO_END_EVENT_MS);
   EventTimerSetMoveOrder(&robotMgrEndEventTimer_st_g, moveOrderEndEventYellow_tst_g, MOVE_ORDER_END_EVENT_YELLOW_NB);
+
+  /* Init the fake obstacle event timer */
+  EventTimerInit(&robotMgrObstacleEventTimer_st_g);
+  EventTimerSetTriggerTime(&robotMgrObstacleEventTimer_st_g, 750.0);
 
   /* Should be a result of last function, not a separate test */
   if ( (robotMoveOrderBlueJsonArray_pst_g == NULL) && (robotMoveOrderYellowJsonArray_pst_g == NULL) )
@@ -126,6 +131,7 @@ void RobotMgrUpdate(bool timeMeasure_b)
 
     /* Update timer*/
     EventTimerUpdate(&robotMgrEndEventTimer_st_g, DEBUG_TIME);
+    EventTimerUpdate(&robotMgrObstacleEventTimer_st_g, DEBUG_TIME);
 
     switch (MatchMgrGetState())
     {
@@ -301,7 +307,7 @@ moveOrder_t * RobotMgrLoadConfiguration(String name_str, String color_str, uint8
   // Serial.println(Length(wpFile_st));
   // View(wpFile_st);
 
-  // /* Try File at pose */
+  // /* Try File at position */
   // moveOrder_t moveToFile = {MOVEMENT_ID_RELATIVE, 1000.0, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_BLOCKED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true};
   // WaypointFileAtPosition(&wpFile_st, moveToFile, 6);
   // /* Debug print */
@@ -315,10 +321,14 @@ moveOrder_t * RobotMgrLoadConfiguration(String name_str, String color_str, uint8
 void RobotMgrStartMatch(uint32_t startTime_u32)
 {
   EventTimerStart(&robotMgrEndEventTimer_st_g, startTime_u32);
+  EventTimerStart(&robotMgrObstacleEventTimer_st_g, startTime_u32);
 }
 
 void RobotMgrSetMoveOrderArray(moveOrder_t * moveOrder_st, uint8_t moveOrderNb_u8)
 {
+  /* Properly halt running trajectory, if needed? */
+  TrajectoryMgrSetState(TRAJECTORY_WAYPOINT_GOAL_REACHED);
+
   robotMoveOrderArray_pst_g = moveOrder_st;
   robotMoveOrderArraySize_u08_g = moveOrderNb_u8;
   robotMoveOrderArrayIdx_u08_g = 0;
