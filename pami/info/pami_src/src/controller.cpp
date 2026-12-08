@@ -6,12 +6,9 @@
 #include "controller.h"
 #include "config.h"
 #include "action_mgr.h"
-#ifndef PAMI_G
-#include "actuator.h"
-#endif
 #include "ihm.h"
-#include "match_mgr.h"
 #include "motor.h"
+#include "robot_mgr.h"
 
 /******************************************************************************
    Constants and Macros
@@ -175,31 +172,19 @@ void ControllerUpdate(bool timeMeasure_b) {
         if (e.viewButton == true) {
 #endif
           /* Change color */
-          if (MatchMgrGetColor() == MATCH_COLOR_BLUE)
+          if (RobotMgrGetColor() == ROBOT_COLOR_BLUE)
           {
-            MatchMgrSetColorBlue();
+            RobotMgrSetColor(ROBOT_COLOR_YELLOW);
           }
           else
           {
-            MatchMgrSetColorYellow();
+            RobotMgrSetColor(ROBOT_COLOR_BLUE);
           }
         }
 
         if (e.buttonA)
         {
-#ifndef PAMI_G
-          if (pamiActuatorState_b == false)
-          {
-            pamiActuatorState_b = true;
-            ActuatorServoStart();
-          }
-          else
-          {
-            /* Retract cursors */
-            pamiActuatorState_b = false;
-            ActuatorServoStop();
-          }
-#endif
+          /* Do something */
         }
 
         if (e.buttonB)

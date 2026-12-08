@@ -26,7 +26,7 @@ double sensorVbattVolt;
  ******************************************************************************/
 void SensorInit()
 {
-  pinMode(SENSOR_VBATT_PIN, INPUT);
+  //pinMode(SENSOR_VBATT_PIN, INPUT);
 }
 
 void SensorUpdate(bool timeMeasure_b)
@@ -47,35 +47,35 @@ void SensorUpdate(bool timeMeasure_b)
     if (timeMeasure_b)
       durationMeasureStart_u32 = micros();
 
-    /* Read Vbatt and convert it to volts */
-    uint8_t sensorVbattValue = analogRead(SENSOR_VBATT_PIN);
-    sensorVbattVolt = sensorVbattValue * SENSOR_VREF / SENSOR_ANALOG_RES * SENSOR_VBATT_MULT;
+    // /* Read Vbatt and convert it to volts */
+    // uint8_t sensorVbattValue = analogRead(SENSOR_VBATT_PIN);
+    // sensorVbattVolt = sensorVbattValue * SENSOR_VREF / SENSOR_ANALOG_RES * SENSOR_VBATT_MULT;
 
-    /* Decide which state the led should be on, according to the battery level */
-    if ( sensorVbattVolt > SENSOR_VBATT_LOW)
-    {
-      LedSetAnim(LED2_ID, ANIM_STATE_ON);
-    }
-    else if ( (sensorVbattVolt < SENSOR_VBATT_LOW) && (sensorVbattVolt > SENSOR_VBATT_CRITICAL) )
-    {
-      LedSetAnim(LED2_ID, ANIM_STATE_BLINK);
-      LedSetBlinkNb(LED2_ID, 1);
-    }
-    else if ( sensorVbattVolt < SENSOR_VBATT_CRITICAL)
-    {
-      LedSetAnim(LED2_ID, ANIM_STATE_BLINK);
-      LedSetBlinkNb(LED2_ID, 2);
-    }
+    // /* Decide which state the led should be on, according to the battery level */
+    // if ( sensorVbattVolt > SENSOR_VBATT_LOW)
+    // {
+    //   LedSetAnim(LED2_ID, ANIM_STATE_ON);
+    // }
+    // else if ( (sensorVbattVolt < SENSOR_VBATT_LOW) && (sensorVbattVolt > SENSOR_VBATT_CRITICAL) )
+    // {
+    //   LedSetAnim(LED2_ID, ANIM_STATE_BLINK);
+    //   LedSetBlinkNb(LED2_ID, 1);
+    // }
+    // else if ( sensorVbattVolt < SENSOR_VBATT_CRITICAL)
+    // {
+    //   LedSetAnim(LED2_ID, ANIM_STATE_BLINK);
+    //   LedSetBlinkNb(LED2_ID, 2);
+    // }
 
-    if (SENSOR_DEBUG)
-    {
-      Serial.print("Sensors, Vbatt :");
-      Serial.print(sensorVbattValue);
-      Serial.print(" which is ");
-      Serial.print(sensorVbattVolt);
-      Serial.print("V");
-      Serial.println();
-    }
+    // if (SENSOR_DEBUG)
+    // {
+    //   Serial.print("Sensors, Vbatt :");
+    //   Serial.print(sensorVbattValue);
+    //   Serial.print(" which is ");
+    //   Serial.print(sensorVbattVolt);
+    //   Serial.print("V");
+    //   Serial.println();
+    // }
 
     /* Measure execution time if needed */
     if (timeMeasure_b)

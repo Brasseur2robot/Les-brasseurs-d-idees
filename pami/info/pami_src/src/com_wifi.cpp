@@ -4,7 +4,7 @@
 #include <esp_now.h>
 #include <WiFi.h>
 #include "com_wifi.h"
-#include "match_mgr.h"
+#include "robot_mgr.h"
 
 /******************************************************************************
    Constants and Macros
@@ -123,14 +123,15 @@ void ComWifiOnDataRecv(const uint8_t * mac_addr, const uint8_t *incomingData, in
       switch (message[1])
       {
         case PLAYLOAD_COLOR_BLUE:
-          MatchMgrSetColorBlue();
+          RobotMgrSetColor(ROBOT_COLOR_BLUE);
           break;
         
         case PLAYLOAD_COLOR_YELLOW:
-          MatchMgrSetColorYellow();
+          RobotMgrSetColor(ROBOT_COLOR_YELLOW);
           break;
         
         default:
+          RobotMgrSetColor(ROBOT_COLOR_NONE);
 			    break;
       }
 			break;
@@ -138,7 +139,7 @@ void ComWifiOnDataRecv(const uint8_t * mac_addr, const uint8_t *incomingData, in
 		case ID_START:
 			Serial.print("Start signal received");
       /* Should start the PAMI, only if color defined, only if ready?? */
-      MatchMgrStartMatch();
+      RobotMgrSetStateMatchOn();
 			break;
 		
 		default:

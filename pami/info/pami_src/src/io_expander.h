@@ -1,8 +1,10 @@
-#ifndef trajectory_pythagora_h_
-#define trajectory_pythagora_h_
+#ifndef io_expander_h
+#define io_expander_h_bool
 
 /******************************************************************************
  * Function Declarations
  ******************************************************************************/
-double pythagoraCalculation(double x1, double y1, double x2, double y2, bool lengthChoice);
+void IoExpanderInit();
+void IoExpanderSet(uint8_t pin, bool state);
+bool IoExpanderGet(uint8_t pin);
 #endif

@@ -19,7 +19,9 @@
 #define KP_ORIENTATION      0.5
 #define KI_ORIENTATION      0.0
 #define KD_ORIENTATION      0.001 // 0.0005
- 
+
+#define VITESSE_PROXI       250.0     /* [mm.s-1] */
+#define ACCELERATION_PROXI  250.0     /* [mm.s-2] */
 #define VITESSE_SLOW        700.0     /* [mm.s-1] */
 #define ACCELERATION_SLOW   400.0     /* [mm.s-2] */
 #define VITESSE_MAX         1000.0    /* [mm.s-1] */
@@ -40,6 +42,8 @@
 #define KI_ORIENTATION      0.0
 #define KD_ORIENTATION      0.0 // 0.0005
 
+#define VITESSE_PROXI       250.0     /* [mm.s-1] */
+#define ACCELERATION_PROXI  250.0     /* [mm.s-2] */
 #define VITESSE_SLOW        400.0     /* [mm.s-1] */
 #define ACCELERATION_SLOW   400.0     /* [mm.s-2] */
 #define VITESSE_MAX         300.0     /* [mm.s-1] */
@@ -60,6 +64,8 @@
 #define KI_ORIENTATION      0.0
 #define KD_ORIENTATION      0.0 // 0.0005
 
+#define VITESSE_PROXI       250.0     /* [mm.s-1] */
+#define ACCELERATION_PROXI  250.0     /* [mm.s-2] */
 #define VITESSE_SLOW        400.0     /* [mm.s-1] */
 #define ACCELERATION_SLOW   400.0     /* [mm.s-2] */
 #define VITESSE_MAX         300.0     /* [mm.s-1] */
@@ -80,6 +86,8 @@
 #define KI_ORIENTATION      0.0
 #define KD_ORIENTATION      0.0 // 0.0005
 
+#define VITESSE_PROXI       250.0     /* [mm.s-1] */
+#define ACCELERATION_PROXI  250.0     /* [mm.s-2] */
 #define VITESSE_SLOW        400.0     /* [mm.s-1] */
 #define ACCELERATION_SLOW   400.0     /* [mm.s-2] */
 #define VITESSE_MAX         300.0     /* [mm.s-1] */
@@ -99,6 +107,8 @@
 #define KI_ORIENTATION      0.0
 #define KD_ORIENTATION      0.0 // 0.0005
 
+#define VITESSE_PROXI       250.0     /* [mm.s-1] */
+#define ACCELERATION_PROXI  250.0     /* [mm.s-2] */
 #define VITESSE_SLOW        400.0     /* [mm.s-1] */
 #define ACCELERATION_SLOW   400.0     /* [mm.s-2] */
 #define VITESSE_MAX         300.0     /* [mm.s-1] */
@@ -119,30 +129,12 @@
 #define KI_ORIENTATION      0.0
 #define KD_ORIENTATION      0.0 // 0.0005
 
+#define VITESSE_PROXI       250.0     /* [mm.s-1] */
+#define ACCELERATION_PROXI  250.0     /* [mm.s-2] */
 #define VITESSE_SLOW        400.0     /* [mm.s-1] */
 #define ACCELERATION_SLOW   400.0     /* [mm.s-2] */
 #define VITESSE_MAX         300.0     /* [mm.s-1] */
 #define ACCELERATION_MAX    400.0     /* [mm.s-2] */
-
-#endif
-
-/******************************************************************************
-   This is the mechanical configuration of the PAMI GRENIER
- ******************************************************************************/
-#ifdef PAMI_G
-
-#define KP_DISTANCE         0.4
-#define KI_DISTANCE         0.0
-#define KD_DISTANCE         0.0005
-
-#define KP_ORIENTATION      0.3
-#define KI_ORIENTATION      0.0
-#define KD_ORIENTATION      0.005
-
-#define VITESSE_SLOW        80.0     /* [mm.s-1] */
-#define ACCELERATION_SLOW   100.0     /* [mm.s-2] */
-#define VITESSE_MAX         80.0     /* [mm.s-1] */
-#define ACCELERATION_MAX    200.0     /* [mm.s-2] */
 
 #endif
 

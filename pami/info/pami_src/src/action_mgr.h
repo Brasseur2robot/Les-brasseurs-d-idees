@@ -2,16 +2,15 @@
 #define action_mgr_h_
 
 /******************************************************************************
+  Included Files
+ ******************************************************************************/
+
+/******************************************************************************
    Constants and Macros
  ******************************************************************************/
-#define WAIT    true
-#define NOWAIT  false
-#define NODELAY 0u
-
-#ifdef PAMI_G
-#define SUCTION_1   MOSFET1_PIN
-#define SUCTION_2   MOSFET2_PIN
-#define SUCTION_3   MOSFET3_PIN
+#define WAIT_ACTION_END     true
+#define NO_WAIT_ACTION_END  false
+#define NODELAY             0u
 
 /******************************************************************************
    Types declarations
@@ -28,26 +27,22 @@ typedef enum
 typedef enum
 {
   ACTION_MGR_ID_NONE = 0u,              /* No Id */
-  ACTION_MGR_ID_READY = 1u,             /* Position to start the match, arm raised to minimum perimeter */
-  ACTION_MGR_ID_GRAB_BOXES = 2u,        /* Position to start the match, arm raised to minimum perimeter */
-  ACTION_MGR_ID_TRANSPORT = 3u,         /* Move the arm for the end */
-  ACTION_MGR_ID_PLACE_BOX_1 = 4u,       /* Place first box */
-  ACTION_MGR_ID_PLACE_BOX_2 = 5u,       /* Place second box */
-  ACTION_MGR_ID_PLACE_BOX_3 = 6u,       /* Place third box */
-  ACTION_MGR_ID_EAT_NUTS = 7u,          /* Move the arm for the end */
-  ACTION_MGR_ID_SHUTDOWN = 8u,          /* Shutwdown every actuator */
+  ACTION_MGR_ID_READY = 1u,             /* Position to start the match*/
+  ACTION_MGR_ID_SHUTDOWN = 2u,          /* Shutwdown every actuator */
 } ActionMgrIdEn;                        /* Enumeration used to select the action Id */
 
 typedef enum
 {
-  ACTION_ACTUATOR_TYPE_NONE = 0u,       /* No type */
-  ACTION_ACTUATOR_TYPE_SERVO = 1u,      /* Servo from the servo extension board */
-  ACTION_ACTUATOR_TYPE_DYNAMIXEL = 2u,  /* Dynamixel servo*/
-  ACTION_ACTUATOR_TYPE_STEPPER = 3u,    /* Stepper motor on the TMC2209 bus */
-  ACTION_ACTUATOR_TYPE_MOTOR = 4u,      /* Drive the robot somewhere , id 1 translation, 2 rotation */
-  ACTION_SENSOR_TYPE_COLOR = 5u,        /* Do a color measurement */
-  ACTION_ACTUATOR_TYPE_OUTPUT = 6u,     /* Simple output drive */
-} ActuatorTypeEn;                       /* Enumeration used to select the actuator type */
+  ACTION_ACTUATOR_TYPE_NONE = 0u,             /* No type */
+  ACTION_ACTUATOR_TYPE_SERVO = 1u,            /* Servo from the servo extension board */
+  ACTION_ACTUATOR_TYPE_DYNAMIXEL = 2u,        /* Dynamixel servo */
+  ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL = 3u,  /* Dynamixel in wheel mode */
+  ACTION_ACTUATOR_TYPE_STEPPER = 4u,          /* Stepper motor on the TMC2209 bus */
+  ACTION_ACTUATOR_TYPE_MOTOR = 5u,            /* Drive the robot somewhere , id 1 translation, 2 rotation */
+  ACTION_SENSOR_TYPE_COLOR = 6u,              /* Do a color measurement */
+  ACTION_LED_COLOR = 7u,                      /* Set led color */
+  ACTION_LED_ANIM = 8u,                       /* Set led anim */
+} ActuatorTypeEn;                             /* Enumeration used to select the actuator type */
 
 typedef struct ActionStepStruct {
     // Member definitions
@@ -66,6 +61,5 @@ void ActionMgrUpdate(bool timeMeasure_b);
 bool ActionMgrSetNextAction(uint8_t actionId_u8, bool isWait_b);
 void ActionMgrNextStep();
 ActionMgrStateEn ActionMgrGetState();
-#endif
 
 #endif

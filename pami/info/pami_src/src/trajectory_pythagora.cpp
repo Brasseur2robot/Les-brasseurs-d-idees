@@ -1,10 +1,9 @@
 #include <Arduino.h>
 #include "trajectory_pythagora.h"
 
-// receives distances in mm and returns mm
 double pythagoraCalculation(double x1, double y1, double x2, double y2, bool lengthChoice)
 {
-  // Computing height and length of the triangle
+  // Converting millimeter in meter
   double height = (y2 - y1);
   double length = (x2 - x1);
 

@@ -1,11 +1,9 @@
 #ifndef config_match_h_
 #define config_match_h_
 
-#include "position_mgr.h"
-#include "trajectory_pythagora.h"
-#ifdef PAMI_G
 #include "action_mgr.h"
-#endif
+#include "position_mgr.h"
+#include "trajectory_mgr.h"
 
 /******************************************************************************
    Generic definitions
@@ -17,6 +15,46 @@
 #define NO_RESET_THETA              false
 #define OBSTACLE_SENSOR             true
 #define NO_OBSTACLE_SENSOR          false
+#define NOPAUSE                     0
+#define NO_RESET                    -1.0
+
+/* calibration distance */
+#define CALIB_DISTANCE_MOVE_ORDER_NB 1
+static moveOrder_t calibDistanceMoveOrderArray[CALIB_DISTANCE_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RELATIVE,          1000.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
+
+/* calibration rotation */
+#define CALIB_ROTATION_MOVE_ORDER_NB 1
+static moveOrder_t calibRotationCCWMoveOrderArray[CALIB_ROTATION_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RELATIVE,             0.0,                                   0.0,  3600.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
+static moveOrder_t calibRotationCWMoveOrderArray[CALIB_ROTATION_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RELATIVE,             0.0,                                   0.0, -3600.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
+
+/* calibration carré */
+#define CALIB_SQUARE_MOVE_ORDER_NB 8
+static moveOrder_t calibSquareCCWMoveOrderArray[CALIB_SQUARE_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RELATIVE,          1000.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,             0.0,                                   0.0,  90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,          1000.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,             0.0,                                   0.0,  90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,          1000.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,             0.0,                                   0.0,  90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,          1000.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,             0.0,                                   0.0,  90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
+static moveOrder_t calibSquareCWMoveOrderArray[CALIB_SQUARE_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RELATIVE,          1000.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,             0.0,                                   0.0, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,          1000.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,             0.0,                                   0.0, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,          1000.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,             0.0,                                   0.0, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,          1000.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RELATIVE,             0.0,                                   0.0, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
 
 /******************************************************************************
    This is the match configuration of the PAMI 1
@@ -24,45 +62,107 @@
 #ifdef PAMI_1
 
 /* Match Parameters */
-//#define DUREE_ATTENTE_S             2.0                       /* Wait time before start [s], should be 85 seconds */
-//#define DUREE_ATTENTE_MS            DUREE_ATTENTE_S * 1000.0  /* Wait time before start [ms] */
-
-#define MATCH_START_DELAY_S           85.0                      /* Pami delayed start time [s], should be 85 seconds */
+#define MATCH_START_DELAY_S           0.0                       /* if delayed start time [s], should be 0 seconds */
 #define MATCH_START_DELAY_MS          MATCH_START_DELAY_S * 1000.0 /* same in [ms] */
 
-#define MATCH_DURATION_S              98.0                      /* Match duration [s] */
+#define MATCH_DURATION_S              99.5                      /* Match duration [s] */
 #define MATCH_DURATION_MS             MATCH_DURATION_S * 1000.0 /* Match duration [ms] */
+
+#define MATCH_GOTO_END_EVENT_S        85.0                      /* Match time to go to end event */
+#define MATCH_GOTO_END_EVENT_MS       MATCH_GOTO_END_EVENT_S * 1000.0
 
 #define PAMI_WIDTH                    85.0                      /* From left wheel to right wheel [mm] */
 #define PAMI_BACKWIDTH                60.0                      /* From wheel contact point to back [mm] */
 
-#define MATCH_START_POSITION_X_YELLOW 400.0                     /* [mm] */
-#define MATCH_START_POSITION_X_BLUE   (3000.0 - MATCH_START_POSITION_X_YELLOW) /* [mm] */
-#define MATCH_START_POSITION_Y        1600.0                    /* [mm] */
-#define MATCH_START_POSITION_THETA    -90.0                     /* [°] */
-#define Y1                            1150.0
-#define X2                            700.0
-#define Y2                            100.0
+#define MATCH_START_POSITION_X_YELLOW       (350.0)             /* [mm] */
+#define MATCH_START_POSITION_X_BLUE         (2650.0)            /* [mm] */
+#define MATCH_START_POSITION_Y              (1000.0)            /* [mm] */
+#define MATCH_START_POSITION_THETA_YELLOW   0.0                 /* [°] */
+#define MATCH_START_POSITION_THETA_BLUE     180.0               /* [°] */
 
 /* côté jaune */
-inline pose_t trajectoryYellowPoseArray[2] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_YELLOW, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, waitingTime_u32},
-  /* Position du garde manger à viser */
-  { MATCH_START_POSITION_X_YELLOW, Y1, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-  { X2, Y2, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
+#define CALIB_YELLOW_MOVE_ORDER_NB 8
+static moveOrder_t calibYellowMoveOrderArray[CALIB_YELLOW_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,                              NO_RESET, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,               2000.0 - PAMI_BACKWIDTH, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to Y start position */
+  {MOVEMENT_ID_RELATIVE,  2000.0 - MATCH_START_POSITION_Y - PAMI_BACKWIDTH, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Rotate towards center */
+  {MOVEMENT_ID_RELATIVE,          0.0,                                      0.0,  90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,       PAMI_BACKWIDTH,                      NO_RESET,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to X start position */
+  {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
 };
-#define nbMovementYellow              sizeof(trajectoryYellowPoseArray) / sizeof(trajectoryYellowPoseArray[0])
+
+#define TRAJECTORY_YELLOW_MOVE_ORDER_NB 6
+static moveOrder_t matchYellowMoveOrderArray_tst_g[TRAJECTORY_YELLOW_MOVE_ORDER_NB] = {
+  /* Avance jusqu'à presque le centre de la table */
+  {MOVEMENT_ID_ABSOLUTE, 1250.0, 1000.0, NO_THETA_ALIGN,  MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Avance jusqu'à la deuxième carrière (coté droite) */
+  {MOVEMENT_ID_ABSOLUTE, 1250.0,  300.0, -90.0,           MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Avance jusqu'à la zone de mur de droite */
+  {MOVEMENT_ID_ABSOLUTE,  250.0,  650.0, -90.0,           MOVE_BACKWARD, VITESSE_MAX,  ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Avance jusqu'à la première carrière (coté droite) */
+  {MOVEMENT_ID_ABSOLUTE,  750.0,  300.0, -90.0,           MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Avance jusqu'à la zone de mur avant droite */
+  {MOVEMENT_ID_ABSOLUTE,  850.0,  350.0, 135.0,           MOVE_BACKWARD, VITESSE_MAX,  ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Revient vers le centre de la table */
+  {MOVEMENT_ID_ABSOLUTE, 1250.0, 1000.0, NO_THETA_ALIGN,  MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
+
+#define MOVE_ORDER_END_EVENT_YELLOW_NB 2
+static moveOrder_t moveOrderEndEventYellow_tst_g[MOVE_ORDER_END_EVENT_YELLOW_NB] = {
+  /* Avance devant le Graal et se place dos à lui */
+  {MOVEMENT_ID_ABSOLUTE,           250.0,                                1000.0,   0.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Avance au centre de la zone de fin et tire */
+  {MOVEMENT_ID_ABSOLUTE,           350.0,                                1000.0,   0.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
 
 /* côté bleu */
-inline pose_t trajectoryBluePoseArray[2] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_BLUE, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, waitingTime_u32},
-  /* Position du garde manger à viser */
-  { MATCH_START_POSITION_X_BLUE, Y1, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-  { 3000.0 - X2, Y2, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
+#define CALIB_BLUE_MOVE_ORDER_NB 8
+static moveOrder_t calibBlueMoveOrderArray[CALIB_BLUE_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,                              NO_RESET, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,               2000.0 - PAMI_BACKWIDTH, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to Y start position */
+  {MOVEMENT_ID_RELATIVE,  2000.0 - MATCH_START_POSITION_Y - PAMI_BACKWIDTH, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Rotate towards center */
+  {MOVEMENT_ID_RELATIVE,          0.0,                                      0.0, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD, 3000.0 - PAMI_BACKWIDTH,                   NO_RESET, 180.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to X start position */
+  {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
 };
-#define nbMovementBlue                sizeof(trajectoryBluePoseArray) / sizeof(trajectoryBluePoseArray[0])
+
+#define TRAJECTORY_BLUE_MOVE_ORDER_NB 6
+static moveOrder_t trajectoryBlueMoveOrderArray_tst_g[TRAJECTORY_BLUE_MOVE_ORDER_NB] = {
+  /* Avance jusqu'à presque le centre de la table */
+  {MOVEMENT_ID_ABSOLUTE, 1750.0, 1000.0, NO_THETA_ALIGN,  MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Avance jusqu'à la deuxième carrière (coté droite) */
+  {MOVEMENT_ID_ABSOLUTE, 1750.0,  300.0, -90.0,           MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Avance jusqu'à la zone de mur de droite */
+  {MOVEMENT_ID_ABSOLUTE, 2750.0,  650.0, -90.0,           MOVE_BACKWARD, VITESSE_MAX,  ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Avance jusqu'à la première carrière (coté droite) */
+  {MOVEMENT_ID_ABSOLUTE, 2250.0,  300.0, -90.0,           MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Avance jusqu'à la zone de mur avant droite */
+  {MOVEMENT_ID_ABSOLUTE, 2150.0,  350.0,  45.0,           MOVE_BACKWARD, VITESSE_MAX,  ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Revient vers le centre de la table */
+  {MOVEMENT_ID_ABSOLUTE, 1750.0, 1000.0, NO_THETA_ALIGN,  MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
+
+#define MOVE_ORDER_END_EVENT_BLUE_NB 2
+static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
+  /* Avance devant le Graal et se place dos à lui*/
+  {MOVEMENT_ID_ABSOLUTE,          2750.0,                                1000.0, 180.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Avance au centre de la zone de fin et tire */
+  {MOVEMENT_ID_ABSOLUTE,          2650.0,                                1000.0, 180.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
 
 #endif
 
@@ -72,45 +172,23 @@ inline pose_t trajectoryBluePoseArray[2] = {
 #ifdef PAMI_2
 
 /* Match Parameters */
-//#define DUREE_ATTENTE_S             2.0                       /* Wait time before start [s], should be 85 seconds */
-//#define DUREE_ATTENTE_MS            DUREE_ATTENTE_S * 1000.0  /* Wait time before start [ms] */
-
-#define MATCH_START_DELAY_S           85.0                       /* Pami delayed start time [s], should be 85 seconds */
+#define MATCH_START_DELAY_S           0.0                       /* if delayed start time [s], should be 0 seconds */
 #define MATCH_START_DELAY_MS          MATCH_START_DELAY_S * 1000.0 /* same in [ms] */
 
-#define MATCH_DURATION_S              98.0                      /* Match duration [s] */
+#define MATCH_DURATION_S              99.5                      /* Match duration [s] */
 #define MATCH_DURATION_MS             MATCH_DURATION_S * 1000.0 /* Match duration [ms] */
+
+#define MATCH_GOTO_END_EVENT_S        85.0                      /* Match time to go to end event */
+#define MATCH_GOTO_END_EVENT_MS       MATCH_GOTO_END_EVENT_S * 1000.0
 
 #define PAMI_WIDTH                    85.0                      /* From left wheel to right wheel [mm] */
 #define PAMI_BACKWIDTH                60.0                      /* From wheel contact point to back [mm] */
 
-#define MATCH_START_POSITION_X_YELLOW 525.0                     /* [mm] */
-#define MATCH_START_POSITION_X_BLUE   (3000.0 - MATCH_START_POSITION_X_YELLOW) /* [mm] */
-#define MATCH_START_POSITION_Y        1590.0                    /* [mm] */
-#define MATCH_START_POSITION_THETA    -90.0                     /* [°] */
-#define Y1                            1150.0
-#define X2                            1450.0
-#define Y2                            150.0
-
-/* côté jaune */
-inline pose_t trajectoryYellowPoseArray[2] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_YELLOW, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, waitingTime_u32},
-  /* Position du garde manger à viser */
-  { MATCH_START_POSITION_X_YELLOW, Y1, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-  { X2, Y2, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0},
-};
-#define nbMovementYellow              sizeof(trajectoryYellowPoseArray) / sizeof(trajectoryYellowPoseArray[0])
-
-/* côté bleu */
-inline pose_t trajectoryBluePoseArray[2] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_BLUE, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, waitingTime_u32},
-  /* Position du garde manger à viser */
-  { MATCH_START_POSITION_X_BLUE, Y1, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-  { 3000.0 - X2, Y2, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0},
-};
-#define nbMovementBlue                sizeof(trajectoryBluePoseArray) / sizeof(trajectoryBluePoseArray[0])
+#define MATCH_START_POSITION_X_YELLOW       (350.0)             /* [mm] */
+#define MATCH_START_POSITION_X_BLUE         (2650.0)            /* [mm] */
+#define MATCH_START_POSITION_Y              (1000.0)            /* [mm] */
+#define MATCH_START_POSITION_THETA_YELLOW   0.0                 /* [°] */
+#define MATCH_START_POSITION_THETA_BLUE     180.0               /* [°] */
 
 #endif
 
@@ -119,47 +197,25 @@ inline pose_t trajectoryBluePoseArray[2] = {
  ******************************************************************************/
 #ifdef PAMI_3
 
-
 /* Match Parameters */
-//#define DUREE_ATTENTE_S             2.0                       /* Wait time before start [s], should be 85 seconds */
-//#define DUREE_ATTENTE_MS            DUREE_ATTENTE_S * 1000.0  /* Wait time before start [ms] */
-
-#define MATCH_START_DELAY_S           86.5                       /* Pami delayed start time [s], should be 85 seconds */
+#define MATCH_START_DELAY_S           0.0                       /* if delayed start time [s], should be 0 seconds */
 #define MATCH_START_DELAY_MS          MATCH_START_DELAY_S * 1000.0 /* same in [ms] */
 
-#define MATCH_DURATION_S              98.0                      /* Match duration [s] */
+#define MATCH_DURATION_S              99.5                      /* Match duration [s] */
 #define MATCH_DURATION_MS             MATCH_DURATION_S * 1000.0 /* Match duration [ms] */
+
+#define MATCH_GOTO_END_EVENT_S        85.0                      /* Match time to go to end event */
+#define MATCH_GOTO_END_EVENT_MS       MATCH_GOTO_END_EVENT_S * 1000.0
 
 #define PAMI_WIDTH                    85.0                      /* From left wheel to right wheel [mm] */
 #define PAMI_BACKWIDTH                60.0                      /* From wheel contact point to back [mm] */
 
-#define MATCH_START_POSITION_X_YELLOW 400.0                     /* [mm] */
-#define MATCH_START_POSITION_X_BLUE   (3000.0 - MATCH_START_POSITION_X_YELLOW) /* [mm] */
-#define MATCH_START_POSITION_Y        1700.0                    /* [mm] */
-#define MATCH_START_POSITION_THETA    -90.0                     /* [°] */
-#define Y1                            1250.0
-#define X2                            750.0
-#define Y2                            850.0
+#define MATCH_START_POSITION_X_YELLOW       (350.0)             /* [mm] */
+#define MATCH_START_POSITION_X_BLUE         (2650.0)            /* [mm] */
+#define MATCH_START_POSITION_Y              (1000.0)            /* [mm] */
+#define MATCH_START_POSITION_THETA_YELLOW   0.0                 /* [°] */
+#define MATCH_START_POSITION_THETA_BLUE     180.0               /* [°] */
 
-/* côté jaune */
-inline pose_t trajectoryYellowPoseArray[2] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_YELLOW, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, waitingTime_u32},
-  /* Position du garde manger à viser */
-  { MATCH_START_POSITION_X_YELLOW, Y1, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 2000},
-  { X2, Y2, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-};
-#define nbMovementYellow              sizeof(trajectoryYellowPoseArray) / sizeof(trajectoryYellowPoseArray[0])
-
-/* côté bleu */
-inline pose_t trajectoryBluePoseArray[2] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_BLUE, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, waitingTime_u32},
-  /* Position du garde manger à viser */
-  { MATCH_START_POSITION_X_BLUE, Y1, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 2000},
-  { 3000.0 - X2, Y2, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-};
-#define nbMovementBlue                sizeof(trajectoryBluePoseArray) / sizeof(trajectoryBluePoseArray[0])
 
 #endif
 
@@ -169,45 +225,24 @@ inline pose_t trajectoryBluePoseArray[2] = {
 #ifdef PAMI_4
 
 /* Match Parameters */
-//#define DUREE_ATTENTE_S             2.0                       /* Wait time before start [s], should be 85 seconds */
-//#define DUREE_ATTENTE_MS            DUREE_ATTENTE_S * 1000.0  /* Wait time before start [ms] */
-
-#define MATCH_START_DELAY_S           86.5                       /* Pami delayed start time [s], should be 85 seconds */
+#define MATCH_START_DELAY_S           0.0                       /* if delayed start time [s], should be 0 seconds */
 #define MATCH_START_DELAY_MS          MATCH_START_DELAY_S * 1000.0 /* same in [ms] */
 
-#define MATCH_DURATION_S              98.0                      /* Match duration [s] */
+#define MATCH_DURATION_S              99.5                      /* Match duration [s] */
 #define MATCH_DURATION_MS             MATCH_DURATION_S * 1000.0 /* Match duration [ms] */
+
+#define MATCH_GOTO_END_EVENT_S        85.0                      /* Match time to go to end event */
+#define MATCH_GOTO_END_EVENT_MS       MATCH_GOTO_END_EVENT_S * 1000.0
 
 #define PAMI_WIDTH                    85.0                      /* From left wheel to right wheel [mm] */
 #define PAMI_BACKWIDTH                60.0                      /* From wheel contact point to back [mm] */
 
-#define MATCH_START_POSITION_X_YELLOW 525.0                     /* [mm] */
-#define MATCH_START_POSITION_X_BLUE   (3000.0 - MATCH_START_POSITION_X_YELLOW) /* [mm] */
-#define MATCH_START_POSITION_Y        1690.0                    /* [mm] */
-#define MATCH_START_POSITION_THETA    -90.0                     /* [°] */
-#define Y1                            1250.0
-#define X2                            1600.0
-#define Y2                            700.0
+#define MATCH_START_POSITION_X_YELLOW       (350.0)             /* [mm] */
+#define MATCH_START_POSITION_X_BLUE         (2650.0)            /* [mm] */
+#define MATCH_START_POSITION_Y              (1000.0)            /* [mm] */
+#define MATCH_START_POSITION_THETA_YELLOW   0.0                 /* [°] */
+#define MATCH_START_POSITION_THETA_BLUE     180.0               /* [°] */
 
-/* côté jaune */
-inline pose_t trajectoryYellowPoseArray[2] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_YELLOW, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, waitingTime_u32},
-  /* Position du garde manger à viser */
-  { MATCH_START_POSITION_X_YELLOW, Y1, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 500},
-  { X2, Y2, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0},
-};
-#define nbMovementYellow              sizeof(trajectoryYellowPoseArray) / sizeof(trajectoryYellowPoseArray[0])
-
-/* côté bleu */
-inline pose_t trajectoryBluePoseArray[2] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_BLUE, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, waitingTime_u32},
-  /* Position du garde manger à viser */
-  { MATCH_START_POSITION_X_BLUE, Y1, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 500},
-  { 3000.0 - X2, Y2, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0},
-};
-#define nbMovementBlue                sizeof(trajectoryBluePoseArray) / sizeof(trajectoryBluePoseArray[0])
 
 #endif
 
@@ -217,48 +252,24 @@ inline pose_t trajectoryBluePoseArray[2] = {
 #ifdef PAMI_5
 
 /* Match Parameters */
-//#define DUREE_ATTENTE_S             2.0                       /* Wait time before start [s], should be 85 seconds */
-//#define DUREE_ATTENTE_MS            DUREE_ATTENTE_S * 1000.0  /* Wait time before start [ms] */
-
-#define MATCH_START_DELAY_S           90.0                       /* Pami delayed start time [s], should be 85 seconds */
+#define MATCH_START_DELAY_S           0.0                       /* if delayed start time [s], should be 0 seconds */
 #define MATCH_START_DELAY_MS          MATCH_START_DELAY_S * 1000.0 /* same in [ms] */
 
-#define MATCH_DURATION_S              99.0                      /* Match duration [s] */
+#define MATCH_DURATION_S              99.5                      /* Match duration [s] */
 #define MATCH_DURATION_MS             MATCH_DURATION_S * 1000.0 /* Match duration [ms] */
+
+#define MATCH_GOTO_END_EVENT_S        85.0                      /* Match time to go to end event */
+#define MATCH_GOTO_END_EVENT_MS       MATCH_GOTO_END_EVENT_S * 1000.0
 
 #define PAMI_WIDTH                    85.0                      /* From left wheel to right wheel [mm] */
 #define PAMI_BACKWIDTH                60.0                      /* From wheel contact point to back [mm] */
 
-#define MATCH_START_POSITION_X_YELLOW 400.0                     /* [mm] */
-#define MATCH_START_POSITION_X_BLUE   (3000.0 - MATCH_START_POSITION_X_YELLOW) /* [mm] */
-#define MATCH_START_POSITION_Y        1800.0                    /* [mm] */
-#define MATCH_START_POSITION_THETA    -90.0                     /* [°] */
-#define Y1                            1400.0
-#define X2                            140.0
-#define Y2                            840.0
-#define Y                             1100.0
+#define MATCH_START_POSITION_X_YELLOW       (350.0)             /* [mm] */
+#define MATCH_START_POSITION_X_BLUE         (2650.0)            /* [mm] */
+#define MATCH_START_POSITION_Y              (1000.0)            /* [mm] */
+#define MATCH_START_POSITION_THETA_YELLOW   0.0                 /* [°] */
+#define MATCH_START_POSITION_THETA_BLUE     180.0               /* [°] */
 
-/* côté jaune */
-inline pose_t trajectoryYellowPoseArray[3] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_YELLOW, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, waitingTime_u32},
-  /* Position du garde manger à viser */
-  { MATCH_START_POSITION_X_YELLOW, Y1, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR,500},
-  { MATCH_START_POSITION_X_YELLOW, Y, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-  { X2, Y2, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-};
-#define nbMovementYellow              sizeof(trajectoryYellowPoseArray) / sizeof(trajectoryYellowPoseArray[0])
-
-/* côté bleu */
-inline pose_t trajectoryBluePoseArray[3] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_BLUE, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, waitingTime_u32},
-  /* Position du garde manger à viser */
-  { MATCH_START_POSITION_X_BLUE, Y1, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 500},
-  { MATCH_START_POSITION_X_BLUE, Y, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-  { 3000.0 - X2, Y2, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-};
-#define nbMovementBlue                sizeof(trajectoryBluePoseArray) / sizeof(trajectoryBluePoseArray[0])
 
 #endif
 
@@ -268,111 +279,24 @@ inline pose_t trajectoryBluePoseArray[3] = {
 #ifdef PAMI_6
 
 /* Match Parameters */
-//#define DUREE_ATTENTE_S             2.0                       /* Wait time before start [s], should be 85 seconds */
-//#define DUREE_ATTENTE_MS            DUREE_ATTENTE_S * 1000.0  /* Wait time before start [ms] */
-
-#define MATCH_START_DELAY_S           89.0                       /* Pami delayed start time [s], should be 85 seconds */
+#define MATCH_START_DELAY_S           0.0                       /* if delayed start time [s], should be 0 seconds */
 #define MATCH_START_DELAY_MS          MATCH_START_DELAY_S * 1000.0 /* same in [ms] */
 
-#define MATCH_DURATION_S              99.0                      /* Match duration [s] */
+#define MATCH_DURATION_S              99.5                      /* Match duration [s] */
 #define MATCH_DURATION_MS             MATCH_DURATION_S * 1000.0 /* Match duration [ms] */
+
+#define MATCH_GOTO_END_EVENT_S        85.0                      /* Match time to go to end event */
+#define MATCH_GOTO_END_EVENT_MS       MATCH_GOTO_END_EVENT_S * 1000.0
 
 #define PAMI_WIDTH                    85.0                      /* From left wheel to right wheel [mm] */
 #define PAMI_BACKWIDTH                60.0                      /* From wheel contact point to back [mm] */
 
-#define MATCH_START_POSITION_X_YELLOW 525.0                     /* [mm] */
-#define MATCH_START_POSITION_X_BLUE   (3000.0 - MATCH_START_POSITION_X_YELLOW) /* [mm] */
-#define MATCH_START_POSITION_Y        1800.0                    /* [mm] */
-#define MATCH_START_POSITION_THETA    -90.0                     /* [°] */
-#define Y1                            1450.0
-#define Y2                            1200.0
-#define X3                            1250.0
-#define Y3                            1450.0
+#define MATCH_START_POSITION_X_YELLOW       (350.0)             /* [mm] */
+#define MATCH_START_POSITION_X_BLUE         (2650.0)            /* [mm] */
+#define MATCH_START_POSITION_Y              (1000.0)            /* [mm] */
+#define MATCH_START_POSITION_THETA_YELLOW   0.0                 /* [°] */
+#define MATCH_START_POSITION_THETA_BLUE     180.0               /* [°] */
 
-/* côté jaune */
-inline pose_t trajectoryYellowPoseArray[3] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_YELLOW, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, waitingTime_u32},
-  /* Position du garde manger à viser */
-  { MATCH_START_POSITION_X_YELLOW, Y1, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 500},
-  { MATCH_START_POSITION_X_YELLOW, Y2, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-  { X3, Y3, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-};
-#define nbMovementYellow              sizeof(trajectoryYellowPoseArray) / sizeof(trajectoryYellowPoseArray[0])
-
-/* côté bleu */
-inline pose_t trajectoryBluePoseArray[3] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_BLUE, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, waitingTime_u32},
-  /* Position du garde manger à viser */
-  { MATCH_START_POSITION_X_BLUE, Y1, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 500},
-  { MATCH_START_POSITION_X_BLUE, Y2, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-  { 3000.0 - X3, Y3, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0},
-};
-#define nbMovementBlue                sizeof(trajectoryBluePoseArray) / sizeof(trajectoryBluePoseArray[0])
-
-#endif
-
-/******************************************************************************
-   This is the match configuration of the PAMI GRENIER
- ******************************************************************************/
-#ifdef PAMI_G
-
-/* Match Parameters */
-//#define DUREE_ATTENTE_S             2.0                       /* Wait time before start [s], should be 85 seconds */
-//#define DUREE_ATTENTE_MS            DUREE_ATTENTE_S * 1000.0  /* Wait time before start [ms] */
-
-#define MATCH_START_DELAY_S           0.0                       /* Pami delayed start time [s], should be 85 seconds */
-#define MATCH_START_DELAY_MS          MATCH_START_DELAY_S * 1000.0 /* same in [ms] */
-
-#define MATCH_DURATION_S              98.0                      /* Match duration [s] */
-#define MATCH_DURATION_MS             MATCH_DURATION_S * 1000.0 /* Match duration [ms] */
-
-#define PAMI_WIDTH                    115.0                     /* From left wheel to right wheel [mm] */
-#define PAMI_BACKWIDTH                57.5                      /* From wheel contact point to back [mm] */
-
-#define MATCH_START_POSITION_X_YELLOW 750.0                     /* [mm] */
-#define MATCH_START_POSITION_X_BLUE   (3000.0 - MATCH_START_POSITION_X_YELLOW) /* [mm] */
-#define MATCH_START_POSITION_Y        1900.0                    /* [mm] */
-#define MATCH_START_POSITION_THETA_YELLOW    0.0                       /* [°] */
-#define MATCH_START_POSITION_THETA_BLUE    -90.0                       /* [°] */
-
-/* côté jaune */
-inline pose_t trajectoryYellowPoseArray[9] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_YELLOW, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, waitingTime_u32},
-  /* Position du garde manger à viser */
-  { 800.0, 1900.0, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0, ACTION_MGR_ID_NONE, NOWAIT},
-  { 800.0, 1750.0, NO_THETA_ALIGN, MOVE_BACKWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0, ACTION_MGR_ID_GRAB_BOXES, WAIT},  /* Ventouse */
-  { 800.0, 1680.0, NO_THETA_ALIGN, MOVE_BACKWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0, ACTION_MGR_ID_NONE, NOWAIT},      /* push boxes and lower boxes ?*/
-  { 800.0, 1750.0, NO_THETA_ALIGN, MOVE_BACKWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0, ACTION_MGR_ID_NONE, NOWAIT},       /* go back */
-  { 875.0, 1750.0, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0, ACTION_MGR_ID_NONE, NOWAIT},       
-  { 1250.0, 1750.0, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0, ACTION_MGR_ID_PLACE_BOX_1, WAIT}, /* Deventouse 1 */
-  { 1500.0, 1750.0, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0, ACTION_MGR_ID_PLACE_BOX_3, WAIT}, /* Deventouse 2 */
-  { 1800.0, 1750.0, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0, ACTION_MGR_ID_PLACE_BOX_2, WAIT}, /* Deventouse 3 */
-  /* End point */
-  { 1800.0, 1650.0, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0, ACTION_MGR_ID_NONE, NOWAIT},
-
-};
-#define nbMovementYellow              sizeof(trajectoryYellowPoseArray) / sizeof(trajectoryYellowPoseArray[0])
-
-/* côté bleu */
-inline pose_t trajectoryBluePoseArray[9] = {
-  /* Position de départ */
-  //{MATCH_START_POSITION_X_BLUE, MATCH_START_POSITION_Y, MATCH_START_POSITION_THETA, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR},
-  /* Position du garde manger à viser */
-  { 3000.0 - 800.0, 1900.0, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0, ACTION_MGR_ID_NONE, NOWAIT},
-  { 3000.0 - 800.0, 1750.0, NO_THETA_ALIGN, MOVE_BACKWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0, ACTION_MGR_ID_GRAB_BOXES, WAIT},   /* Ventouse */
-  { 3000.0 - 800.0, 1680.0, NO_THETA_ALIGN, MOVE_BACKWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0, ACTION_MGR_ID_NONE, NOWAIT},       /* push boxes and lower boxes ?*/
-  { 3000.0 - 800.0, 1750.0, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, NO_OBSTACLE_SENSOR, 0, ACTION_MGR_ID_NONE, NOWAIT},        /* go back */
-  { 3000.0 - 875.0, 1750.0, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0, ACTION_MGR_ID_NONE, NOWAIT},
-  { 3000.0 - 1250.0, 1750.0, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0, ACTION_MGR_ID_PLACE_BOX_1, WAIT},  /* Deventouse 1 */
-  { 3000.0 - 1500.0, 1750.0, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0, ACTION_MGR_ID_PLACE_BOX_3, WAIT},  /* Deventouse 2 */
-  { 3000.0 - 1800.0, 1750.0, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0, ACTION_MGR_ID_PLACE_BOX_2, WAIT},  /* Deventouse 3 */
-  /* End point */
-  { 3000.0 - 1800.0, 1650.0, NO_THETA_ALIGN, MOVE_FORWARD, NO_RESET_THETA, OBSTACLE_SENSOR, 0, ACTION_MGR_ID_NONE, NOWAIT},
-};
-#define nbMovementBlue                sizeof(trajectoryBluePoseArray) / sizeof(trajectoryBluePoseArray[0])
 
 #endif
 

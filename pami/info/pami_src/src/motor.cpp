@@ -5,6 +5,7 @@
 #include <ESP32Servo.h>
 #include "config.h"
 #include "motor.h"
+#include "eeprom.h"
 
 /******************************************************************************
    Constants and Macros
@@ -35,6 +36,7 @@ ESP32PWM motorRightPwmA2;
  ******************************************************************************/
 int16_t motorLeftSpeed_i16;
 int16_t motorRightSpeed_i16;
+uint16_t motorDeadzone_u16_g;
 
 /******************************************************************************
    Functions Definitions
@@ -65,6 +67,27 @@ void MotorInit()
 	motorRightPwmA1.attachPin(MOTOR_RIGHT_PIN_INA1, MOTOR_PWM_FREQ, MOTOR_PWM_RES);
 	motorRightPwmA2.attachPin(MOTOR_RIGHT_PIN_INA2, MOTOR_PWM_FREQ, MOTOR_PWM_RES);
   MotorStop();
+
+  if (EepromGetEnable() == true) {
+    /* Get parameters from eeprom if enabled */
+    motorDeadzone_u16_g = EepromGetUInt("motorDeadZone");
+  } else {
+    /* else get the standard paramters */
+    motorDeadzone_u16_g = MOTOR_DEADZONE;
+  }
+
+  Serial.print("Motor|Deadzone : ");
+  Serial.println(motorDeadzone_u16_g);
+}
+
+void MotorSetDeadzone(uint16_t value_u16)
+{
+  motorDeadzone_u16_g = value_u16;
+}
+
+uint16_t MotorGetDeadzone()
+{
+  return motorDeadzone_u16_g;
 }
 
 /**
@@ -110,11 +133,11 @@ void MotorLeftSetSpeed(double motorSpeed_d)
   /* Suppress deadzone */
   if (motorSpeed_d > 0)
   {
-    motorSpeed_d = motorSpeed_d + MOTOR_DEADZONE;
+    motorSpeed_d = motorSpeed_d + motorDeadzone_u16_g;
   }
   else
   {
-    motorSpeed_d = motorSpeed_d - MOTOR_DEADZONE;
+    motorSpeed_d = motorSpeed_d - motorDeadzone_u16_g;
   }
 
   /* Saturate to 255 */
@@ -175,11 +198,11 @@ void MotorRightSetSpeed(double motorSpeed_d)
   /* Suppress deadzone */
   if (motorSpeed_d > 0)
   {
-    motorSpeed_d = motorSpeed_d + MOTOR_DEADZONE;
+    motorSpeed_d = motorSpeed_d + motorDeadzone_u16_g;
   }
   else
   {
-    motorSpeed_d = motorSpeed_d - MOTOR_DEADZONE;
+    motorSpeed_d = motorSpeed_d - motorDeadzone_u16_g;
   }
 
   /* Saturate to 255 */
@@ -255,22 +278,6 @@ void MotorTest(int16_t speed)
   MotorLeftSetSpeed(0);
   MotorRightSetSpeed(0);
   delay(1000);
-}
-
-void MotorDetectDeadzone()
-{
-  static int16_t speed_u16;
-
-  for (speed_u16; speed_u16<255; speed_u16++)
-  {
-    Serial.print("DeadzoneDetect : ");
-    Serial.println(speed_u16);
-  
-    MotorLeftSetSpeed(speed_u16);
-    MotorRightSetSpeed(speed_u16);
-    delay(100);
-  }
-
 }
 
 int16_t motorLeftGetSpeed()

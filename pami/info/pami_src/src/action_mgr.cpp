@@ -4,8 +4,9 @@
 #include <Arduino.h>
 #include "config.h"
 #include "action_mgr.h"
-#include "match_mgr.h"
+#include "led.h"
 #include "position_mgr.h"
+#include "robot_mgr.h"
 #include "servo_board.h"
 
 /******************************************************************************
@@ -17,7 +18,6 @@
 /******************************************************************************
   Types declarations
 ******************************************************************************/
-#ifdef PAMI_G
 typedef struct ActionProgramStruct {
   ActionMgrIdEn actionId_en;          /* Id of the action to do */
   bool waitTofinish_b;                /* false to not wait, true to wait for the move to finish before doing the next */
@@ -40,73 +40,26 @@ typedef struct ActionCatalogStruct {
  
 /* Action program from json, test filler for now */
 static actionProgram_t actionProgramTest_st = {
-  ACTION_MGR_ID_READY, WAIT
+  ACTION_MGR_ID_READY, WAIT_ACTION_END
 };
 
-#define ACTION_MGR_READY_NBSTEPS  1
+#define ACTION_MGR_READY_NBSTEPS  2
 static actionStep_t actionStepReady_st[ACTION_MGR_READY_NBSTEPS] = {
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_ID, SERVO_BOARD_ARM_RETRACTED, NODELAY, WAIT},
+  /* Get every actuator in ready state */
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, SERVO_BOARD_ARM_LEFT_RETRACTED, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, SERVO_BOARD_ARM_RIGHT_RETRACTED, NODELAY, NO_WAIT_ACTION_END},
 };
 
-#define ACTION_MGR_GRAB_BOXES_NBSTEPS  12
-static actionStep_t actionStepGrabBoxes_st[ACTION_MGR_GRAB_BOXES_NBSTEPS] = {
-  {ACTION_ACTUATOR_TYPE_OUTPUT, SUCTION_2, HIGH, 0, WAIT},                              /* Suction ON */
-  {ACTION_ACTUATOR_TYPE_OUTPUT, SUCTION_1, LOW, 0, WAIT}, 
-  {ACTION_ACTUATOR_TYPE_OUTPUT, SUCTION_3, LOW, 0, WAIT},
-  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 20.0, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_ID, SERVO_BOARD_ARM_EXTENDED, 0, WAIT},  /* Arm in place */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_ID, SERVO_BOARD_ARM_GRAB, 2000, WAIT},   /* Arm push */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_ID, SERVO_BOARD_ARM_LIFT, 2000, WAIT},   /* Arm Lift */
-  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, -100.0, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 100.0, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_ID, SERVO_BOARD_ARM_TRANSPORT, 0, WAIT},   /* Arm Lift */
-  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, 70.0, NODELAY, WAIT},
-  {ACTION_ACTUATOR_TYPE_MOTOR, 1u, -100.0, NODELAY, WAIT},
-};
-
-#define ACTION_MGR_TRANSPORT_NBSTEPS  1
-static actionStep_t actionStepTransport_st[ACTION_MGR_TRANSPORT_NBSTEPS] = {
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_ID, SERVO_BOARD_ARM_TRANSPORT, NODELAY, WAIT},
-};
-
-#define ACTION_MGR_PLACE_BOX_1_NBSTEPS  2
-static actionStep_t actionStepPlaceBox1_st[ACTION_MGR_PLACE_BOX_1_NBSTEPS] = {
-  {ACTION_ACTUATOR_TYPE_OUTPUT, SUCTION_1, HIGH, 1000, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_ID, SERVO_BOARD_ARM_TRANSPORT, 0, WAIT},
-};
-
-#define ACTION_MGR_PLACE_BOX_2_NBSTEPS  2
-static actionStep_t actionStepPlaceBox2_st[ACTION_MGR_PLACE_BOX_2_NBSTEPS] = {
-  {ACTION_ACTUATOR_TYPE_OUTPUT, SUCTION_2, LOW, 1000, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_ID, SERVO_BOARD_ARM_TRANSPORT, 0, WAIT},
-};
-
-#define ACTION_MGR_PLACE_BOX_3_NBSTEPS  2
-static actionStep_t actionStepPlaceBox3_st[ACTION_MGR_PLACE_BOX_3_NBSTEPS] = {
-  {ACTION_ACTUATOR_TYPE_OUTPUT, SUCTION_3, HIGH, 1000, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_ID, SERVO_BOARD_ARM_TRANSPORT, 0, WAIT},
-};
-
-#define ACTION_MGR_EAT_NUTS_NBSTEPS  2
-static actionStep_t actionStepEatNuts_st[ACTION_MGR_EAT_NUTS_NBSTEPS] = {
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_ID, SERVO_BOARD_ARM_EXTENDED, 2000, WAIT},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_ID, SERVO_BOARD_ARM_RETRACTED, 2000, WAIT},
-};
-
-#define ACTION_MGR_SHUTDOWN_NBSTEPS  1
+#define ACTION_MGR_SHUTDOWN_NBSTEPS  3
 static actionStep_t actionStepShutdown_st[ACTION_MGR_SHUTDOWN_NBSTEPS] = {
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_ID, -1, NODELAY, NOWAIT},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, -1, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, -1, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_LED_ANIM, LED_ALL, LED_ANIM_STATE_OFF, NODELAY, NO_WAIT_ACTION_END},
 };
 
-static actionCatalog_t actionMgrCatalog_st[9] = {
+static actionCatalog_t actionMgrCatalog_st[3] = {
   {ACTION_MGR_ID_NONE, NULL},
   {ACTION_MGR_ID_READY, &actionStepReady_st[0], ACTION_MGR_READY_NBSTEPS},
-  {ACTION_MGR_ID_GRAB_BOXES, &actionStepGrabBoxes_st[0], ACTION_MGR_GRAB_BOXES_NBSTEPS},
-  {ACTION_MGR_ID_TRANSPORT, &actionStepTransport_st[0], ACTION_MGR_TRANSPORT_NBSTEPS},
-  {ACTION_MGR_ID_PLACE_BOX_1, &actionStepPlaceBox1_st[0], ACTION_MGR_PLACE_BOX_1_NBSTEPS},
-  {ACTION_MGR_ID_PLACE_BOX_2, &actionStepPlaceBox2_st[0], ACTION_MGR_PLACE_BOX_2_NBSTEPS},
-  {ACTION_MGR_ID_PLACE_BOX_3, &actionStepPlaceBox3_st[0], ACTION_MGR_PLACE_BOX_3_NBSTEPS},
-  {ACTION_MGR_ID_EAT_NUTS, &actionStepEatNuts_st[0], ACTION_MGR_EAT_NUTS_NBSTEPS},
   {ACTION_MGR_ID_SHUTDOWN, &actionStepShutdown_st[0], ACTION_MGR_SHUTDOWN_NBSTEPS},
 };
 
@@ -120,6 +73,7 @@ uint8_t actionMgrNbStep_u8_g;
 bool actionMgrCurrentActionIsWait_b_g;
 
 uint32_t actionMgrCurrentActionStartTime_u32;
+bool actionMgrDbgFlag;
 /******************************************************************************
    Functions Definitions
  ******************************************************************************/
@@ -139,6 +93,7 @@ void ActionMgrInit()
   actionMgrCurrentStep_u8_g = 0;
   actionMgrNbStep_u8_g = 0;
   actionMgrCurrentActionIsWait_b_g = false;
+  actionMgrDbgFlag = false;
   ServoBoardInit();
   /* Load action READY at startup */
   ActionMgrSetNextAction(ACTION_MGR_ID_READY, true);
@@ -189,7 +144,7 @@ void ActionMgrUpdate(bool timeMeasure_b)
 
           actionStepCurrent_pst = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].actionStep_pst;
 
-          /* Retrieves the current action step parameters for the action catalog */
+          /* Retrieves the current action step parameters from the action catalog */
           actuatorTypeCurrent_en = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].actuatorType_en;
           actuatorIdCurrent_u8 = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].id_u8;
           actuatorTargetCurrent_d = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].target_d;
@@ -232,20 +187,38 @@ void ActionMgrUpdate(bool timeMeasure_b)
           } else if (actuatorTypeCurrent_en == ACTION_ACTUATOR_TYPE_DYNAMIXEL)
           {
             /* Sets the action in the dxl controller */
-            nextStepSet_b = true;
+            // if (ActuatorDxlSetGoalPosition(actuatorIdCurrent_u8, actuatorTargetCurrent_d) == 0)
+            // {
+            //   Serial.println("ActionMgr|CurrentStep - Target impossible.");
+            // }
+            // else
+            // {
+            //   nextStepSet_b = true;
+            // }
+          } else if (actuatorTypeCurrent_en == ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL)
+          {
+            /* Sets the action in the dxl controller */
+            // if (ActuatorDxlSetGoalVelocity(actuatorIdCurrent_u8, actuatorTargetCurrent_d) == 0)
+            // {
+            //   Serial.println("ActionMgr|CurrentStep - Target impossible.");
+            // }
+            // else
+            // {
+            //   nextStepSet_b = true;
+            // }
           } else if (actuatorTypeCurrent_en == ACTION_ACTUATOR_TYPE_MOTOR)
           {
             /* Goto either distance or orientation */
             switch (actuatorIdCurrent_u8)
             {
               case 1u:
-                PositionMgrGotoDistanceMilliMeter(actuatorTargetCurrent_d, true);
+                PositionMgrGotoDistanceMilliMeter(actuatorTargetCurrent_d, true, VITESSE_PROXI, ACCELERATION_PROXI);
                 Serial.print("ActionMgr|CurrentStep - GotoDistance : ");
                 Serial.println(actuatorTargetCurrent_d);
                 nextStepSet_b = true;
                 break;
               case 2u:
-                PositionMgrGotoOrientationDegree(actuatorTargetCurrent_d);
+                PositionMgrGotoOrientationDegree(actuatorTargetCurrent_d, VITESSE_PROXI, ACCELERATION_PROXI);
                 Serial.print("ActionMgr|CurrentStep - GotoOrientation : ");
                 Serial.println(actuatorTargetCurrent_d);
                 nextStepSet_b = true;
@@ -256,20 +229,27 @@ void ActionMgrUpdate(bool timeMeasure_b)
             }
           } else if (actuatorTypeCurrent_en == ACTION_SENSOR_TYPE_COLOR)
           {
+            /* Launch a color measure and wait for the result */
+            //ColorSensorStartMeasure();
             nextStepSet_b = true;
-          }else if (actuatorTypeCurrent_en == ACTION_ACTUATOR_TYPE_OUTPUT)
+          } else if (actuatorTypeCurrent_en == ACTION_LED_COLOR)
           {
-            /* Set the pin (id) to the state (target)*/
-            digitalWrite(actuatorIdCurrent_u8, actuatorTargetCurrent_d);
-
-            if (ACTION_MGR_DEBUG)
-            {
-              Serial.print("ActionMgr|Setting pin ");
-              Serial.print(actuatorIdCurrent_u8);
-              Serial.print(" to ");
-              Serial.println(actuatorTargetCurrent_d);
-            }
-
+            /* If the led color is for a specific led or for all leds*/
+            /* TODO how to transmit color id here? */
+            if (actuatorIdCurrent_u8 != LED_ALL)
+              LedSetColor(actuatorIdCurrent_u8, (CRGB)actuatorTargetCurrent_d);
+            else
+              LedSetColorAll((CRGB)actuatorTargetCurrent_d);
+              
+            nextStepSet_b = true;
+          }else if (actuatorTypeCurrent_en == ACTION_LED_ANIM)
+          {
+            /* If the led anim is for a specific led or for all leds*/
+            if (actuatorIdCurrent_u8 != LED_ALL)
+              LedSetAnim(actuatorIdCurrent_u8, (LedAnimStateEn)actuatorTargetCurrent_d);
+            else
+              LedSetAnimAll((LedAnimStateEn)actuatorTargetCurrent_d);
+              
             nextStepSet_b = true;
           }
 
@@ -312,6 +292,27 @@ void ActionMgrUpdate(bool timeMeasure_b)
             /* Keeps on waiting */
             //Serial.println("ActionMgr|Waiting");
           }
+        } else if (actuatorTypeCurrent_en == ACTION_ACTUATOR_TYPE_DYNAMIXEL)
+        {
+          // if (ActuatorDxlControllerIsFinished(actuatorIdCurrent_u8) == true)
+          // {
+          //   /* the step is finished, should test supp delay */
+          //   actuatorStartDelayMs_u32 = currentTime_u32;
+          //   actionMgrState_en_g = ACTION_MGR_STATE_SUPP_DELAY;
+          // }
+          // else
+          // {
+          //   /* Keeps on waiting */
+          //   //Serial.println("ActionMgr|Waiting on Dxl");
+          // }
+        } else if (actuatorTypeCurrent_en == ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL)
+        {
+          // /* TODO : No means for now to now if the move is finished because of wheel mode */
+          // /* So this is dealt as move directly finished and relies on a supplementary delay to specifiy duration of rotation */
+
+          // /* the step is finished, should test supp delay */
+          // actuatorStartDelayMs_u32 = currentTime_u32;
+          // actionMgrState_en_g = ACTION_MGR_STATE_SUPP_DELAY;
         }else if (actuatorTypeCurrent_en == ACTION_ACTUATOR_TYPE_MOTOR)
         {
           if ( PositionMgrGetState() == POSITION_STATE_STOPPED)
@@ -325,11 +326,21 @@ void ActionMgrUpdate(bool timeMeasure_b)
             /* Keeps on waiting */
             //Serial.println("ActionMgr|Waiting on motor");
           }
-        }if (actuatorTypeCurrent_en == ACTION_ACTUATOR_TYPE_OUTPUT)
+        }else if (actuatorTypeCurrent_en == ACTION_SENSOR_TYPE_COLOR)
         {
-          /* We should not be here, output is instantaneous */
-          actuatorStartDelayMs_u32 = currentTime_u32;
-          actionMgrState_en_g = ACTION_MGR_STATE_SUPP_DELAY;
+          // if ( ColorSensorIsFinished() == true)
+          // {
+          //   Serial.println("ActionMgr|Color sensor");
+            
+          //   /* the step is finished, should test supp delay */
+          //   actuatorStartDelayMs_u32 = currentTime_u32;
+          //   actionMgrState_en_g = ACTION_MGR_STATE_SUPP_DELAY;
+          // }
+          // else
+          // {
+          //   /* Keeps on waiting */
+          //   //Serial.println("ActionMgr|Waiting on color sensor.");
+          // }
         }
         break;
 
@@ -337,8 +348,12 @@ void ActionMgrUpdate(bool timeMeasure_b)
         /* Test if a supplementary delay is needed */
         if ( (currentTime_u32 - actuatorStartDelayMs_u32) < actuatorSupplDelayMs_u32 )
         {
-          /* Waiting for the delay to finish */
-          Serial.println("ActionMgr|Waiting supplementary delay.");
+          if (actionMgrDbgFlag == false)
+          {
+            actionMgrDbgFlag = true;
+            /* Waiting for the delay to finish */
+            Serial.println("ActionMgr|Waiting supplementary delay.");
+          }
         }
         else
         {
@@ -370,6 +385,8 @@ void ActionMgrUpdate(bool timeMeasure_b)
       default:
         break;
     }
+    
+    LedSetActionState(actionMgrState_en_g);
 
     /* Measure execution time if needed */
     if (timeMeasure_b)
@@ -385,86 +402,19 @@ void ActionMgrUpdate(bool timeMeasure_b)
 bool ActionMgrSetNextAction(uint8_t actionId_u8, bool isWait_b)
 {
   bool result_b = false;
+  actionMgrDbgFlag = false;
 
   /* Verify if the action mgr has nothing to do, else do not proceed */
-  if ( (actionMgrState_en_g == ACTION_MGR_STATE_NONE) || (actionMgrState_en_g == ACTION_MGR_STATE_DONE) )
+  if ( (actionMgrState_en_g == ACTION_MGR_STATE_NONE) || (actionMgrState_en_g == ACTION_MGR_STATE_DONE) || (actionId_u8 == ACTION_MGR_ID_SHUTDOWN) )
   {
     actionMgrCurrentActionStartTime_u32 = millis();
-    /* This sould load the new action, by id reference */
-    /* TODO is it necessary to do the switch? are there differences between ids?
-      Maybe just a verification of a valid id is enough ? */
-    switch(actionId_u8)
-    {
-      case ACTION_MGR_ID_NONE:
-        break;
+    /* This loads the new action, by id reference */
+    actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
+    actionMgrCurrentActionId_u8_g = actionId_u8;
+    actionMgrCurrentStep_u8_g = 0;
+    actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
+    actionMgrCurrentActionIsWait_b_g = isWait_b;
     
-      case ACTION_MGR_ID_READY:
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-
-      case ACTION_MGR_ID_GRAB_BOXES:
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-        
-      case ACTION_MGR_ID_TRANSPORT:
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-
-      case ACTION_MGR_ID_PLACE_BOX_1:
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-
-      case ACTION_MGR_ID_PLACE_BOX_2:
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-
-      case ACTION_MGR_ID_PLACE_BOX_3:
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-        
-      case ACTION_MGR_ID_EAT_NUTS:
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-
-      case ACTION_MGR_ID_SHUTDOWN:
-        actionMgrState_en_g = ACTION_MGR_STATE_NEXT_STEP;
-        actionMgrCurrentActionId_u8_g = actionId_u8;
-        actionMgrCurrentStep_u8_g = 0;
-        actionMgrNbStep_u8_g = actionMgrCatalog_st[actionMgrCurrentActionId_u8_g].nbSteps;
-        actionMgrCurrentActionIsWait_b_g = isWait_b;
-        break;
-
-      default:
-        break; 
-    }
     result_b = true;
 
     if (ACTION_MGR_DEBUG)
@@ -502,5 +452,3 @@ ActionMgrStateEn ActionMgrGetState()
 {
   return actionMgrState_en_g;
 }
-
-#endif

@@ -51,18 +51,18 @@ uint16_t obstacleSensorThreshold_u16;
 */
 void ObstacleSensorInit()
 {
+    Serial.print("ObsSensor|Init : ");
 #if DEBUG_SIMULATION == false
   sensor.setTimeout(500);
   if (!sensor.init())
   {
-    Serial.println("Failed to detect and initialize sensor!");
-    while (1) {}
+    Serial.println("Failed");
+   LedSetError(LED_COLOR, false);
   }
   else
   {
-#ifndef PAMI_G
-    LedSetAnim(LED4_ID, ANIM_STATE_ON);
-#endif
+    Serial.println("Ok");
+    LedSetError(LED_COLOR, true);
   }
 #else
     Serial.println("Simulation, no sensor connected");
@@ -73,20 +73,23 @@ void ObstacleSensorInit()
 
 void ObstacleSensorStart()
 {
+#if DEBUG_NO_OBS == false
   obstacleSensorEnable_b = true;
-  /* Blinking once Led 4 to indicate sensor enabled */
-#ifndef PAMI_G
-  LedSetAnim(LED4_ID, ANIM_STATE_BLINK);
-  LedSetBlinkNb(LED4_ID, 1);
+  /* Blinking once to indicate sensor enabled */
+  LedSetAnim(LED_COLOR, LED_ANIM_STATE_BLINK);
+#else
+    Serial.println("Simulation, no sensor started");
 #endif
 }
 
 void ObstacleSensorStop()
 {
+#if DEBUG_NO_OBS == false
   obstacleSensorEnable_b = false;
-#ifndef PAMI_G
   /* Led full on to indicate sensor off */
-  LedSetAnim(LED4_ID, ANIM_STATE_ON);
+  LedSetAnim(LED_COLOR, LED_ANIM_STATE_ON);
+#else
+    Serial.println("Simulation, no sensor stopped");
 #endif
 }
 

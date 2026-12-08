@@ -7,7 +7,7 @@
 #include <Adafruit_SSD1306.h>
 #include "config.h"
 #include "ihm.h"
-#include "match_mgr.h"
+#include "robot_mgr.h"
 #include "motor.h"
 #include "obstacle_sensor.h"
 #include "odometry.h"
@@ -136,38 +136,38 @@ void IhmDrawScreenMatch()
 
   display.setTextSize(2);
   display.setTextColor(SSD1306_BLACK, SSD1306_WHITE);  /* Draw inverted text */
-  switch (MatchMgrGetState())
+  switch (RobotMgrGetState())
   {
-    case MATCH_STATE_NONE:
+    case ROBOT_STATE_NONE:
       display.print(F(" - Match -"));
       break;
 
-    case MATCH_STATE_COLOR_SELECTION:
+    case ROBOT_STATE_COLOR_SELECTION:
       /* Waiting for color selection */
       display.print(F(" - Select-"));
       break;
 
-    case MATCH_STATE_BORDER_ADJUST:
+    case ROBOT_STATE_BORDER_CALIB:
       /* Adjusting to border */
       display.print(F(" - Calib -"));
       break;
 
-    case MATCH_STATE_READY:
+    case ROBOT_STATE_READY:
       /* Ready, waiting to start */
       display.print(F(" - Ready -"));
       break;
 
-    case MATCH_STATE_ON_WAITING:
+    case ROBOT_STATE_MATCH_WAIT:
       /* In a wait timer */
       display.print(F(" - Wait. -"));
       break;
 
-    case MATCH_STATE_ON_MOVING:
+    case ROBOT_STATE_MATCH_ON:
       /* Moving */
       display.print(F(" - Go!!! -"));
       break;
 
-    case MATCH_STATE_END:
+    case ROBOT_STATE_MATCH_END:
       /* End of match */
       display.print(F(" -  End  -"));
       break;
@@ -178,17 +178,17 @@ void IhmDrawScreenMatch()
   display.println();
 
   display.setTextColor(SSD1306_WHITE);  /* Draw white text */
-  switch (MatchMgrGetColor())
+  switch (RobotMgrGetColor())
   {
-    case MATCH_COLOR_NONE:
+    case ROBOT_COLOR_NONE:
       display.print(F("Color?"));
       break;
 
-    case MATCH_COLOR_BLUE:
+    case ROBOT_COLOR_BLUE:
       display.print(F("Blue"));
       break;
 
-    case MATCH_COLOR_YELLOW:
+    case ROBOT_COLOR_YELLOW:
       display.print(F("Yellow"));
       break;
 
@@ -202,7 +202,7 @@ void IhmDrawScreenMatch()
   display.setTextColor(SSD1306_WHITE);  /* Draw white text */
 
   display.print(F("Chrono : "));
-  display.print(MatchMgrGetElapsedTimeS());
+  display.print(RobotMgrGetElapsedTimeS());
   display.print(F(" s"));
   display.println();
 
@@ -271,7 +271,7 @@ void IhmDrawScreenSensorDebug()
   display.println();
 
   display.print(F("Vbatt :   "));
-  display.print(analogRead(SENSOR_VBATT_PIN));
+  //display.print(analogRead(SENSOR_VBATT_PIN));
   display.println();
 }
 
