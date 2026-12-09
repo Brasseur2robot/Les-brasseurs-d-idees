@@ -353,13 +353,8 @@ void PositionMgrUpdate(bool timeMeasure_b) {
           dir_i8 = -dir_i8;
         }
         MotorLeftSetSpeed(dir_i8 * MotorGetDeadzone());
-        MotorRightSetSpeed(dir_i8 * MotorGetDeadzone());
+        MotorRightSetSpeed(dir_i8 *    MotorGetDeadzone());
         tc_u8++;
-      }
-      else
-      {
-        MotorLeftSetSpeed(0.0);
-        MotorRightSetSpeed(0.0);
       }
     }
 

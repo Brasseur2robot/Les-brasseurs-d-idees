@@ -51,7 +51,6 @@ void setup() {
   /* Init de tous les modules */
   Serial.println();
   Serial.println("Init Pami Brd");
-  //ActuatorInit();
   LedInit();
   ActionMgrInit();
   ComWifiInit();
@@ -67,16 +66,15 @@ void setup() {
   //SensorInit();
   TrajectoryMgrInit();
   RobotMgrInit();
+  ControllerInit(true);
 }
 
 void loop() {
-  //Serial.println(digitalRead(SWITCH_REED_START_PIN));
   //MotorTest(255);
   //OdometryEncoderTest();
-  //ActuatorUpdate(DEBUG_TIME);
   ActionMgrUpdate(DEBUG_TIME);
   //SensorUpdate(DEBUG_TIME);
-  //ControllerUpdate(DEBUG_TIME);
+  ControllerUpdate(DEBUG_TIME);
   IhmUpdate(DEBUG_TIME); /* Takes too much time, 74ms, now on esp32 26ms */
   LedUpdate(DEBUG_TIME);
   PositionMgrUpdate(DEBUG_TIME);
