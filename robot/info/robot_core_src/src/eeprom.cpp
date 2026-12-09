@@ -31,7 +31,15 @@ bool EepromGetEnable()
 void EepromClear()
 {
     if (eepromEnable_b_g == true ) {
-        Serial.println(preferences.clear());
+        Serial.print("Eeprom|Clearing : ");
+        if (preferences.clear() == true)
+        {
+            Serial.println("OK");
+        }
+        else
+        {
+            Serial.println("Failed");
+        }
     }
 }
 
