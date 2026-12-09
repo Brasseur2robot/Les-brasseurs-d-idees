@@ -88,6 +88,10 @@ void RobotMgrInit()
   /* TEMP Set up the interrupt on the color switch to change the color */
   attachInterrupt(digitalPinToInterrupt(SWITCH_COLOR_PIN), RobotMgrChangeColor, FALLING);
 
+  pinMode(SWITCH_COLOR_PIN, INPUT_PULLUP);
+  pinMode(SWITCH_MODE_PIN, INPUT_PULLUP);
+  pinMode(SWITCH_REED_START_PIN, INPUT_PULLUP);
+
   /* Init the end event timer */
   EventTimerInit(&robotMgrEndEventTimer_st_g);
   EventTimerSetTriggerTime(&robotMgrEndEventTimer_st_g, MATCH_GOTO_END_EVENT_MS);

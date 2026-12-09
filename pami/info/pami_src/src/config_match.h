@@ -71,8 +71,8 @@ static moveOrder_t calibSquareCWMoveOrderArray[CALIB_SQUARE_MOVE_ORDER_NB] = {
 #define MATCH_GOTO_END_EVENT_S        85.0                      /* Match time to go to end event */
 #define MATCH_GOTO_END_EVENT_MS       MATCH_GOTO_END_EVENT_S * 1000.0
 
-#define PAMI_WIDTH                    85.0                      /* From left wheel to right wheel [mm] */
-#define PAMI_BACKWIDTH                60.0                      /* From wheel contact point to back [mm] */
+#define PAMI_WIDTH                    82.0                      /* From left wheel to right wheel [mm] */
+#define PAMI_BACKWIDTH                41.0                      /* From wheel contact point to back [mm] */
 
 #define MATCH_START_POSITION_X_YELLOW       (350.0)             /* [mm] */
 #define MATCH_START_POSITION_X_BLUE         (2650.0)            /* [mm] */
@@ -98,28 +98,15 @@ static moveOrder_t calibYellowMoveOrderArray[CALIB_YELLOW_MOVE_ORDER_NB] = {
   {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
 };
 
-#define TRAJECTORY_YELLOW_MOVE_ORDER_NB 6
+#define TRAJECTORY_YELLOW_MOVE_ORDER_NB 0
 static moveOrder_t matchYellowMoveOrderArray_tst_g[TRAJECTORY_YELLOW_MOVE_ORDER_NB] = {
-  /* Avance jusqu'à presque le centre de la table */
-  {MOVEMENT_ID_ABSOLUTE, 1250.0, 1000.0, NO_THETA_ALIGN,  MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  /* Avance jusqu'à la deuxième carrière (coté droite) */
-  {MOVEMENT_ID_ABSOLUTE, 1250.0,  300.0, -90.0,           MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  /* Avance jusqu'à la zone de mur de droite */
-  {MOVEMENT_ID_ABSOLUTE,  250.0,  650.0, -90.0,           MOVE_BACKWARD, VITESSE_MAX,  ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  /* Avance jusqu'à la première carrière (coté droite) */
-  {MOVEMENT_ID_ABSOLUTE,  750.0,  300.0, -90.0,           MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  /* Avance jusqu'à la zone de mur avant droite */
-  {MOVEMENT_ID_ABSOLUTE,  850.0,  350.0, 135.0,           MOVE_BACKWARD, VITESSE_MAX,  ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  /* Revient vers le centre de la table */
-  {MOVEMENT_ID_ABSOLUTE, 1250.0, 1000.0, NO_THETA_ALIGN,  MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Il n'y à rien à faire pour le pami dans le match */
 };
 
-#define MOVE_ORDER_END_EVENT_YELLOW_NB 2
+#define MOVE_ORDER_END_EVENT_YELLOW_NB 1
 static moveOrder_t moveOrderEndEventYellow_tst_g[MOVE_ORDER_END_EVENT_YELLOW_NB] = {
-  /* Avance devant le Graal et se place dos à lui */
+  /* A l'assaut! */
   {MOVEMENT_ID_ABSOLUTE,           250.0,                                1000.0,   0.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  /* Avance au centre de la zone de fin et tire */
-  {MOVEMENT_ID_ABSOLUTE,           350.0,                                1000.0,   0.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
 };
 
 /* côté bleu */
@@ -140,28 +127,15 @@ static moveOrder_t calibBlueMoveOrderArray[CALIB_BLUE_MOVE_ORDER_NB] = {
   {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
 };
 
-#define TRAJECTORY_BLUE_MOVE_ORDER_NB 6
+#define TRAJECTORY_BLUE_MOVE_ORDER_NB 0
 static moveOrder_t trajectoryBlueMoveOrderArray_tst_g[TRAJECTORY_BLUE_MOVE_ORDER_NB] = {
-  /* Avance jusqu'à presque le centre de la table */
-  {MOVEMENT_ID_ABSOLUTE, 1750.0, 1000.0, NO_THETA_ALIGN,  MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  /* Avance jusqu'à la deuxième carrière (coté droite) */
-  {MOVEMENT_ID_ABSOLUTE, 1750.0,  300.0, -90.0,           MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  /* Avance jusqu'à la zone de mur de droite */
-  {MOVEMENT_ID_ABSOLUTE, 2750.0,  650.0, -90.0,           MOVE_BACKWARD, VITESSE_MAX,  ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  /* Avance jusqu'à la première carrière (coté droite) */
-  {MOVEMENT_ID_ABSOLUTE, 2250.0,  300.0, -90.0,           MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  /* Avance jusqu'à la zone de mur avant droite */
-  {MOVEMENT_ID_ABSOLUTE, 2150.0,  350.0,  45.0,           MOVE_BACKWARD, VITESSE_MAX,  ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  /* Revient vers le centre de la table */
-  {MOVEMENT_ID_ABSOLUTE, 1750.0, 1000.0, NO_THETA_ALIGN,  MOVE_FORWARD, VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Il n'y à rien à faire pour le pami dans le match */
 };
 
-#define MOVE_ORDER_END_EVENT_BLUE_NB 2
+#define MOVE_ORDER_END_EVENT_BLUE_NB 1
 static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
-  /* Avance devant le Graal et se place dos à lui*/
+  /* A l'assaut! */
   {MOVEMENT_ID_ABSOLUTE,          2750.0,                                1000.0, 180.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
-  /* Avance au centre de la zone de fin et tire */
-  {MOVEMENT_ID_ABSOLUTE,          2650.0,                                1000.0, 180.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
 };
 
 #endif
@@ -181,14 +155,72 @@ static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
 #define MATCH_GOTO_END_EVENT_S        85.0                      /* Match time to go to end event */
 #define MATCH_GOTO_END_EVENT_MS       MATCH_GOTO_END_EVENT_S * 1000.0
 
-#define PAMI_WIDTH                    85.0                      /* From left wheel to right wheel [mm] */
-#define PAMI_BACKWIDTH                60.0                      /* From wheel contact point to back [mm] */
+#define PAMI_WIDTH                    82.0                      /* From left wheel to right wheel [mm] */
+#define PAMI_BACKWIDTH                41.0                      /* From wheel contact point to back [mm] */
 
 #define MATCH_START_POSITION_X_YELLOW       (350.0)             /* [mm] */
 #define MATCH_START_POSITION_X_BLUE         (2650.0)            /* [mm] */
 #define MATCH_START_POSITION_Y              (1000.0)            /* [mm] */
 #define MATCH_START_POSITION_THETA_YELLOW   0.0                 /* [°] */
 #define MATCH_START_POSITION_THETA_BLUE     180.0               /* [°] */
+
+/* côté jaune */
+#define CALIB_YELLOW_MOVE_ORDER_NB 8
+static moveOrder_t calibYellowMoveOrderArray[CALIB_YELLOW_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,                              NO_RESET, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,               2000.0 - PAMI_BACKWIDTH, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to Y start position */
+  {MOVEMENT_ID_RELATIVE,  2000.0 - MATCH_START_POSITION_Y - PAMI_BACKWIDTH, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Rotate towards center */
+  {MOVEMENT_ID_RELATIVE,          0.0,                                      0.0,  90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,       PAMI_BACKWIDTH,                      NO_RESET,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to X start position */
+  {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
+
+#define TRAJECTORY_YELLOW_MOVE_ORDER_NB 0
+static moveOrder_t matchYellowMoveOrderArray_tst_g[TRAJECTORY_YELLOW_MOVE_ORDER_NB] = {
+  /* Il n'y à rien à faire pour le pami dans le match */
+};
+
+#define MOVE_ORDER_END_EVENT_YELLOW_NB 1
+static moveOrder_t moveOrderEndEventYellow_tst_g[MOVE_ORDER_END_EVENT_YELLOW_NB] = {
+  /* A l'assaut! */
+  {MOVEMENT_ID_ABSOLUTE,           250.0,                                1000.0,   0.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
+
+/* côté bleu */
+#define CALIB_BLUE_MOVE_ORDER_NB 8
+static moveOrder_t calibBlueMoveOrderArray[CALIB_BLUE_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,                              NO_RESET, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,               2000.0 - PAMI_BACKWIDTH, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to Y start position */
+  {MOVEMENT_ID_RELATIVE,  2000.0 - MATCH_START_POSITION_Y - PAMI_BACKWIDTH, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Rotate towards center */
+  {MOVEMENT_ID_RELATIVE,          0.0,                                      0.0, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD, 3000.0 - PAMI_BACKWIDTH,                   NO_RESET, 180.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to X start position */
+  {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
+
+#define TRAJECTORY_BLUE_MOVE_ORDER_NB 0
+static moveOrder_t trajectoryBlueMoveOrderArray_tst_g[TRAJECTORY_BLUE_MOVE_ORDER_NB] = {
+  /* Il n'y à rien à faire pour le pami dans le match */
+};
+
+#define MOVE_ORDER_END_EVENT_BLUE_NB 1
+static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
+  /* A l'assaut! */
+  {MOVEMENT_ID_ABSOLUTE,          2750.0,                                1000.0, 180.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
 
 #endif
 
@@ -207,8 +239,8 @@ static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
 #define MATCH_GOTO_END_EVENT_S        85.0                      /* Match time to go to end event */
 #define MATCH_GOTO_END_EVENT_MS       MATCH_GOTO_END_EVENT_S * 1000.0
 
-#define PAMI_WIDTH                    85.0                      /* From left wheel to right wheel [mm] */
-#define PAMI_BACKWIDTH                60.0                      /* From wheel contact point to back [mm] */
+#define PAMI_WIDTH                    82.0                      /* From left wheel to right wheel [mm] */
+#define PAMI_BACKWIDTH                41.0                      /* From wheel contact point to back [mm] */
 
 #define MATCH_START_POSITION_X_YELLOW       (350.0)             /* [mm] */
 #define MATCH_START_POSITION_X_BLUE         (2650.0)            /* [mm] */
@@ -216,6 +248,63 @@ static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
 #define MATCH_START_POSITION_THETA_YELLOW   0.0                 /* [°] */
 #define MATCH_START_POSITION_THETA_BLUE     180.0               /* [°] */
 
+/* côté jaune */
+#define CALIB_YELLOW_MOVE_ORDER_NB 8
+static moveOrder_t calibYellowMoveOrderArray[CALIB_YELLOW_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,                              NO_RESET, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,               2000.0 - PAMI_BACKWIDTH, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to Y start position */
+  {MOVEMENT_ID_RELATIVE,  2000.0 - MATCH_START_POSITION_Y - PAMI_BACKWIDTH, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Rotate towards center */
+  {MOVEMENT_ID_RELATIVE,          0.0,                                      0.0,  90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,       PAMI_BACKWIDTH,                      NO_RESET,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to X start position */
+  {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
+
+#define TRAJECTORY_YELLOW_MOVE_ORDER_NB 0
+static moveOrder_t matchYellowMoveOrderArray_tst_g[TRAJECTORY_YELLOW_MOVE_ORDER_NB] = {
+  /* Il n'y à rien à faire pour le pami dans le match */
+};
+
+#define MOVE_ORDER_END_EVENT_YELLOW_NB 1
+static moveOrder_t moveOrderEndEventYellow_tst_g[MOVE_ORDER_END_EVENT_YELLOW_NB] = {
+  /* A l'assaut! */
+  {MOVEMENT_ID_ABSOLUTE,           250.0,                                1000.0,   0.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
+
+/* côté bleu */
+#define CALIB_BLUE_MOVE_ORDER_NB 8
+static moveOrder_t calibBlueMoveOrderArray[CALIB_BLUE_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,                              NO_RESET, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,               2000.0 - PAMI_BACKWIDTH, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to Y start position */
+  {MOVEMENT_ID_RELATIVE,  2000.0 - MATCH_START_POSITION_Y - PAMI_BACKWIDTH, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Rotate towards center */
+  {MOVEMENT_ID_RELATIVE,          0.0,                                      0.0, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD, 3000.0 - PAMI_BACKWIDTH,                   NO_RESET, 180.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to X start position */
+  {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
+
+#define TRAJECTORY_BLUE_MOVE_ORDER_NB 0
+static moveOrder_t trajectoryBlueMoveOrderArray_tst_g[TRAJECTORY_BLUE_MOVE_ORDER_NB] = {
+  /* Il n'y à rien à faire pour le pami dans le match */
+};
+
+#define MOVE_ORDER_END_EVENT_BLUE_NB 1
+static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
+  /* A l'assaut! */
+  {MOVEMENT_ID_ABSOLUTE,          2750.0,                                1000.0, 180.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
 
 #endif
 
@@ -234,8 +323,8 @@ static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
 #define MATCH_GOTO_END_EVENT_S        85.0                      /* Match time to go to end event */
 #define MATCH_GOTO_END_EVENT_MS       MATCH_GOTO_END_EVENT_S * 1000.0
 
-#define PAMI_WIDTH                    85.0                      /* From left wheel to right wheel [mm] */
-#define PAMI_BACKWIDTH                60.0                      /* From wheel contact point to back [mm] */
+#define PAMI_WIDTH                    82.0                      /* From left wheel to right wheel [mm] */
+#define PAMI_BACKWIDTH                41.0                      /* From wheel contact point to back [mm] */
 
 #define MATCH_START_POSITION_X_YELLOW       (350.0)             /* [mm] */
 #define MATCH_START_POSITION_X_BLUE         (2650.0)            /* [mm] */
@@ -243,6 +332,63 @@ static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
 #define MATCH_START_POSITION_THETA_YELLOW   0.0                 /* [°] */
 #define MATCH_START_POSITION_THETA_BLUE     180.0               /* [°] */
 
+/* côté jaune */
+#define CALIB_YELLOW_MOVE_ORDER_NB 8
+static moveOrder_t calibYellowMoveOrderArray[CALIB_YELLOW_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,                              NO_RESET, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,               2000.0 - PAMI_BACKWIDTH, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to Y start position */
+  {MOVEMENT_ID_RELATIVE,  2000.0 - MATCH_START_POSITION_Y - PAMI_BACKWIDTH, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Rotate towards center */
+  {MOVEMENT_ID_RELATIVE,          0.0,                                      0.0,  90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,       PAMI_BACKWIDTH,                      NO_RESET,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to X start position */
+  {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
+
+#define TRAJECTORY_YELLOW_MOVE_ORDER_NB 0
+static moveOrder_t matchYellowMoveOrderArray_tst_g[TRAJECTORY_YELLOW_MOVE_ORDER_NB] = {
+  /* Il n'y à rien à faire pour le pami dans le match */
+};
+
+#define MOVE_ORDER_END_EVENT_YELLOW_NB 1
+static moveOrder_t moveOrderEndEventYellow_tst_g[MOVE_ORDER_END_EVENT_YELLOW_NB] = {
+  /* A l'assaut! */
+  {MOVEMENT_ID_ABSOLUTE,           250.0,                                1000.0,   0.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
+
+/* côté bleu */
+#define CALIB_BLUE_MOVE_ORDER_NB 8
+static moveOrder_t calibBlueMoveOrderArray[CALIB_BLUE_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,                              NO_RESET, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,               2000.0 - PAMI_BACKWIDTH, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to Y start position */
+  {MOVEMENT_ID_RELATIVE,  2000.0 - MATCH_START_POSITION_Y - PAMI_BACKWIDTH, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Rotate towards center */
+  {MOVEMENT_ID_RELATIVE,          0.0,                                      0.0, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD, 3000.0 - PAMI_BACKWIDTH,                   NO_RESET, 180.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to X start position */
+  {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
+
+#define TRAJECTORY_BLUE_MOVE_ORDER_NB 0
+static moveOrder_t trajectoryBlueMoveOrderArray_tst_g[TRAJECTORY_BLUE_MOVE_ORDER_NB] = {
+  /* Il n'y à rien à faire pour le pami dans le match */
+};
+
+#define MOVE_ORDER_END_EVENT_BLUE_NB 1
+static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
+  /* A l'assaut! */
+  {MOVEMENT_ID_ABSOLUTE,          2750.0,                                1000.0, 180.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
 
 #endif
 
@@ -261,8 +407,8 @@ static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
 #define MATCH_GOTO_END_EVENT_S        85.0                      /* Match time to go to end event */
 #define MATCH_GOTO_END_EVENT_MS       MATCH_GOTO_END_EVENT_S * 1000.0
 
-#define PAMI_WIDTH                    85.0                      /* From left wheel to right wheel [mm] */
-#define PAMI_BACKWIDTH                60.0                      /* From wheel contact point to back [mm] */
+#define PAMI_WIDTH                    82.0                      /* From left wheel to right wheel [mm] */
+#define PAMI_BACKWIDTH                41.0                      /* From wheel contact point to back [mm] */
 
 #define MATCH_START_POSITION_X_YELLOW       (350.0)             /* [mm] */
 #define MATCH_START_POSITION_X_BLUE         (2650.0)            /* [mm] */
@@ -270,6 +416,63 @@ static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
 #define MATCH_START_POSITION_THETA_YELLOW   0.0                 /* [°] */
 #define MATCH_START_POSITION_THETA_BLUE     180.0               /* [°] */
 
+/* côté jaune */
+#define CALIB_YELLOW_MOVE_ORDER_NB 8
+static moveOrder_t calibYellowMoveOrderArray[CALIB_YELLOW_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,                              NO_RESET, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,               2000.0 - PAMI_BACKWIDTH, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to Y start position */
+  {MOVEMENT_ID_RELATIVE,  2000.0 - MATCH_START_POSITION_Y - PAMI_BACKWIDTH, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Rotate towards center */
+  {MOVEMENT_ID_RELATIVE,          0.0,                                      0.0,  90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,       PAMI_BACKWIDTH,                      NO_RESET,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to X start position */
+  {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
+
+#define TRAJECTORY_YELLOW_MOVE_ORDER_NB 0
+static moveOrder_t matchYellowMoveOrderArray_tst_g[TRAJECTORY_YELLOW_MOVE_ORDER_NB] = {
+  /* Il n'y à rien à faire pour le pami dans le match */
+};
+
+#define MOVE_ORDER_END_EVENT_YELLOW_NB 1
+static moveOrder_t moveOrderEndEventYellow_tst_g[MOVE_ORDER_END_EVENT_YELLOW_NB] = {
+  /* A l'assaut! */
+  {MOVEMENT_ID_ABSOLUTE,           250.0,                                1000.0,   0.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
+
+/* côté bleu */
+#define CALIB_BLUE_MOVE_ORDER_NB 8
+static moveOrder_t calibBlueMoveOrderArray[CALIB_BLUE_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,                              NO_RESET, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,               2000.0 - PAMI_BACKWIDTH, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to Y start position */
+  {MOVEMENT_ID_RELATIVE,  2000.0 - MATCH_START_POSITION_Y - PAMI_BACKWIDTH, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Rotate towards center */
+  {MOVEMENT_ID_RELATIVE,          0.0,                                      0.0, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD, 3000.0 - PAMI_BACKWIDTH,                   NO_RESET, 180.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to X start position */
+  {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
+
+#define TRAJECTORY_BLUE_MOVE_ORDER_NB 0
+static moveOrder_t trajectoryBlueMoveOrderArray_tst_g[TRAJECTORY_BLUE_MOVE_ORDER_NB] = {
+  /* Il n'y à rien à faire pour le pami dans le match */
+};
+
+#define MOVE_ORDER_END_EVENT_BLUE_NB 1
+static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
+  /* A l'assaut! */
+  {MOVEMENT_ID_ABSOLUTE,          2750.0,                                1000.0, 180.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
 
 #endif
 
@@ -288,8 +491,8 @@ static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
 #define MATCH_GOTO_END_EVENT_S        85.0                      /* Match time to go to end event */
 #define MATCH_GOTO_END_EVENT_MS       MATCH_GOTO_END_EVENT_S * 1000.0
 
-#define PAMI_WIDTH                    85.0                      /* From left wheel to right wheel [mm] */
-#define PAMI_BACKWIDTH                60.0                      /* From wheel contact point to back [mm] */
+#define PAMI_WIDTH                    82.0                      /* From left wheel to right wheel [mm] */
+#define PAMI_BACKWIDTH                41.0                      /* From wheel contact point to back [mm] */
 
 #define MATCH_START_POSITION_X_YELLOW       (350.0)             /* [mm] */
 #define MATCH_START_POSITION_X_BLUE         (2650.0)            /* [mm] */
@@ -297,6 +500,63 @@ static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
 #define MATCH_START_POSITION_THETA_YELLOW   0.0                 /* [°] */
 #define MATCH_START_POSITION_THETA_BLUE     180.0               /* [°] */
 
+/* côté jaune */
+#define CALIB_YELLOW_MOVE_ORDER_NB 8
+static moveOrder_t calibYellowMoveOrderArray[CALIB_YELLOW_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,                              NO_RESET, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,               2000.0 - PAMI_BACKWIDTH, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to Y start position */
+  {MOVEMENT_ID_RELATIVE,  2000.0 - MATCH_START_POSITION_Y - PAMI_BACKWIDTH, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Rotate towards center */
+  {MOVEMENT_ID_RELATIVE,          0.0,                                      0.0,  90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,       PAMI_BACKWIDTH,                      NO_RESET,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to X start position */
+  {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
+
+#define TRAJECTORY_YELLOW_MOVE_ORDER_NB 0
+static moveOrder_t matchYellowMoveOrderArray_tst_g[TRAJECTORY_YELLOW_MOVE_ORDER_NB] = {
+  /* Il n'y à rien à faire pour le pami dans le match */
+};
+
+#define MOVE_ORDER_END_EVENT_YELLOW_NB 1
+static moveOrder_t moveOrderEndEventYellow_tst_g[MOVE_ORDER_END_EVENT_YELLOW_NB] = {
+  /* A l'assaut! */
+  {MOVEMENT_ID_ABSOLUTE,           250.0,                                1000.0,   0.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
+
+/* côté bleu */
+#define CALIB_BLUE_MOVE_ORDER_NB 8
+static moveOrder_t calibBlueMoveOrderArray[CALIB_BLUE_MOVE_ORDER_NB] = {
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,                              NO_RESET, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD,     NO_RESET,               2000.0 - PAMI_BACKWIDTH, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to Y start position */
+  {MOVEMENT_ID_RELATIVE,  2000.0 - MATCH_START_POSITION_Y - PAMI_BACKWIDTH, 0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Rotate towards center */
+  {MOVEMENT_ID_RELATIVE,          0.0,                                      0.0, -90.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Backwards to border, reset Y and Theta*/
+  {MOVEMENT_ID_RELATIVE,          -150.0,                                   0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  {MOVEMENT_ID_RESET_COORD, 3000.0 - PAMI_BACKWIDTH,                   NO_RESET, 180.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+  /* Go forward to X start position */
+  {MOVEMENT_ID_RELATIVE, MATCH_START_POSITION_X_YELLOW - PAMI_BACKWIDTH,    0.0,   0.0, MOVE_FORWARD, VITESSE_PROXI, ACCELERATION_PROXI, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true}
+};
+
+#define TRAJECTORY_BLUE_MOVE_ORDER_NB 0
+static moveOrder_t trajectoryBlueMoveOrderArray_tst_g[TRAJECTORY_BLUE_MOVE_ORDER_NB] = {
+  /* Il n'y à rien à faire pour le pami dans le match */
+};
+
+#define MOVE_ORDER_END_EVENT_BLUE_NB 1
+static moveOrder_t moveOrderEndEventBlue_tst_g[MOVE_ORDER_END_EVENT_BLUE_NB] = {
+  /* A l'assaut! */
+  {MOVEMENT_ID_ABSOLUTE,          2750.0,                                1000.0, 180.0,  MOVE_FORWARD,   VITESSE_MAX,   ACCELERATION_MAX, POSITION_STATE_STOPPED, NOPAUSE, NO_OBSTACLE_SENSOR, ACTION_MGR_ID_NONE, true},
+};
 
 #endif
 

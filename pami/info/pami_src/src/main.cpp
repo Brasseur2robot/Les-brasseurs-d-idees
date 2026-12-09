@@ -48,9 +48,6 @@ void setup() {
   Wire.begin(SDA_PIN, SCL_PIN);
   Wire.setClock(400000UL);
 
-  pinMode(SWITCH_COLOR_PIN, INPUT_PULLUP);
-  pinMode(SWITCH_MODE_PIN, INPUT_PULLUP);
-
   /* Init de tous les modules */
   Serial.println();
   Serial.println("Init Pami Brd");
@@ -70,8 +67,6 @@ void setup() {
   //SensorInit();
   TrajectoryMgrInit();
   RobotMgrInit();
-
-  pinMode(SWITCH_REED_START_PIN, INPUT_PULLUP);
 }
 
 void loop() {
