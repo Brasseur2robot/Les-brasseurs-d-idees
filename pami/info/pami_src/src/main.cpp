@@ -65,7 +65,7 @@ void setup() {
   //SensorInit();
   TrajectoryMgrInit();
   RobotMgrInit();
-  ControllerInit(true);
+  ControllerInit(false);
 }
 
 void loop() {
