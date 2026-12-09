@@ -32,7 +32,7 @@
 #define ENCODER_RIGHT_PIN_B   35
 
 /* Servo pins */
-#define SERVO1_PIN             27
+#define SERVO1_PIN            27
 #define SERVO2_PIN            2
 
 /* Lora Pins */
