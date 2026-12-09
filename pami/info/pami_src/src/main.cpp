@@ -54,7 +54,6 @@ void setup() {
   LedInit();
   ActionMgrInit();
   ComWifiInit();
-  //ControllerInit(false);
   EepromInit();
   IoExpanderInit();
   MotorInit();
