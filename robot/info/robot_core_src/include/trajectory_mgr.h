@@ -17,7 +17,7 @@ typedef enum
   TRAJECTORY_WAYPOINT_ACTION = 11u,               /* Action to do if needed */
   TRAJECTORY_WAYPOINT_ACTION_WAIT = 12u,          /* Action waiting */
   TRAJECTORY_WAYPOINT_GOAL_REACHED = 13u,         /* When goal reached */
-} TrajectoryMgrWaypointState;         /* Enumeration used to select the mvt type */
+} TrajectoryMgrWaypointState;                     /* Enumeration used to select the mvt type */
 
 typedef enum
 {
@@ -28,24 +28,24 @@ typedef enum
 } MovementIdEn;                           /* Enumeration used to select the movement id */
 
 typedef struct MoveOrderStruct {
-    MovementIdEn moveId_en;       /* Move Id (Absolute, relative etc...) */
-    double coordXMm_d;            /* x [mm] or relative qty */
-    double coordYMm_d;            /* y [mm] or which coord to reset*/
-    double coordThetaDeg_d;       /* theta [°] or not, or qty to reset coord to */
-    bool direction_b;             /* if true, forward move else backwards */
-    double speed_d;               /* */
-    double accel_d;               /* */
-    PositionManagerStateEn endState_en; /* should always be stopped, or blocked in case of calib */
-    uint32_t waitingTimeMs_u32;   /* if non null, waitingTime after arriving at position */
-    bool obstacleSensorEnable_b;  /* if obstacle sensor active or not */
-    ActionMgrIdEn actionId_en;  /* Action to do at pose */
-    bool actionIsWait_b;        /* if the robot should wait the action to finish */
+    MovementIdEn moveId_en;               /* Move Id (Absolute, relative etc...) */
+    double coordXMm_d;                    /* x [mm] or relative qty */
+    double coordYMm_d;                    /* y [mm] or which coord to reset*/
+    double coordThetaDeg_d;               /* theta [°] or not, or qty to reset coord to */
+    bool direction_b;                     /* if true, forward move else backwards */
+    double speed_d;                       /* speed [mm/s] */
+    double accel_d;                       /* acceleration [mm2/s] */
+    PositionManagerStateEn endState_en;   /* should always be stopped, or blocked in case of calib */
+    uint32_t waitingTimeMs_u32;           /* if non null, waitingTime after arriving at position */
+    bool obstacleSensorEnable_b;          /* if obstacle sensor active or not */
+    ActionMgrIdEn actionId_en;            /* Action to do at pose */
+    bool actionIsWait_b;                  /* if the robot should wait the action to finish */
 } moveOrder_t;
 
 typedef struct ProcessedWaypointStruct {
-    double orientationToGoDeg_d_g;        /* Move Id (Absolute, relative etc...) */
-    double distanceToGoMm_d_g;            /* */
-    double orientationFinalToGoDeg_d_g;   /* */
+    double orientationToGoDeg_d_g;        /* orientation to go to aim towards next waypoint */
+    double distanceToGoMm_d_g;            /* distance to go to next waypoint */
+    double orientationFinalToGoDeg_d_g;   /* final orientation to align with moveOrder requirement */
 } processedWaypoint_t;
 
 typedef struct WaypointPile_t

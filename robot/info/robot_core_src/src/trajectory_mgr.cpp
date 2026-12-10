@@ -106,7 +106,7 @@ void TrajectoryMgrUpdate(bool timeMeasure_b)
 
     if (RobotMgrGetState() != ROBOT_STATE_MATCH_WAIT)
     {
-      /* According to the robot state, wait, go to next position or do evasion */
+      /* if the robot is not waiting, process the position_mgr state */
       switch (PositionMgrGetState())
       {
         case POSITION_STATE_NONE:
