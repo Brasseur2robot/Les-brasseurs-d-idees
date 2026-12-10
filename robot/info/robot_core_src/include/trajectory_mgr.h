@@ -59,11 +59,12 @@ typedef struct WaypointPile_t
  ******************************************************************************/
 void TrajectoryMgrInit();
 bool TrajectoryMgrSetGoal(moveOrder_t moveOrderSetGoal_st);
+void TrajectoryMgrUpdate(bool timeMeasure_b);
+void TrajectoryMgrSetState(TrajectoryMgrWaypointState trajectoryMgrWaypointState_en);
+TrajectoryMgrWaypointState TrajectoryMgrGetState();
+
 processedWaypoint_t TrajectoryMgrProcessWaypoint(moveOrder_t moveOrder_st);
 void Trajectory();
-void TrajectoryMgrUpdate(bool timeMeasure_b);
-TrajectoryMgrWaypointState TrajectoryMgrGetState();
-void TrajectoryMgrSetState(TrajectoryMgrWaypointState trajectoryMgrWaypointState_en);
 
 bool Push(WaypointPile_t **wpPile, moveOrder_t moveOrder_st);
 moveOrder_t Pop(WaypointPile_t **wpPile);
