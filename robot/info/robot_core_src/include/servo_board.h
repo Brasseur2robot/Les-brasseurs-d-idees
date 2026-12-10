@@ -70,6 +70,7 @@ void ServoControllerGotoStart(ServoControllerSt * servoController_st);
 void ServoControllerGotoEnd(ServoControllerSt * servoController_st);
 bool ServoControllerSetTarget(uint8_t id_u8, float angleTarget_f, float speed_f, float acceleration_f, uint32_t delaySuppMs_u32);
 bool ServoControllerSetPosition(uint8_t id_u8, float angleTarget_f, uint32_t delaySuppMs_u32);
+double ServoControllerGetPosition(uint8_t id_u8);
 bool ServoControllerSetSpeed(uint8_t id_u8, float speed_f);
 bool ServoControllerSetAcceleration(uint8_t id_u8, float acceleration_f);
 float ServoControllerGetAngleMin(uint8_t id_u8);

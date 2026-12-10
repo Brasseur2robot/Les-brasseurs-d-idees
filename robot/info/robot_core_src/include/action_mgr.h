@@ -33,8 +33,9 @@ typedef enum
   ACTION_MGR_ID_GRAB_BOXES = 2u,        /* Move forward slowly into boxes and grab them */
   ACTION_MGR_ID_RELEASE_BOXES = 3u,     /* Release the boxes and move back */
   ACTION_MGR_ID_HOLY_GRAIL = 4u,        /* Backwards into the grail and raise it above the robot */
-  ACTION_MGR_ID_SHOOT = 5u,             /* Move arm to back and sort the boxes while ejecting them */
-  ACTION_MGR_ID_SHUTDOWN = 6u,          /* Shutwdown every actuator */
+  ACTION_MGR_ID_SHOOT_YELLOW = 5u,      /* Move arm to back and sort the boxes while ejecting them */
+  ACTION_MGR_ID_SHOOT_BLUE = 6u,        /* Move arm to back and sort the boxes while ejecting them */
+  ACTION_MGR_ID_SHUTDOWN = 7u,          /* Shutwdown every actuator */
 } ActionMgrIdEn;                        /* Enumeration used to select the action Id */
 
 typedef enum
@@ -69,5 +70,7 @@ void ActionMgrUpdate(bool timeMeasure_b);
 bool ActionMgrSetNextAction(uint8_t actionId_u8, bool isWait_b);
 void ActionMgrNextStep();
 ActionMgrStateEn ActionMgrGetState();
+void ActionMgrSetActionStepTarget(ActionMgrIdEn actionId_en, uint8_t actionStepIdx_u8, double target_d);
+double ActionMgrGetActionStepTarget(ActionMgrIdEn actionId_en, uint8_t actionStepIdx_u8);
 
 #endif

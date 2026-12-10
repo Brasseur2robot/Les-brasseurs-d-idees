@@ -85,6 +85,8 @@ double controlOrientationPidKp;
 double controlOrientationPidKi;
 double controlOrientationPidKd;
 uint16_t motorDeadzone;
+double servoWheelBottomSpeed_d;
+double servoWheelTopSpeed_d;
 
 bool ihmCalibCW_b_g = false;
 
@@ -235,18 +237,40 @@ MENU_SCREEN(InputDbgScreen, InputDbgItems,
 float targetR;
 float targetL;
 MENU_SCREEN(ServoCfgScreen, ServoCfgItems,
-            ITEM_RANGE<double>("Wheel Bt", SERVO_BOARD_WHEEL_BOTTOM_MIN, -1.0, SERVO_BOARD_WHEEL_BOTTOM_MIN, SERVO_BOARD_WHEEL_BOTTOM_MAX, [](const double value) {
-              if(!ServoControllerSetTarget(SERVO_BOARD_WHEEL_BOTTOM_ID, value, NODELAY))
+            ITEM_RANGE_REF<double>("Wheel Bt", servoWheelBottomSpeed_d, -10.0, SERVO_BOARD_WHEEL_BOTTOM_MIN, SERVO_BOARD_WHEEL_BOTTOM_MAX, [](const Ref<double> value_d) {
+              if(!ServoControllerSetTarget(SERVO_BOARD_WHEEL_BOTTOM_ID, value_d, SERVO_BOARD_WHEEL_BOTTOM_SPEED, SERVO_BOARD_WHEEL_BOTTOM_ACCEL, NODELAY))
               {
                 Serial.println("Target impossible.");
               }
             }, "%0.1f"),
-            ITEM_RANGE<double>("Wheel Tp", SERVO_BOARD_WHEEL_TOP_MIN, -1.0, SERVO_BOARD_WHEEL_TOP_MIN, SERVO_BOARD_WHEEL_TOP_MAX, [](const double value) {
-              if(!ServoControllerSetTarget(SERVO_BOARD_WHEEL_BOTTOM_ID, value, NODELAY))
+            ITEM_RANGE_REF<double>("Wheel Tp", servoWheelTopSpeed_d, -10.0, SERVO_BOARD_WHEEL_TOP_MIN, SERVO_BOARD_WHEEL_TOP_MAX, [](const Ref<double> value_d) {
+              if(!ServoControllerSetTarget(SERVO_BOARD_WHEEL_TOP_ID, value_d, SERVO_BOARD_WHEEL_TOP_SPEED, SERVO_BOARD_WHEEL_TOP_ACCEL, NODELAY))
               {
                 Serial.println("Target impossible.");
               }
             }, "%0.1f"),
+            ITEM_COMMAND("Set SHOOT Yellow", []() {
+              /* Register both speed in the action catalog, step 0 is bottom wheel spinup, step 1 is top wheel spinup */
+              ActionMgrSetActionStepTarget(ACTION_MGR_ID_SHOOT_YELLOW, 0, servoWheelBottomSpeed_d);
+              ActionMgrSetActionStepTarget(ACTION_MGR_ID_SHOOT_YELLOW, 1, servoWheelTopSpeed_d);
+              /* Register parameters in eeprom */
+              EepromSetDouble("actShootYllwBt", servoWheelBottomSpeed_d);
+              EepromSetDouble("actShootYllwTp", servoWheelTopSpeed_d);
+              /* Slow down the wheels */
+              ServoControllerSetTarget(SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_STOPPED, SERVO_BOARD_WHEEL_BOTTOM_SPEED, SERVO_BOARD_WHEEL_BOTTOM_ACCEL, NODELAY);
+              ServoControllerSetTarget(SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_STOPPED, SERVO_BOARD_WHEEL_TOP_SPEED, SERVO_BOARD_WHEEL_TOP_ACCEL, NODELAY);
+            }),
+            ITEM_COMMAND("Set SHOOT Blue", []() {
+              /* Register both speed in the action catalog, step 0 is bottom wheel spinup, step 1 is top wheel spinup */
+              ActionMgrSetActionStepTarget(ACTION_MGR_ID_SHOOT_BLUE, 0, servoWheelBottomSpeed_d);
+              ActionMgrSetActionStepTarget(ACTION_MGR_ID_SHOOT_BLUE, 1, servoWheelTopSpeed_d);
+              /* Register parameters in eeprom */
+              EepromSetDouble("actShootBlueBt", servoWheelBottomSpeed_d);
+              EepromSetDouble("actShootBlueTp", servoWheelTopSpeed_d);
+              /* Slow down the wheels */
+              ServoControllerSetTarget(SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_STOPPED, SERVO_BOARD_WHEEL_BOTTOM_SPEED, SERVO_BOARD_WHEEL_BOTTOM_ACCEL, NODELAY);
+              ServoControllerSetTarget(SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_STOPPED, SERVO_BOARD_WHEEL_TOP_SPEED, SERVO_BOARD_WHEEL_TOP_ACCEL, NODELAY);
+            }),
             );
 
 MENU_SCREEN(MotorCfgScreen, MotorCfgItems,
@@ -319,9 +343,13 @@ MENU_SCREEN(ActionScreen, ActionItems,
               /* Launch action Sort All */
               ActionMgrSetNextAction(ACTION_MGR_ID_HOLY_GRAIL, WAIT_ACTION_END);
             }),
-            ITEM_COMMAND("Do SHOOT", []() {
+            ITEM_COMMAND("Do SHOOT YELLOW", []() {
               /* Launch action Eject */
-              ActionMgrSetNextAction(ACTION_MGR_ID_SHOOT, WAIT_ACTION_END);
+              ActionMgrSetNextAction(ACTION_MGR_ID_SHOOT_YELLOW, WAIT_ACTION_END);
+            }),
+            ITEM_COMMAND("Do SHOOT BLUE", []() {
+              /* Launch action Eject */
+              ActionMgrSetNextAction(ACTION_MGR_ID_SHOOT_BLUE, WAIT_ACTION_END);
             }),
             ITEM_COMMAND("Do SHUTDOWN", []() {
               /* Launch action Discard */
@@ -451,6 +479,8 @@ void IhmInit() {
   controlOrientationPidKi = PositionMgrGetOrientationCoefficientKi() * 1000.0;
   controlOrientationPidKd = PositionMgrGetOrientationCoefficientKd() * 10000.0;
   motorDeadzone = MotorGetDeadzone();
+  servoWheelBottomSpeed_d = SERVO_BOARD_WHEEL_BOTTOM_STOPPED;
+  servoWheelTopSpeed_d = SERVO_BOARD_WHEEL_TOP_STOPPED;
 }
 
 void IhmUpdate(bool timeMeasure_b) {

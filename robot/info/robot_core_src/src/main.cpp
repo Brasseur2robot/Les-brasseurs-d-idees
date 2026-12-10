@@ -63,6 +63,7 @@ void setup() {
   /* Init de tous les modules */
   Serial.println();
   Serial.println("Init Robot Core Brd");
+  EepromInit();
   LedInit();
   ActionMgrInit();
   //ActuatorInit();
@@ -70,7 +71,6 @@ void setup() {
   ComWifiInit();
   ControllerInit(false);
   //ColorSensorInit();
-  EepromInit();
   IoExpanderInit();
   MotorInit();
   ObstacleSensorInit();

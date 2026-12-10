@@ -2,6 +2,7 @@
 #include <Preferences.h>
 #include "config.h"
 #include "eeprom.h"
+#include "servo_board.h"
 
 Preferences preferences;
 
@@ -53,6 +54,10 @@ void EepromReset()
         EepromSetDouble("pidOrieKI", KI_ORIENTATION);
         EepromSetDouble("pidOrieKD", KD_ORIENTATION);
         EepromSetUInt("motorDeadZone", MOTOR_DEADZONE);
+        EepromSetDouble("actShootYllwBt", SERVO_BOARD_WHEEL_BOTTOM_SPINNING);
+        EepromSetDouble("actShootYllwTp", SERVO_BOARD_WHEEL_TOP_SPINNING);
+        EepromSetDouble("actShootBlueBt", SERVO_BOARD_WHEEL_BOTTOM_SPINNING);
+        EepromSetDouble("actShootBlueTp", SERVO_BOARD_WHEEL_TOP_SPINNING);
         Serial.println("Eeprom | parameters reset");
     }
 }

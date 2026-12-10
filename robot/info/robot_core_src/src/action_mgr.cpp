@@ -10,6 +10,7 @@
 #include "action_mgr.h"
 #include "actuator_dxl.h"
 #include "color_sensor.h"
+#include "eeprom.h"
 #include "led.h"
 #include "position_mgr.h"
 #include "servo_board.h"
@@ -83,8 +84,8 @@ static actionStep_t actionStepHolyGrail_st[ACTION_MGR_HOLY_GRAIL_NBSTEPS] = {
   {ACTION_ACTUATOR_TYPE_MOTOR, 1u,  70.0, VITESSE_PROXI, ACCELERATION_PROXI, NODELAY, WAIT_ACTION_END},
 };
 
-#define ACTION_MGR_SHOOT_NBSTEPS  8
-static actionStep_t actionStepShoot_st[ACTION_MGR_SHOOT_NBSTEPS] = {
+#define ACTION_MGR_SHOOT_YELLOW_NBSTEPS  8
+static actionStep_t actionStepShootYellow_st[ACTION_MGR_SHOOT_YELLOW_NBSTEPS] = {
   /* Spin the wheels, wait 10s (TODO : revolve dxl during that time), stop the wheels */
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_SPINNING, SERVO_BOARD_WHEEL_BOTTOM_SPEED, SERVO_BOARD_WHEEL_BOTTOM_ACCEL, NODELAY, NO_WAIT_ACTION_END},
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_SPINNING, SERVO_BOARD_WHEEL_TOP_SPEED, SERVO_BOARD_WHEEL_TOP_ACCEL, NODELAY, WAIT_ACTION_END},
@@ -95,6 +96,21 @@ static actionStep_t actionStepShoot_st[ACTION_MGR_SHOOT_NBSTEPS] = {
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_STOPPED, SERVO_BOARD_WHEEL_BOTTOM_SPEED, SERVO_BOARD_WHEEL_BOTTOM_ACCEL, NODELAY, NO_WAIT_ACTION_END},
   {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_STOPPED, SERVO_BOARD_WHEEL_TOP_SPEED, SERVO_BOARD_WHEEL_TOP_ACCEL, NODELAY, WAIT_ACTION_END},
 };
+
+#define ACTION_MGR_SHOOT_BLUE_NBSTEPS  8
+static actionStep_t actionStepShootBlue_st[ACTION_MGR_SHOOT_BLUE_NBSTEPS] = {
+  /* Spin the wheels, wait 10s (TODO : revolve dxl during that time), stop the wheels */
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_SPINNING, SERVO_BOARD_WHEEL_BOTTOM_SPEED, SERVO_BOARD_WHEEL_BOTTOM_ACCEL, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_SPINNING, SERVO_BOARD_WHEEL_TOP_SPEED, SERVO_BOARD_WHEEL_TOP_ACCEL, NODELAY, WAIT_ACTION_END},
+  {ACTION_LED_ANIM, LED_ALL, LED_ANIM_STATE_SHOOT, NO_SPEED, NO_ACCEL, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL, ACTUATOR_DXL_BARREL_ID, ACTUATOR_DXL_BARREL_SPEED_WHEEL, ACTUATOR_DXL_BARREL_SPEED, ACTUATOR_DXL_BARREL_ACCEL, 10000, WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL, ACTUATOR_DXL_BARREL_ID, 0.0, ACTUATOR_DXL_BARREL_SPEED, ACTUATOR_DXL_BARREL_ACCEL, NODELAY, WAIT_ACTION_END},
+  {ACTION_LED_ANIM, LED_ALL, LED_ANIM_STATE_ON, NO_SPEED, NO_ACCEL, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_BOARD_WHEEL_BOTTOM_STOPPED, SERVO_BOARD_WHEEL_BOTTOM_SPEED, SERVO_BOARD_WHEEL_BOTTOM_ACCEL, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_WHEEL_TOP_ID, SERVO_BOARD_WHEEL_TOP_STOPPED, SERVO_BOARD_WHEEL_TOP_SPEED, SERVO_BOARD_WHEEL_TOP_ACCEL, NODELAY, WAIT_ACTION_END},
+};
+
+
 
 #define ACTION_MGR_SHUTDOWN_NBSTEPS  4
 static actionStep_t actionStepShutdown_st[ACTION_MGR_SHUTDOWN_NBSTEPS] = {
@@ -107,13 +123,14 @@ static actionStep_t actionStepShutdown_st[ACTION_MGR_SHUTDOWN_NBSTEPS] = {
   /* TODO dynamixel out */
 };
 
-static actionCatalog_t actionMgrCatalog_st[7] = {
+static actionCatalog_t actionMgrCatalog_st[8] = {
   {ACTION_MGR_ID_NONE, NULL},
   {ACTION_MGR_ID_READY, &actionStepReady_st[0], ACTION_MGR_READY_NBSTEPS},
   {ACTION_MGR_ID_GRAB_BOXES, &actionStepGrabBoxes_st[0], ACTION_MGR_GRAB_BOXES_NBSTEPS},
   {ACTION_MGR_ID_RELEASE_BOXES, &actionStepReleaseBoxes_st[0], ACTION_MGR_RELEASE_BOXES_NBSTEPS},
   {ACTION_MGR_ID_HOLY_GRAIL, &actionStepHolyGrail_st[0], ACTION_MGR_HOLY_GRAIL_NBSTEPS},
-  {ACTION_MGR_ID_SHOOT, &actionStepShoot_st[0], ACTION_MGR_SHOOT_NBSTEPS},
+  {ACTION_MGR_ID_SHOOT_YELLOW, &actionStepShootYellow_st[0], ACTION_MGR_SHOOT_YELLOW_NBSTEPS},
+  {ACTION_MGR_ID_SHOOT_BLUE, &actionStepShootBlue_st[0], ACTION_MGR_SHOOT_BLUE_NBSTEPS},
   {ACTION_MGR_ID_SHUTDOWN, &actionStepShutdown_st[0], ACTION_MGR_SHUTDOWN_NBSTEPS},
 };
 
@@ -151,6 +168,22 @@ void ActionMgrInit()
   actionMgrDbgFlag = false;
   ServoBoardInit();
   ActuatorDxlInit();
+
+  /* Read specific parameters into the action catalog */
+  ActionMgrSetActionStepTarget(ACTION_MGR_ID_SHOOT_YELLOW, 0, EepromGetDouble("actShootYllwBt"));
+  ActionMgrSetActionStepTarget(ACTION_MGR_ID_SHOOT_YELLOW, 1, EepromGetDouble("actShootYllwTp"));
+  ActionMgrSetActionStepTarget(ACTION_MGR_ID_SHOOT_BLUE, 0, EepromGetDouble("actShootBlueBt"));
+  ActionMgrSetActionStepTarget(ACTION_MGR_ID_SHOOT_BLUE, 1, EepromGetDouble("actShootBlueTp"));
+
+  Serial.print("ActionMgr|Parameters, Yellow Bottom : ");
+  Serial.print(ActionMgrGetActionStepTarget(ACTION_MGR_ID_SHOOT_YELLOW, 0));
+  Serial.print(", Yellow Top : ");
+  Serial.print(ActionMgrGetActionStepTarget(ACTION_MGR_ID_SHOOT_YELLOW, 1));
+  Serial.print(", Blue Bottom : ");
+  Serial.print(ActionMgrGetActionStepTarget(ACTION_MGR_ID_SHOOT_BLUE, 0));
+  Serial.print(", Blue Top : ");
+  Serial.println(ActionMgrGetActionStepTarget(ACTION_MGR_ID_SHOOT_BLUE, 1));
+
   /* Load action READY at startup */
   ActionMgrSetNextAction(ACTION_MGR_ID_READY, true);
 }
@@ -518,4 +551,16 @@ void ActionMgrNextStep()
 ActionMgrStateEn ActionMgrGetState()
 {
   return actionMgrState_en_g;
+}
+
+void ActionMgrSetActionStepTarget(ActionMgrIdEn actionId_en, uint8_t actionStepIdx_u8, double target_d)
+{
+  /* Reach the step in the action catalog */
+  actionMgrCatalog_st[actionId_en].actionStep_pst[actionStepIdx_u8].target_d = target_d;
+}
+
+double ActionMgrGetActionStepTarget(ActionMgrIdEn actionId_en, uint8_t actionStepIdx_u8)
+{
+  /* Reach the step in the action catalog */
+  return actionMgrCatalog_st[actionId_en].actionStep_pst[actionStepIdx_u8].target_d;
 }

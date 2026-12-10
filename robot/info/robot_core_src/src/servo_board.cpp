@@ -408,6 +408,11 @@ bool ServoControllerSetPosition(uint8_t id_u8, float angleTarget_f, uint32_t del
   return result_b;
 }
 
+double ServoControllerGetPosition(uint8_t id_u8)
+{
+  return servoCtrl_tst[id_u8].angleCurrent_f;
+}
+
 bool ServoControllerSetSpeed(uint8_t id_u8, float speed_f)
 {
   bool result_b = false;
