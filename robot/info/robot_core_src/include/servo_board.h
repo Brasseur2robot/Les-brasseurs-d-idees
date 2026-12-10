@@ -16,7 +16,9 @@
 
 #define SERVO_BOARD_WHEEL_BOTTOM_ID             0
 #define SERVO_BOARD_WHEEL_BOTTOM_SPEED          1000.0  /* [us/s] */
-#define SERVO_BOARD_WHEEL_BOTTOM_ACCEL          500.0   /* [us/s2] */
+#define SERVO_BOARD_WHEEL_BOTTOM_SPEED_MAX      1000.0  /* [us/s] */
+#define SERVO_BOARD_WHEEL_BOTTOM_ACCEL          750.0   /* [us/s2] */
+#define SERVO_BOARD_WHEEL_BOTTOM_ACCEL_MAX      750.0   /* [us/s2] */
 #define SERVO_BOARD_WHEEL_BOTTOM_MIN            1000.0  /* [us] */
 #define SERVO_BOARD_WHEEL_BOTTOM_MAX            2000.0  /* [us] */
 #define SERVO_BOARD_WHEEL_BOTTOM_STOPPED        1000.0  /* [us] */
@@ -25,7 +27,9 @@
 
 #define SERVO_BOARD_WHEEL_TOP_ID                1
 #define SERVO_BOARD_WHEEL_TOP_SPEED             1000.0  /* [us/s] */
-#define SERVO_BOARD_WHEEL_TOP_ACCEL             500.0   /* [us/s2] */
+#define SERVO_BOARD_WHEEL_TOP_SPEED_MAX         1000.0  /* [us/s] */
+#define SERVO_BOARD_WHEEL_TOP_ACCEL             750.0   /* [us/s2] */
+#define SERVO_BOARD_WHEEL_TOP_ACCEL_MAX         750.0   /* [us/s2] */
 #define SERVO_BOARD_WHEEL_TOP_MIN               1000.0  /* [us] */
 #define SERVO_BOARD_WHEEL_TOP_MAX               2000.0  /* [us] */
 #define SERVO_BOARD_WHEEL_TOP_STOPPED           1000.0  /* [us] */
@@ -41,6 +45,8 @@ typedef struct
   uint8_t id_u8;
   bool isFinished_b;
   float speed_f;
+  float speedMax_f;
+  float accel_f;
   float accelMax_f;
   uint32_t startTime_u32;
   uint32_t duration_u32;
@@ -62,7 +68,10 @@ void ServoBoardTest(uint8_t servoId_u8);
 void ServoControllerInit(ServoControllerSt * servoController_st, uint8_t id_u8, bool angleUnitDeg_b, float angleMin_f, float angleMax_f, float angleCurrent_f, float speed_f, float accel_f);
 void ServoControllerGotoStart(ServoControllerSt * servoController_st);
 void ServoControllerGotoEnd(ServoControllerSt * servoController_st);
-bool ServoControllerSetTarget(uint8_t id_u8, float angleTarget_f, uint32_t delaySuppMs_u32);
+bool ServoControllerSetTarget(uint8_t id_u8, float angleTarget_f, float speed_f, float acceleration_f, uint32_t delaySuppMs_u32);
+bool ServoControllerSetPosition(uint8_t id_u8, float angleTarget_f, uint32_t delaySuppMs_u32);
+bool ServoControllerSetSpeed(uint8_t id_u8, float speed_f);
+bool ServoControllerSetAcceleration(uint8_t id_u8, float acceleration_f);
 float ServoControllerGetAngleMin(uint8_t id_u8);
 float ServoControllerGetAngleMax(uint8_t id_u8);
 bool ServoControllerIsFinished(uint8_t id_u8);

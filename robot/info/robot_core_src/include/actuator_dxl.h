@@ -8,8 +8,9 @@
 
 #define ACTUATOR_DXL_BARREL_ID                  11      /* was 10 */
 #define ACTUATOR_DXL_BARREL_SPEED_MAX           59.0    /* [rpm] */
-#define ACTUATOR_DXL_BARREL_SPEED               59.0    /* [rpm] */
+#define ACTUATOR_DXL_BARREL_SPEED               6.0    /* [rpm] */
 #define ACTUATOR_DXL_BARREL_SPEED_WHEEL         10.0    /* [rpm] */
+#define ACTUATOR_DXL_BARREL_ACCEL               0.0     /* [-] TODO */
 #define ACTUATOR_DXL_BARREL_MIN                 0.0     /* [°] */
 #define ACTUATOR_DXL_BARREL_MAX                 295.0   /* [°] */
 #define ACTUATOR_DXL_BARREL_START               0.0     /* [°] */

@@ -86,8 +86,8 @@ void ServoBoardInit()
 #endif
 
   /* Init of all servo controllers */
-  ServoControllerInit(&servoCtrl_tst[0], SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_UNIT_US, SERVO_BOARD_WHEEL_BOTTOM_MIN, SERVO_BOARD_WHEEL_BOTTOM_MAX, SERVO_BOARD_WHEEL_BOTTOM_STOPPED - 1.0, SERVO_BOARD_WHEEL_BOTTOM_SPEED, SERVO_BOARD_WHEEL_BOTTOM_ACCEL);
-  ServoControllerInit(&servoCtrl_tst[1], SERVO_BOARD_WHEEL_TOP_ID, SERVO_UNIT_US, SERVO_BOARD_WHEEL_TOP_MIN, SERVO_BOARD_WHEEL_TOP_MAX, SERVO_BOARD_WHEEL_TOP_STOPPED - 1.0, SERVO_BOARD_WHEEL_TOP_SPEED, SERVO_BOARD_WHEEL_TOP_ACCEL);
+  ServoControllerInit(&servoCtrl_tst[0], SERVO_BOARD_WHEEL_BOTTOM_ID, SERVO_UNIT_US, SERVO_BOARD_WHEEL_BOTTOM_MIN, SERVO_BOARD_WHEEL_BOTTOM_MAX, SERVO_BOARD_WHEEL_BOTTOM_STOPPED - 1.0, SERVO_BOARD_WHEEL_BOTTOM_SPEED_MAX, SERVO_BOARD_WHEEL_BOTTOM_ACCEL_MAX);
+  ServoControllerInit(&servoCtrl_tst[1], SERVO_BOARD_WHEEL_TOP_ID, SERVO_UNIT_US, SERVO_BOARD_WHEEL_TOP_MIN, SERVO_BOARD_WHEEL_TOP_MAX, SERVO_BOARD_WHEEL_TOP_STOPPED - 1.0, SERVO_BOARD_WHEEL_TOP_SPEED_MAX, SERVO_BOARD_WHEEL_TOP_ACCEL_MAX);
 
   /* Init of all ramps and enable all servo controllers */
   for (uint8_t idx = 0; idx < SERVO_BOARD_NB_SERVO_CONTROLLER; idx++)
@@ -284,13 +284,15 @@ void ServoBoardTest(uint8_t servoId_u8)
   }
 }
 
-void ServoControllerInit(ServoControllerSt * servoController_st, uint8_t id_u8, bool angleUnitDeg_b, float angleMin_f, float angleMax_f, float angleCurrent_f, float speed_f, float accel_f)
+void ServoControllerInit(ServoControllerSt * servoController_st, uint8_t id_u8, bool angleUnitDeg_b, float angleMin_f, float angleMax_f, float angleCurrent_f, float speedMax_f, float accelMax_f)
 {
   servoController_st->enable_b = false;
   servoController_st->id_u8 = id_u8;
   servoController_st->isFinished_b = false;
-  servoController_st->speed_f = speed_f;
-  servoController_st->accelMax_f = accel_f;
+  servoController_st->speed_f = speedMax_f;
+  servoController_st->speedMax_f = speedMax_f;
+  servoController_st->accel_f = accelMax_f;
+  servoController_st->accelMax_f = accelMax_f;
   servoController_st->startTime_u32 = 0;
   servoController_st->duration_u32 = 0;
   servoController_st->angleUnitDeg_b = angleUnitDeg_b;
@@ -316,7 +318,18 @@ void ServoControllerGotoEnd(ServoControllerSt * servoController_st)
   servoController_st->isFinished_b = false;
 }
 
-bool ServoControllerSetTarget(uint8_t id_u8, float angleTarget_f, uint32_t delaySuppMs_u32)
+bool ServoControllerSetTarget(uint8_t id_u8, float angleTarget_f, float speed_f, float acceleration_f, uint32_t delaySuppMs_u32)
+{
+  bool result_b = false;
+
+  result_b = ServoControllerSetSpeed(id_u8, speed_f);
+  result_b = ServoControllerSetAcceleration(id_u8, acceleration_f);
+  result_b = ServoControllerSetPosition(id_u8, angleTarget_f, delaySuppMs_u32);
+
+  return result_b;
+}
+
+bool ServoControllerSetPosition(uint8_t id_u8, float angleTarget_f, uint32_t delaySuppMs_u32)
 {
   bool result_b = false;
 
@@ -353,7 +366,7 @@ bool ServoControllerSetTarget(uint8_t id_u8, float angleTarget_f, uint32_t delay
     servoCtrl_tst[id_u8].duration_u32 += delaySuppMs_u32;
 
     /* Sets up the ramp */
-    RampNew(&servoCtrlRamp_tst[id_u8], (int32_t)(angleToMove_f), 0, (int32_t)(servoCtrl_tst[id_u8].speed_f), (int32_t)(servoCtrl_tst[id_u8].accelMax_f));
+    RampNew(&servoCtrlRamp_tst[id_u8], (int32_t)(angleToMove_f), 0, (int32_t)(servoCtrl_tst[id_u8].speed_f), (int32_t)(servoCtrl_tst[id_u8].accel_f));
 
     /* Registers startTime and updates the finished flag */
     servoCtrl_tst[id_u8].startTime_u32 = millis();
@@ -362,7 +375,7 @@ bool ServoControllerSetTarget(uint8_t id_u8, float angleTarget_f, uint32_t delay
     /* Target possible */
     result_b = true;
   }
-  else if (angleTarget_f == -1)
+  else if (angleTarget_f == -1.0)
   {
     /* Disable the servo */
     ServoControllerSetEnable( &servoCtrl_tst[id_u8], false);
@@ -389,6 +402,80 @@ bool ServoControllerSetTarget(uint8_t id_u8, float angleTarget_f, uint32_t delay
       Serial.print(", target");
       Serial.print(angleTarget_f);
       Serial.println(", impossible.");
+    }
+  }
+
+  return result_b;
+}
+
+bool ServoControllerSetSpeed(uint8_t id_u8, float speed_f)
+{
+  bool result_b = false;
+
+  if (speed_f < servoCtrl_tst[id_u8].speedMax_f)
+  {
+    servoCtrl_tst[id_u8].speed_f = speed_f;
+    result_b = true;
+
+    if (SERVO_BOARD_DEBUG)
+    {
+      Serial.print("ServoBoard|Idx : ");
+      Serial.print(id_u8);
+      Serial.print(", speed set to ");
+      Serial.print(servoCtrl_tst[id_u8].speed_f);
+      Serial.println(".");
+    }
+  }
+  else
+  {
+    result_b = false;
+    
+    if (SERVO_BOARD_DEBUG)
+    {
+      Serial.print("ServoBoard|Idx : ");
+      Serial.print(id_u8);
+      Serial.print(", speed ");
+      Serial.print(speed_f);
+      Serial.print(" not set, over max ");
+      Serial.print(servoCtrl_tst[id_u8].speedMax_f);
+      Serial.println(".");
+    }
+  }
+
+  return result_b;
+}
+
+bool ServoControllerSetAcceleration(uint8_t id_u8, float acceleration_f)
+{
+  bool result_b = false;
+
+  if (acceleration_f < servoCtrl_tst[id_u8].accelMax_f)
+  {
+    servoCtrl_tst[id_u8].accel_f = acceleration_f;
+    result_b = true;
+
+    if (SERVO_BOARD_DEBUG)
+    {
+      Serial.print("ServoBoard|Idx : ");
+      Serial.print(id_u8);
+      Serial.print(", acceleration set to ");
+      Serial.print(servoCtrl_tst[id_u8].accel_f);
+      Serial.println(".");
+    }
+  }
+  else
+  {
+    result_b = false;
+    
+    if (SERVO_BOARD_DEBUG)
+    {
+      Serial.print("ServoBoard|Idx : ");
+      Serial.print(id_u8);
+      Serial.print(", acceleration ");
+      Serial.print(acceleration_f);
+      Serial.print(" not set, over max ");
+      Serial.print(servoCtrl_tst[id_u8].accelMax_f);
+      Serial.println(".");
     }
   }
 
