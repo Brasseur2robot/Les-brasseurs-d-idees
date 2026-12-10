@@ -114,7 +114,18 @@ void ControllerUpdate(bool timeMeasure_b) {
         
         if (e.buttonY)
         {
-          ActionMgrSetNextAction(ACTION_MGR_ID_SHOOT, WAIT_ACTION_END);
+          if (RobotMgrGetColor() == ROBOT_COLOR_BLUE)
+          {
+            ActionMgrSetNextAction(ACTION_MGR_ID_SHOOT_BLUE, WAIT_ACTION_END);
+          }
+          else if (RobotMgrGetColor() == ROBOT_COLOR_YELLOW)
+          {
+            ActionMgrSetNextAction(ACTION_MGR_ID_SHOOT_YELLOW, WAIT_ACTION_END);
+          }
+          else
+          {
+            /* Do nothing? */
+          }
         }
 
         if (e.leftGripButton)
