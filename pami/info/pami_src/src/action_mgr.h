@@ -8,6 +8,8 @@
 /******************************************************************************
    Constants and Macros
  ******************************************************************************/
+#define NO_SPEED            0.0
+#define NO_ACCEL            0.0
 #define WAIT_ACTION_END     true
 #define NO_WAIT_ACTION_END  false
 #define NODELAY             0u
@@ -49,6 +51,8 @@ typedef struct ActionStepStruct {
     ActuatorTypeEn actuatorType_en;     /* Type of the actuator */
     uint8_t id_u8;                      /* Id of the actuator */
     double target_d;                    /* Position to go to */
+    double speed_d;                     /* Speed to set */
+    double acceleration_d;              /* Acceleration to set */
     uint32_t supplDelayMs_u32;          /* Supplementary delay [ms], to allow for a pause at the end of an action step */
     bool waitToFinish_b;                /* false to not wait, true to wait for the move to finish before doing the next */
 } actionStep_t;

@@ -46,15 +46,15 @@ static actionProgram_t actionProgramTest_st = {
 #define ACTION_MGR_READY_NBSTEPS  2
 static actionStep_t actionStepReady_st[ACTION_MGR_READY_NBSTEPS] = {
   /* Get every actuator in ready state */
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, SERVO_BOARD_ARM_LEFT_RETRACTED, NODELAY, NO_WAIT_ACTION_END},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, SERVO_BOARD_ARM_RIGHT_RETRACTED, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, SERVO_BOARD_ARM_LEFT_RETRACTED, SERVO_BOARD_ARM_LEFT_SPEED, SERVO_BOARD_ARM_LEFT_ACCEL, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, SERVO_BOARD_ARM_RIGHT_RETRACTED, SERVO_BOARD_ARM_RIGHT_SPEED, SERVO_BOARD_ARM_RIGHT_ACCEL, NODELAY, NO_WAIT_ACTION_END},
 };
 
 #define ACTION_MGR_SHUTDOWN_NBSTEPS  3
 static actionStep_t actionStepShutdown_st[ACTION_MGR_SHUTDOWN_NBSTEPS] = {
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, -1, NODELAY, NO_WAIT_ACTION_END},
-  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, -1, NODELAY, NO_WAIT_ACTION_END},
-  {ACTION_LED_ANIM, LED_ALL, LED_ANIM_STATE_OFF, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_LEFT_ID, -1, SERVO_BOARD_ARM_LEFT_SPEED, SERVO_BOARD_ARM_LEFT_ACCEL, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_ACTUATOR_TYPE_SERVO, SERVO_BOARD_ARM_RIGHT_ID, -1, SERVO_BOARD_ARM_RIGHT_SPEED, SERVO_BOARD_ARM_RIGHT_ACCEL, NODELAY, NO_WAIT_ACTION_END},
+  {ACTION_LED_ANIM, LED_ALL, LED_ANIM_STATE_OFF, NO_SPEED, NO_ACCEL, NODELAY, NO_WAIT_ACTION_END},
 };
 
 static actionCatalog_t actionMgrCatalog_st[3] = {
@@ -121,7 +121,9 @@ void ActionMgrUpdate(bool timeMeasure_b)
     static actionStep_t * actionStepCurrent_pst;
     static ActuatorTypeEn actuatorTypeCurrent_en;
     static uint8_t actuatorIdCurrent_u8;
-    static double actuatorTargetCurrent_d;
+    static double actuatorTargetCurrentPos_d;
+    static double actuatorTargetCurrentSpeed_d;
+    static double actuatorTargetCurrentAcceleration_d;
     static uint32_t actuatorStartDelayMs_u32;
     static uint32_t actuatorSupplDelayMs_u32;
     static bool actuatorWaitTofinishCurrent_b;
@@ -147,7 +149,9 @@ void ActionMgrUpdate(bool timeMeasure_b)
           /* Retrieves the current action step parameters from the action catalog */
           actuatorTypeCurrent_en = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].actuatorType_en;
           actuatorIdCurrent_u8 = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].id_u8;
-          actuatorTargetCurrent_d = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].target_d;
+          actuatorTargetCurrentPos_d = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].target_d;
+          actuatorTargetCurrentSpeed_d = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].speed_d;
+          actuatorTargetCurrentAcceleration_d = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].acceleration_d;
           actuatorSupplDelayMs_u32 = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].supplDelayMs_u32;
           actuatorWaitTofinishCurrent_b = actionStepCurrent_pst[actionMgrCurrentStep_u8_g].waitToFinish_b;
 
@@ -156,7 +160,11 @@ void ActionMgrUpdate(bool timeMeasure_b)
           Serial.print(", Id : ");
           Serial.print(actuatorIdCurrent_u8);
           Serial.print(", target : ");
-          Serial.print(actuatorTargetCurrent_d);
+          Serial.print(actuatorTargetCurrentPos_d);
+          Serial.print(", speed : ");
+          Serial.print(actuatorTargetCurrentSpeed_d);
+          Serial.print(", acceleration : ");
+          Serial.print(actuatorTargetCurrentAcceleration_d);
           Serial.print(", supp delay : ");
           Serial.print(actuatorSupplDelayMs_u32);
           Serial.print(", wait on finish : ");
@@ -171,7 +179,7 @@ void ActionMgrUpdate(bool timeMeasure_b)
             if (ServoControllerIsFinished(actuatorIdCurrent_u8) == true)
             {
               /* Sets the action in the servo controller */
-              if (!ServoControllerSetTarget(actuatorIdCurrent_u8, actuatorTargetCurrent_d, NODELAY))
+              if (!ServoControllerSetTarget(actuatorIdCurrent_u8, actuatorTargetCurrentPos_d, actuatorTargetCurrentSpeed_d, actuatorTargetCurrentAcceleration_d, NODELAY))
               {
                 Serial.println("ActionMgr|CurrentStep - Target impossible.");
               }
@@ -187,6 +195,8 @@ void ActionMgrUpdate(bool timeMeasure_b)
           } else if (actuatorTypeCurrent_en == ACTION_ACTUATOR_TYPE_DYNAMIXEL)
           {
             /* Sets the action in the dxl controller */
+            // ActuatorDxlSetGoalVelocity(actuatorIdCurrent_u8, actuatorTargetCurrentSpeed_d);
+            /* Sets the action in the dxl controller */
             // if (ActuatorDxlSetGoalPosition(actuatorIdCurrent_u8, actuatorTargetCurrent_d) == 0)
             // {
             //   Serial.println("ActionMgr|CurrentStep - Target impossible.");
@@ -198,6 +208,7 @@ void ActionMgrUpdate(bool timeMeasure_b)
           } else if (actuatorTypeCurrent_en == ACTION_ACTUATOR_TYPE_DYNAMIXEL_WHEEL)
           {
             /* Sets the action in the dxl controller */
+            /* What to do with speed ? */
             // if (ActuatorDxlSetGoalVelocity(actuatorIdCurrent_u8, actuatorTargetCurrent_d) == 0)
             // {
             //   Serial.println("ActionMgr|CurrentStep - Target impossible.");
@@ -212,15 +223,15 @@ void ActionMgrUpdate(bool timeMeasure_b)
             switch (actuatorIdCurrent_u8)
             {
               case 1u:
-                PositionMgrGotoDistanceMilliMeter(actuatorTargetCurrent_d, true, VITESSE_PROXI, ACCELERATION_PROXI);
+                PositionMgrGotoDistanceMilliMeter(actuatorTargetCurrentPos_d, true, actuatorTargetCurrentSpeed_d, actuatorTargetCurrentAcceleration_d);
                 Serial.print("ActionMgr|CurrentStep - GotoDistance : ");
-                Serial.println(actuatorTargetCurrent_d);
+                Serial.println(actuatorTargetCurrentPos_d);
                 nextStepSet_b = true;
                 break;
               case 2u:
-                PositionMgrGotoOrientationDegree(actuatorTargetCurrent_d, VITESSE_PROXI, ACCELERATION_PROXI);
+                PositionMgrGotoOrientationDegree(actuatorTargetCurrentPos_d, actuatorTargetCurrentSpeed_d, actuatorTargetCurrentAcceleration_d);
                 Serial.print("ActionMgr|CurrentStep - GotoOrientation : ");
-                Serial.println(actuatorTargetCurrent_d);
+                Serial.println(actuatorTargetCurrentPos_d);
                 nextStepSet_b = true;
                 break;
               default:
@@ -237,18 +248,18 @@ void ActionMgrUpdate(bool timeMeasure_b)
             /* If the led color is for a specific led or for all leds*/
             /* TODO how to transmit color id here? */
             if (actuatorIdCurrent_u8 != LED_ALL)
-              LedSetColor(actuatorIdCurrent_u8, (CRGB)actuatorTargetCurrent_d);
+              LedSetColor(actuatorIdCurrent_u8, (CRGB)actuatorTargetCurrentPos_d);
             else
-              LedSetColorAll((CRGB)actuatorTargetCurrent_d);
+              LedSetColorAll((CRGB)actuatorTargetCurrentPos_d);
               
             nextStepSet_b = true;
           }else if (actuatorTypeCurrent_en == ACTION_LED_ANIM)
           {
             /* If the led anim is for a specific led or for all leds*/
             if (actuatorIdCurrent_u8 != LED_ALL)
-              LedSetAnim(actuatorIdCurrent_u8, (LedAnimStateEn)actuatorTargetCurrent_d);
+              LedSetAnim(actuatorIdCurrent_u8, (LedAnimStateEn)actuatorTargetCurrentPos_d);
             else
-              LedSetAnimAll((LedAnimStateEn)actuatorTargetCurrent_d);
+              LedSetAnimAll((LedAnimStateEn)actuatorTargetCurrentPos_d);
               
             nextStepSet_b = true;
           }
