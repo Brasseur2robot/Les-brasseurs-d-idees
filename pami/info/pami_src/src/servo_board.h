@@ -13,20 +13,20 @@
 #define SERVO_UNIT_US                           false
 
 #define SERVO_BOARD_ARM_LEFT_ID                 0
-#define SERVO_BOARD_ARM_LEFT_SPEED              300.0 /* 300 max [°/s] rounded from 0.192 [s/60°] */
-#define SERVO_BOARD_ARM_LEFT_SPEED_MAX          300.0 /* 300 max [°/s] rounded from 0.192 [s/60°] */
-#define SERVO_BOARD_ARM_LEFT_ACCEL              300.0
-#define SERVO_BOARD_ARM_LEFT_ACCEL_MAX          300.0
+#define SERVO_BOARD_ARM_LEFT_SPEED              600.0
+#define SERVO_BOARD_ARM_LEFT_SPEED_MAX          600.0 /* 600 [°/s] rounded from datasheet giving 0.1 [s/60°] */
+#define SERVO_BOARD_ARM_LEFT_ACCEL              1200.0
+#define SERVO_BOARD_ARM_LEFT_ACCEL_MAX          1200.0 /* No idea of the official spec */
 #define SERVO_BOARD_ARM_LEFT_MIN                0.0
 #define SERVO_BOARD_ARM_LEFT_MAX                180.0
 #define SERVO_BOARD_ARM_LEFT_RETRACTED          75.0
 #define SERVO_BOARD_ARM_LEFT_EXTENDED           125.0
 
 #define SERVO_BOARD_ARM_RIGHT_ID                 1
-#define SERVO_BOARD_ARM_RIGHT_SPEED              300.0 /* 300 max [°/s] rounded from 0.192 [s/60°] */
-#define SERVO_BOARD_ARM_RIGHT_SPEED_MAX          300.0 /* 300 max [°/s] rounded from 0.192 [s/60°] */
-#define SERVO_BOARD_ARM_RIGHT_ACCEL              300.0
-#define SERVO_BOARD_ARM_RIGHT_ACCEL_MAX          300.0
+#define SERVO_BOARD_ARM_RIGHT_SPEED              600.0 
+#define SERVO_BOARD_ARM_RIGHT_SPEED_MAX          600.0 /* 600 [°/s] rounded from datasheet giving 0.1 [s/60°] */
+#define SERVO_BOARD_ARM_RIGHT_ACCEL              1200.0
+#define SERVO_BOARD_ARM_RIGHT_ACCEL_MAX          1200.0 /* No idea of the official spec */
 #define SERVO_BOARD_ARM_RIGHT_MIN                0.0
 #define SERVO_BOARD_ARM_RIGHT_MAX                180.0
 #define SERVO_BOARD_ARM_RIGHT_RETRACTED          75.0
