@@ -9,6 +9,7 @@
 #include "action_mgr.h"
 #include "com_wifi.h"
 #include "event_timer.h"
+#include "ihm.h"
 #include "led.h"
 #include "obstacle_sensor.h"
 #include "robot_mgr.h"
@@ -85,11 +86,6 @@ void RobotMgrInit()
 
   /* Set up the interrupt on the reed switch to start the preparation (falling) and the match (rising) */
   attachInterrupt(digitalPinToInterrupt(SWITCH_REED_START_PIN), RobotMgrReedSwitchState, CHANGE);
-  /* TEMP Set up the interrupt on the color switch to change the color */
-  attachInterrupt(digitalPinToInterrupt(SWITCH_COLOR_PIN), RobotMgrChangeColor, FALLING);
-
-  pinMode(SWITCH_COLOR_PIN, INPUT_PULLUP);
-  pinMode(SWITCH_MODE_PIN, INPUT_PULLUP);
   pinMode(SWITCH_REED_START_PIN, INPUT_PULLUP);
 
   /* Init the end event timer */
@@ -329,6 +325,9 @@ void RobotMgrSetStateMatchOn()
   /* Start the different timers */
   EventTimerStart(&robotMgrEndEventTimer_st_g, robotMgrStartTimeMs_u32_g);
   //EventTimerStart(&robotMgrObstacleEventTimer_st_g, startTime_u32);
+
+  /* Stop the ihm (TEMP) */
+  IhmStop();
 
   /* Set the start delay (used only for a delayed Pami start) */
   //RobotMgrSetWaitingTimer(MATCH_START_DELAY_MS);

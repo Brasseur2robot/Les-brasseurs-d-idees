@@ -13,7 +13,7 @@
 /******************************************************************************
    Constants and Macros
  ******************************************************************************/
-#define CONTROLLER_DEBUG true
+#define CONTROLLER_DEBUG false
 #define CONTROLLER_UPDATE_PERIOD 0.1 /* Refresh rate of the display 1/0.1 = 10fps */
 #define CONTROLLER_STEAM  true
 

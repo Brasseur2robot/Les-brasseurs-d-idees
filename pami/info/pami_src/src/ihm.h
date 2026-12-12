@@ -4,7 +4,7 @@
 /******************************************************************************
    Constants and Macros
  ******************************************************************************/
-#define IHM_DISPLAY_SCREEN_NUMBER 5u
+//#define IHM_DISPLAY_SCREEN_NUMBER 5u
 
 #define LOGO_HEIGHT 32
 #define LOGO_WIDTH 32
@@ -22,15 +22,6 @@ static const unsigned char PROGMEM logo_bmp[] =
 /******************************************************************************
    Types declarations
  ******************************************************************************/
-typedef enum 
-{
-  IHM_DISPLAY_SCREEN_NONE = 0u,          /* No color selected */
-  IHM_DISPLAY_SCREEN_MATCH = 1u,         /* Match screen */
-  IHM_DISPLAY_SCREEN_SENSOR_DEBUG = 2u,  /* Sensor debug screen */
-  IHM_DISPLAY_SCREEN_MOTOR_DEBUG = 3u,   /* Motor debug screen */
-  IHM_DISPLAY_SCREEN_CONTROL_DEBUG = 4u, /* Control debug screen */
-  IHM_DISPLAY_SCREEN_LOGO = 5u,          /* Logo screen */
-} IhmDisplayScreenEn;                    /* Enumeration used to select the screen to display */
 
 /******************************************************************************
  * Function Declarations
@@ -39,14 +30,6 @@ void IhmInit();
 void IhmStart();
 void IhmStop();
 void IhmUpdate(bool timeMeasure_b);
-
-void IhmDrawScreenMatch();
-void IhmDrawScreenSensorDebug();
-void IhmDrawScreenMotorDebug();
-void IhmDrawScreenControlDebug();
-void IhmDrawScreenInit();
-void IhmDrawScreenNone();
-void IhmMode();
-void IhmDrawLogo();
+void IhmChangeColor();
 
 #endif
