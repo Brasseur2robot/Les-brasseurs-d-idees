@@ -176,6 +176,22 @@ MENU_SCREEN(ControlCfgScreen, ControlCfgItems,
             }),
             );
 
+MENU_SCREEN(SDFilesScreen, SDFilesItems,
+            ITEM_LABEL("Files"),
+            ITEM_BASIC("No files")
+            );
+
+            MENU_SCREEN(ActionScreen, ActionItems,
+            ITEM_COMMAND("Do READY", []() {
+              /* Launch action Ready */
+              ActionMgrSetNextAction(ACTION_MGR_ID_READY, WAIT_ACTION_END);
+            }),
+            ITEM_COMMAND("Do SHUTDOWN", []() {
+              /* Launch action Discard */
+              ActionMgrSetNextAction(ACTION_MGR_ID_SHUTDOWN, WAIT_ACTION_END);
+            })            
+            );
+
 uint8_t selectedColor = 0;
 std::vector<const char*> colors = {"None", "Blue", "Yellow"};
 
@@ -193,6 +209,8 @@ MENU_SCREEN(mainScreen, mainItems,
               }
               IhmChangeColor();
               }, selectedColor),
+
+            ITEM_SUBMENU("SD Files", SDFilesScreen),
 
             ITEM_BOOL("Mode", true, "Autonome", "Manette", [](const bool value) {
               /* if true, autonomous mode is on, if false, controller mode is on*/
@@ -212,6 +230,9 @@ MENU_SCREEN(mainScreen, mainItems,
               }
               Serial.println(value ? "Autonome" : "Manette");
             }),
+
+            ITEM_SUBMENU("Action", ActionScreen),
+
             ITEM_SUBMENU("Control Cfg", ControlCfgScreen),
 
             ITEM_SUBMENU("Calibration", CalibrationScreen),
@@ -311,4 +332,20 @@ void IhmChangeColor()
     /* Set color to yellow */
     RobotMgrSetColor(ROBOT_COLOR_YELLOW);
   }
+}
+
+void IhmClearFileList()
+{
+  while (SDFilesScreen->size() > 1)
+  {
+    SDFilesScreen->removeLastItem();
+  }
+}
+
+void IhmAddFile(const char * filename)
+{
+  Serial.print("Adding file : ");
+  Serial.println(filename);
+  SDFilesScreen->addItem( ITEM_BASIC(filename) );
+  menu.refresh();
 }

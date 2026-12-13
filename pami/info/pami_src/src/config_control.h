@@ -12,19 +12,19 @@
  ******************************************************************************/
 #ifdef PAMI_1
 
-#define KP_DISTANCE         0.5
+#define KP_DISTANCE         0.6
 #define KI_DISTANCE         0.0
-#define KD_DISTANCE         0.001 // 0.0005
+#define KD_DISTANCE         0.0005 // 0.0005
  
-#define KP_ORIENTATION      0.5
+#define KP_ORIENTATION      0.6
 #define KI_ORIENTATION      0.0
 #define KD_ORIENTATION      0.001 // 0.0005
 
 #define VITESSE_PROXI       250.0     /* [mm.s-1] */
 #define ACCELERATION_PROXI  250.0     /* [mm.s-2] */
-#define VITESSE_SLOW        700.0     /* [mm.s-1] */
+#define VITESSE_SLOW        400.0     /* [mm.s-1] */
 #define ACCELERATION_SLOW   400.0     /* [mm.s-2] */
-#define VITESSE_MAX         1000.0    /* [mm.s-1] */
+#define VITESSE_MAX         500.0     /* [mm.s-1] */
 #define ACCELERATION_MAX    500.0     /* [mm.s-2] */
  
 #endif
