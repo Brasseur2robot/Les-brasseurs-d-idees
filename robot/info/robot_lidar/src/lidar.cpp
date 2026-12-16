@@ -11,6 +11,12 @@
 /******************************************************************************
    Constants and Macros
  ******************************************************************************/
+#define CLUSTER_TOLERANCE       20 /* [mm] */
+#define CLUSTER_MIN_NB_POINTS   5
+#define CLUSTER_MAX_NUMBER      25
+
+#define EXPECTED_ROBOT_X    1100
+#define EXPECTED_ROBOT_Y    0
 
 /******************************************************************************
   Types declarations
@@ -27,11 +33,17 @@ HardwareSerial lidarSerial(1);
 // Constructor with PWM pin
 LD06 ld06(lidarSerial, LD06_PWM_PIN);
 
+estimator_t robotOpponent_st;
+
 /******************************************************************************
    Module Global Variables
  ******************************************************************************/
 CRGB lidarRobotColor_g = CRGB::Green;
+CRGB lidarRobotAdversaryColor_g = CRGB::Blue;
 bool lidarLedControl_b_g;
+
+lidarCluster_t clusters_st_g[CLUSTER_MAX_NUMBER];
+uint8_t clustersIdx_u08_g;
 
 /******************************************************************************
    Functions Definitions
@@ -72,8 +84,8 @@ void LidarInit() {
 
   // --- Data filtering configuration ---
   ld06.enableFiltering();            // Activate filtering
-  ld06.setIntensityThreshold(200);   // Filter out low-reflection points (< 200)
-  ld06.setDistanceRange(100, 1000);  // Keep points between 0.1–1.0 m
+  ld06.setIntensityThreshold(100);   // Filter out low-reflection points (< 200)
+  ld06.setDistanceRange(100, 3600);  // Keep points between 0.1–3.6 m
   ld06.setAngleRange(0, 360);        // Keep all points (0–360°)
   // Example for ±10° around 0°: ld06.setAngleRange(350, 10);
 
@@ -82,6 +94,7 @@ void LidarInit() {
   ld06.disableCRC();       // Disable CRC check (enabled by default)
   ld06.disableFullScan();  // Stream partial data instead of full 360° scans
   */
+  RobotPredictorInit();
 }
 
 void LidarUpdate() {
@@ -101,8 +114,7 @@ void LidarUpdate() {
     //Serial.println(time - time_prev);
     time_prev = time;
 
-    // --- Recommended real-time visualization ---
-    //ld06.printScanTeleplot(Serial);  // Format compatible with https://teleplot.fr/
+    LidarDetectClusters();
 
     if (lidarLedControl_b_g == true)
     {
@@ -113,57 +125,15 @@ void LidarUpdate() {
         for (uint16_t i = 0; i < n; i += 2) {
           const auto *pt = ld06.getPoints(i);
           if (pt->distance < 500) {
-            switch ((int16_t)(round(pt->angle))) {
-              case 0 ... 24:
-                LedSetColor(14, CRGB::Red);
-                break;
-              case 25 ... 48:
-                LedSetColor(13, CRGB::Red);
-                break;
-              case 49 ... 72:
-                LedSetColor(12, CRGB::Red);
-                break;
-              case 73 ... 96:
-                LedSetColor(11, CRGB::Red);
-                break;
-              case 97 ... 120:
-                LedSetColor(10, CRGB::Red);
-                break;
-              case 121 ... 144:
-                LedSetColor(9, CRGB::Red);
-                break;
-              case 145 ... 168:
-                LedSetColor(8, CRGB::Red);
-                break;
-              case 169 ... 192:
-                LedSetColor(7, CRGB::Red);
-                break;
-              case 193 ... 216:
-                LedSetColor(6, CRGB::Red);
-                break;
-              case 217 ... 240:
-                LedSetColor(5, CRGB::Red);
-                break;
-              case 241 ... 264:
-                LedSetColor(4, CRGB::Red);
-                break;
-              case 265 ... 288:
-                LedSetColor(3, CRGB::Red);
-                break;
-              case 289 ... 312:
-                LedSetColor(2, CRGB::Red);
-                break;
-              case 313 ... 336:
-                LedSetColor(1, CRGB::Red);
-                break;
-              case 337 ... 360:
-                LedSetColor(0, CRGB::Red);
-                break;
-              default:
-                break;
-            }
+            lidarSetLedColorAtAngle(pt->angle, CRGB::Red);
           }
         }
+      }
+
+      if (robotOpponent_st.isDetected == true)
+      {
+        lidarSetLedColorAtAngle(robotOpponent_st.angle_f, lidarRobotAdversaryColor_g);
+        send_robot(robotOpponent_st.x_i16, robotOpponent_st.y_i16, robotOpponent_st.orientation_f, robotOpponent_st.speedX_i16, robotOpponent_st.speedY_i16);
       }
     }
 
@@ -254,6 +224,170 @@ DataPoint * LidarGetPoint(uint16_t i) {
   return ld06.getPoints(i);
 }
 
+bool LidarDetectClusters()
+{
+  bool result_b = false;
+
+  /* Get number of points */
+  int n = ld06.getNbPointsInScan();
+
+  for (int16_t i; i < CLUSTER_MAX_NUMBER; i++)
+  {
+    clusters_st_g[i].start_u16 = 0;
+    clusters_st_g[i].end_u16 = 0;
+    clusters_st_g[i].x_i16 = 0;
+    clusters_st_g[i].y_i16 = 0;
+    clusters_st_g[i].angle_f = 0;
+    clusters_st_g[i].distance_u16 = 0;
+  }
+  clustersIdx_u08_g = 0;
+
+  if (n) {
+    /* If there are any points, iterate on them */
+
+    for (uint16_t i = 1; i < n; i ++) {
+      const auto *pt_prev = ld06.getPoints(i-1);
+      const auto *pt = ld06.getPoints(i);
+      
+      int16_t dx = pt->x - pt_prev->x;
+      int16_t dy = pt->y - pt_prev->y;
+
+      int16_t dist_d = sqrt16(dx * dx + dy * dy);
+
+      if  (dist_d <= CLUSTER_TOLERANCE)
+      {
+        /* same cluster */
+        clusters_st_g[clustersIdx_u08_g].end_u16 = i;
+      }
+      else
+      {
+        /* new cluster, previous is validated only if more than CLUSTER_MIN_NB_POINTS in the cluster */
+        if (clusters_st_g[clustersIdx_u08_g].end_u16 - clusters_st_g[clustersIdx_u08_g].start_u16 >= CLUSTER_MIN_NB_POINTS)
+        {
+          if (clustersIdx_u08_g < CLUSTER_MAX_NUMBER)
+          {
+            /* if there is room to store a new cluster */
+            clustersIdx_u08_g ++;
+            clusters_st_g[clustersIdx_u08_g].start_u16 = i;
+            clusters_st_g[clustersIdx_u08_g].end_u16 = i;
+          }
+          else
+          {
+            /* max cluster reached, break process */
+            i = n;
+          }
+        }
+        else
+        {
+          /* Not enough points in cluster, same cluster index, overwrite previous start and end */
+          clusters_st_g[clustersIdx_u08_g].start_u16 = i;
+          clusters_st_g[clustersIdx_u08_g].end_u16 = i;
+        }
+      }
+    }
+
+    /* Test if last cluster is a part of first cluster */
+    const auto *pt_prev = ld06.getPoints(clusters_st_g[0].start_u16);
+    const auto *pt = ld06.getPoints(clusters_st_g[clustersIdx_u08_g].end_u16);
+
+    int16_t dx = pt->x - pt_prev->x;
+    int16_t dy = pt->y - pt_prev->y;
+
+    int16_t dist_d = sqrt16(dx * dx + dy * dy);
+
+    if  (dist_d <= CLUSTER_TOLERANCE)
+    {
+      /* yes, same cluster */
+      clusters_st_g[0].start_u16 = clusters_st_g[clustersIdx_u08_g].start_u16;
+      clustersIdx_u08_g -= 1;
+
+      /*Serial.print("Stiching : ");
+      Serial.print(clusters_st_g[0].start_u16);
+      Serial.print(" to ");
+      Serial.println(clusters_st_g[0].end_u16);*/
+    }
+    else
+    {
+      /* If last "cluster" does not stitch to first, verify it has sufficient points to be a cluster */
+      if (clusters_st_g[clustersIdx_u08_g].end_u16 - clusters_st_g[clustersIdx_u08_g].start_u16 < CLUSTER_MIN_NB_POINTS)
+      {
+        /* not ok*/
+        clusters_st_g[clustersIdx_u08_g].start_u16 = 0;
+        clusters_st_g[clustersIdx_u08_g].end_u16 = 0;
+        clustersIdx_u08_g -= 1;
+      }
+    }
+
+    /*Serial.print(n);
+    Serial.print(" pts, ");
+    Serial.print(clustersIdx_u08_g + 1);
+    Serial.print(" clusters detected, ");*/
+    result_b = true;
+  }
+
+  return result_b;
+}
+
+void LidarAnalyzeClusters()
+{
+  /* analyze cluster */
+  for (uint8_t i = 0; i < clustersIdx_u08_g + 1; i++)
+  {
+    /*for (uint16_t j = clusters_st_g[i].start_u16; j <= clusters_st_g[i].end_u16; j++)
+    {
+      const auto *pt = ld06.getPoints(j);
+      clusters_st_g[i].x_i16 += pt->x;
+      clusters_st_g[i].y_i16 += pt->y;
+    }*/
+    const auto *pt_start = ld06.getPoints(clusters_st_g[i].start_u16);
+    const auto *pt_end = ld06.getPoints(clusters_st_g[i].end_u16);
+    
+    /* compute location */
+    clusters_st_g[i].x_i16 = (pt_end->x +  pt_start->x) / 2;
+    clusters_st_g[i].y_i16 = (pt_end->y +  pt_start->y) / 2;
+
+    /* compute width */
+    int16_t dx = pt_end->x - pt_start->x;
+    int16_t dy = pt_end->y - pt_start->y;
+    uint16_t dist_d = sqrt16(dx * dx + dy * dy);
+    clusters_st_g[i].width_u16 = dist_d;
+
+    /* compute angle */
+    if ( pt_end->angle > pt_start->angle)
+    {
+      /* normal */
+      clusters_st_g[i].angle_f = (pt_end->angle +  pt_start->angle) / 2.0;
+    }
+    else
+    {
+      /* case of a last stiched cluster */
+      clusters_st_g[i].angle_f = (pt_end->angle + 360.0 +  pt_start->angle) / 2.0;
+      if (clusters_st_g[i].angle_f > 360.0)
+        clusters_st_g[i].angle_f -= 360.0;
+    }
+
+    /*Serial.print(clusters_st_g[i].start_u16);
+    Serial.print(" to ");
+    Serial.print(clusters_st_g[i].end_u16);
+    Serial.print(" on x: ");
+    Serial.print(clusters_st_g[i].x_i16);
+    Serial.print(", y: ");
+    Serial.print(clusters_st_g[i].y_i16);
+    Serial.print("; ");*/
+
+    /* Maybe robot ? */
+    if (RobotPredictorUpdate(clusters_st_g[i].x_i16, clusters_st_g[i].y_i16, clusters_st_g[i].width_u16, clusters_st_g[i].angle_f) == true)
+    {
+      //Serial.print("robot points :");
+      //Serial.println(clusters_st_g[i].end_u16 - clusters_st_g[i].start_u16);
+    }
+    /* Maybe beacon ? */
+
+    //send_cluster(i, clusters_st_g[i].x_i16, clusters_st_g[i].y_i16);
+  }
+  //Serial.println();
+}
+
 // ----------------------------------------------------------------------------
 // Utility: blink the built-in LED to indicate that the MCU is running
 // ----------------------------------------------------------------------------
@@ -275,4 +409,214 @@ void lidarSetRobotColor(CRGB color)
 void lidarSetLedControl(bool state_b)
 {
   lidarLedControl_b_g = state_b;
+}
+
+void lidarSetLedColorAtAngle(int16_t angle_i16, CRGB color)
+{
+  switch (angle_i16) {
+    case 0 ... 24:
+      LedSetColor(14, color);
+      break;
+    case 25 ... 48:
+      LedSetColor(13, color);
+      break;
+    case 49 ... 72:
+      LedSetColor(12, color);
+      break;
+    case 73 ... 96:
+      LedSetColor(11, color);
+      break;
+    case 97 ... 120:
+      LedSetColor(10, color);
+      break;
+    case 121 ... 144:
+      LedSetColor(9, color);
+      break;
+    case 145 ... 168:
+      LedSetColor(8, color);
+      break;
+    case 169 ... 192:
+      LedSetColor(7, color);
+      break;
+    case 193 ... 216:
+      LedSetColor(6, color);
+      break;
+    case 217 ... 240:
+      LedSetColor(5, color);
+      break;
+    case 241 ... 264:
+      LedSetColor(4, color);
+      break;
+    case 265 ... 288:
+      LedSetColor(3, color);
+      break;
+    case 289 ... 312:
+      LedSetColor(2, color);
+      break;
+    case 313 ... 336:
+      LedSetColor(1, color);
+      break;
+    case 337 ... 360:
+      LedSetColor(0, color);
+      break;
+    default:
+      break;
+  }
+}
+
+void RobotPredictorInit()
+{
+  robotOpponent_st.isDetected = false;
+  robotOpponent_st.x_i16 = EXPECTED_ROBOT_X;
+  robotOpponent_st.y_i16 = EXPECTED_ROBOT_Y;
+  robotOpponent_st.xPrev_i16 = robotOpponent_st.x_i16;
+  robotOpponent_st.yPrev_i16 = robotOpponent_st.y_i16;
+  robotOpponent_st.orientation_f = 0.0;
+  robotOpponent_st.speedX_i16 = 0;
+  robotOpponent_st.speedY_i16 = 0;
+  robotOpponent_st.angle_f = 0;
+  robotOpponent_st.distance_u16 = 0;
+}
+
+bool RobotPredictorUpdate(int16_t x_i16, int16_t y_i16, uint16_t width_u16, int16_t angle_f)
+{
+  bool result_b;
+  result_b = false;
+
+  /* Movement range init to cover start zone */
+  static uint16_t xMovementRange_u16 = 400;
+  static uint16_t yMovementRange_u16 = 400;
+  static uint16_t widthTolerance_u16 = 30;
+  static uint32_t timeLastDetection_u32;
+
+  /* If first detection, update expected width etc */
+  if (robotOpponent_st.isDetected == false)
+  {
+    if (( abs(x_i16 - robotOpponent_st.x_i16) < xMovementRange_u16) && ( abs(y_i16 - robotOpponent_st.y_i16) < yMovementRange_u16))
+    {
+      /* Restrict movement range, 150mm is distance made by a robot at 1.5 m/s in 100ms */
+      xMovementRange_u16 = 200;
+      yMovementRange_u16 = 200;
+
+      /* Update robot parameters */
+      robotOpponent_st.x_i16 = x_i16;
+      robotOpponent_st.y_i16 = y_i16;
+      robotOpponent_st.width_u16 = width_u16;
+      robotOpponent_st.angle_f = angle_f;
+
+      /* log time of detection */
+      timeLastDetection_u32 = millis();
+
+      robotOpponent_st.isDetected = true;
+      result_b = true;
+
+      Serial.print("Robot detected, at x=");
+      Serial.print(robotOpponent_st.x_i16);
+      Serial.print(", y=");
+      Serial.print(robotOpponent_st.y_i16);
+      Serial.print(", width ");
+      Serial.print(robotOpponent_st.width_u16);
+      Serial.print(", angle ");
+      Serial.print(robotOpponent_st.angle_f);
+      Serial.println();
+    }
+    else
+    {
+      /* Progressively enlarge search perimeter? but with a max tolerance? */
+      /*xMovementRange_u16 += 10;
+      yMovementRange_u16 += 10;
+      widthTolerance_u16 += 5;*/
+
+      Serial.println("Robot search ... ");
+    }
+  }
+  else
+  {
+    uint32_t timeCurrentDetection_u32 = millis();
+
+    if (timeCurrentDetection_u32 - timeLastDetection_u32 < 1000)
+    {
+      /* If already detected and not to long ago */
+      if ( (abs(x_i16 - robotOpponent_st.x_i16) < xMovementRange_u16) && (abs(y_i16 - robotOpponent_st.y_i16) < yMovementRange_u16) && (abs(width_u16 - robotOpponent_st.width_u16) < widthTolerance_u16) )
+      {
+        /* Update robot parameters */
+        int16_t speedX_i16;
+        int16_t speedY_i16;
+
+        /* No filtering */
+        //clusterRobot_st.x_i16 = x_i16;
+        //clusterRobot_st.y_i16 = y_i16;
+        //clusterRobot_st.width_u16 = width_u16;
+        //clusterRobot_st.angle_f = angle_f;
+
+        /* Low pass filtering */
+        int16_t alpha = 7;
+        robotOpponent_st.x_i16 = (alpha * robotOpponent_st.xPrev_i16 + (10 - alpha) * x_i16) / 10;
+        robotOpponent_st.y_i16 = (alpha * robotOpponent_st.yPrev_i16 + (10 - alpha) * y_i16) / 10;
+        robotOpponent_st.width_u16 = (alpha * robotOpponent_st.width_u16 + (10 - alpha) * width_u16) / 10;
+        robotOpponent_st.angle_f = (alpha * robotOpponent_st.angle_f + (10 - alpha) * angle_f) / 10;
+
+        /* With previous and current measure, compute speed in x and y : Dx [mm] / Dt [ms] * 1000 to have speed [mm/s] */
+        int16_t dt = (int16_t)(timeCurrentDetection_u32 - timeLastDetection_u32);
+        if (dt > 0)
+        {
+          speedX_i16 = (robotOpponent_st.x_i16 - robotOpponent_st.xPrev_i16) * 1000 / dt;
+          speedY_i16 = (robotOpponent_st.y_i16 - robotOpponent_st.yPrev_i16) * 1000 / dt;
+        }
+        else
+        {
+          speedX_i16 =  robotOpponent_st.speedX_i16;
+          speedY_i16 =  robotOpponent_st.speedY_i16;
+        }
+
+        /* Register speed by averaging */
+        alpha = 7;
+        robotOpponent_st.speedX_i16 = (alpha * robotOpponent_st.speedX_i16 + (10 - alpha) * speedX_i16) / 10;
+        robotOpponent_st.speedY_i16 = (alpha * robotOpponent_st.speedY_i16 + (10 - alpha) * speedY_i16) / 10;
+
+        int16_t speedNorm = sqrt16(pow(robotOpponent_st.speedX_i16, 2) + pow(robotOpponent_st.speedY_i16, 2));
+
+        /* If speed is > 5, compute an orientation and update the robot's orientation */
+        if (speedNorm > 15)
+        {
+          float speedAngle_f = atan2(robotOpponent_st.speedY_i16, robotOpponent_st.speedX_i16);
+          alpha = 2;
+          robotOpponent_st.orientation_f = (alpha * robotOpponent_st.orientation_f + (10 - alpha) * speedAngle_f ) / 10;
+        }
+
+        /* log time of detection */
+        robotOpponent_st.isDetected = true;
+        timeLastDetection_u32 = millis();
+        result_b = true;
+
+        /* store previous values */
+        robotOpponent_st.xPrev_i16 = robotOpponent_st.x_i16;
+        robotOpponent_st.yPrev_i16 = robotOpponent_st.y_i16;
+
+        Serial.print("Robot tracked, at x=");
+        Serial.print(robotOpponent_st.x_i16);
+        Serial.print(", y=");
+        Serial.print(robotOpponent_st.y_i16);
+        Serial.print(", Speed= ");
+        Serial.print(speedNorm);
+        Serial.print(", Orientation= ");
+        Serial.print(robotOpponent_st.orientation_f);
+        Serial.print(", dt=");
+        Serial.print(dt);
+        //Serial.print(", width ");
+        //Serial.print(robotOpponent_st.width_u16);
+        //Serial.print(", angle ");
+        //Serial.print(robotOpponent_st.angle_f);
+        Serial.println();
+      }
+    }
+    else
+    {
+      robotOpponent_st.isDetected = false;
+      
+      Serial.println("Robot lost ");
+    }
+  }
+
+  return robotOpponent_st.isDetected;
 }

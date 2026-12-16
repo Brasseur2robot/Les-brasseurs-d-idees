@@ -78,36 +78,64 @@ void ComWifiInit() {
 void send_packet() {
   if (DEBUG_TELEPLOT)
   {
-    /*udp.beginPacket("teleplot.fr", port);
-      udp.printf("s:%lu§ms\n", millis() );
-      udp.printf("cos:%lu:%2.3f\n", millis(), cos(millis()/1000.) );
-      udp.printf("sin:%lu:%2.3f\n", millis(), sin(millis()/1000.) );
-      udp.endPacket();*/
-
     uint16_t n = LidarGetNbPoints();
-    //Serial.println(n);
+    //Serial.print(n);
 
-    const uint16_t nbPacket = (uint16_t)n / 100 / 4;
+    const uint16_t nbPacket = (uint16_t)ceil(n / 150.0 / 20.0);
+    //Serial.print(nbPacket);
+    //ulong time = millis();
 
     if (n) {
       for (uint16_t ipckt = 0; ipckt < nbPacket; ipckt++) {
         udp.beginPacket("192.168.0.34", port);
         udp.printf("lidar:");
-        for (uint16_t i = ipckt * 400; i < (ipckt + 1) * 400; i += 4) {
+        for (uint16_t i = ipckt * 3000; i < (ipckt + 1) * 3000; i += 20) {
           if (i < n) {
+            //Serial.print(" ");
+            //Serial.print(i);
             //Serial.print(pt->x);
             //Serial.print(":");
             //Serial.println(pt->y);
             //Serial.println(i);
             DataPoint *pt = LidarGetPoint(i);
-            udp.printf("%d:%d;", pt->x, pt->y);
+            udp.printf("%d:%d:%d;", pt->x, pt->y, 0);
+          }
+          else
+          {
+            break;
           }
           //udp.endPacket();
         }
-        udp.printf("0:0|xy");
+        udp.printf("|pc");
         udp.endPacket();
       }
     }
+    //Serial.println();
+  }
+}
+
+void send_cluster(int16_t label, int16_t x, int16_t y)
+{
+  if (DEBUG_TELEPLOT)
+  {
+    udp.beginPacket("192.168.0.34", port);
+    udp.printf("2D|spot%d:S:circle:P:", label);
+    udp.printf("%d:%d:RA:20", x, y);
+    udp.endPacket();
+  }
+}
+
+void send_robot(int16_t x, int16_t y, float orientation_f, int16_t speedX, int16_t speedY)
+{
+  if (DEBUG_TELEPLOT)
+  {
+    udp.beginPacket("192.168.0.34", port);
+    udp.printf("2D|pose,Opponent:S:rect:P:%d:%d:R:%f:SC:300:C:red:O:0.3", x, y, orientation_f);
+    udp.endPacket();
+
+    /*udp.beginPacket("192.168.0.34", port);
+    udp.printf("2D|speed,Opponent:S:arrow:P:%d:%d:V:%d:%d:C:purple", x, y, speedX, speedY);
+    udp.endPacket();*/
   }
 }
 

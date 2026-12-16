@@ -8,6 +8,31 @@
    Constants and Macros
  ******************************************************************************/
 
+ typedef struct LidatClusterStruct {
+    uint16_t start_u16;
+    uint16_t end_u16;
+    uint16_t distance_u16;
+    uint16_t width_u16;
+    float angle_f;
+    int16_t x_i16;
+    int16_t y_i16;
+    bool isDetected;
+} lidarCluster_t;
+
+ typedef struct EstimatorStruct {
+   uint16_t distance_u16;
+   uint16_t width_u16;
+   float angle_f;
+   int16_t x_i16;
+   int16_t y_i16;
+   int16_t xPrev_i16;
+   int16_t yPrev_i16;
+   float orientation_f;
+   int16_t speedX_i16;
+   int16_t speedY_i16;
+   bool isDetected;
+} estimator_t;
+
 /******************************************************************************
  * Function Declarations
  ******************************************************************************/
@@ -18,5 +43,11 @@ DataPoint * LidarGetPoint(uint16_t i);
 void toggleBuiltinLed();
 void lidarSetRobotColor(CRGB color);
 void lidarSetLedControl(bool state_b);
+bool LidarDetectClusters();
+void LidarAnalyzeCluster();
+void lidarSetLedColorAtAngle(int16_t angle_i16, CRGB color);
+
+void RobotPredictorInit();
+bool RobotPredictorUpdate(int16_t x_i16, int16_t y_i16, uint16_t width_u16, int16_t angle_f);
 
 #endif
