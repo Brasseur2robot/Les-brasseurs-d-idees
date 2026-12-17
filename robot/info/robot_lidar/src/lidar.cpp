@@ -13,10 +13,11 @@
  ******************************************************************************/
 #define CLUSTER_TOLERANCE       20 /* [mm] */
 #define CLUSTER_MIN_NB_POINTS   5
-#define CLUSTER_MAX_NUMBER      25
+#define CLUSTER_MAX_NUMBER      50
 
 #define EXPECTED_ROBOT_X    1100
 #define EXPECTED_ROBOT_Y    0
+#define EXPECTED_WIDTH      80
 
 /******************************************************************************
   Types declarations
@@ -33,6 +34,7 @@ HardwareSerial lidarSerial(1);
 // Constructor with PWM pin
 LD06 ld06(lidarSerial, LD06_PWM_PIN);
 
+estimator_t robot_st;
 estimator_t robotOpponent_st;
 
 /******************************************************************************
@@ -53,7 +55,7 @@ void LidarInit() {
   pinMode(LD06_PWM_PIN, OUTPUT);
 
   // Start Serial 1 with the defined RX and TX pins and a baud rate of 9600
-  lidarSerial.setRxBufferSize(300);
+  lidarSerial.setRxBufferSize(2048);
   lidarSerial.begin(921600, SERIAL_8N1, 10, 11);
   Serial.println();
   Serial.println("Serial 1 started at 921600 baud rate");
@@ -114,7 +116,11 @@ void LidarUpdate() {
     //Serial.println(time - time_prev);
     time_prev = time;
 
-    LidarDetectClusters();
+    bool result_b = LidarDetectClusters();
+    if (result_b)
+    {
+      LidarAnalyzeClusters();
+    } 
 
     if (lidarLedControl_b_g == true)
     {
@@ -133,9 +139,14 @@ void LidarUpdate() {
       if (robotOpponent_st.isDetected == true)
       {
         lidarSetLedColorAtAngle(robotOpponent_st.angle_f, lidarRobotAdversaryColor_g);
-        send_robot(robotOpponent_st.x_i16, robotOpponent_st.y_i16, robotOpponent_st.orientation_f, robotOpponent_st.speedX_i16, robotOpponent_st.speedY_i16);
+        send_robot(lidarRobotAdversaryColor_g, robotOpponent_st.x_i16, robotOpponent_st.y_i16, robotOpponent_st.orientation_f, robotOpponent_st.speedX_i16, robotOpponent_st.speedY_i16);
       }
     }
+
+    send_robot(lidarRobotColor_g, robot_st.x_i16, robot_st.y_i16, robot_st.orientation_f, robot_st.speedX_i16, robot_st.speedY_i16);
+
+    Serial.print("lidar loop : ");
+    Serial.println(micros() - time);
 
     //Serial.print("Nb points : ");
     //Serial.print(n);
@@ -224,6 +235,14 @@ DataPoint * LidarGetPoint(uint16_t i) {
   return ld06.getPoints(i);
 }
 
+void LidarSetPosition(int16_t x, int16_t y, float theta)
+{
+  robot_st.x_i16 = x;
+  robot_st.y_i16 = y;
+  robot_st.orientation_f = theta * DEG_TO_RAD;
+  ld06.setBasePosition(x, y, 360.0 - theta);
+}
+
 bool LidarDetectClusters()
 {
   bool result_b = false;
@@ -252,7 +271,7 @@ bool LidarDetectClusters()
       int16_t dx = pt->x - pt_prev->x;
       int16_t dy = pt->y - pt_prev->y;
 
-      int16_t dist_d = sqrt16(dx * dx + dy * dy);
+      int16_t dist_d = sqrt(dx * dx + dy * dy);
 
       if  (dist_d <= CLUSTER_TOLERANCE)
       {
@@ -264,7 +283,7 @@ bool LidarDetectClusters()
         /* new cluster, previous is validated only if more than CLUSTER_MIN_NB_POINTS in the cluster */
         if (clusters_st_g[clustersIdx_u08_g].end_u16 - clusters_st_g[clustersIdx_u08_g].start_u16 >= CLUSTER_MIN_NB_POINTS)
         {
-          if (clustersIdx_u08_g < CLUSTER_MAX_NUMBER)
+          if (clustersIdx_u08_g < CLUSTER_MAX_NUMBER - 1)
           {
             /* if there is room to store a new cluster */
             clustersIdx_u08_g ++;
@@ -293,7 +312,7 @@ bool LidarDetectClusters()
     int16_t dx = pt->x - pt_prev->x;
     int16_t dy = pt->y - pt_prev->y;
 
-    int16_t dist_d = sqrt16(dx * dx + dy * dy);
+    int16_t dist_d = sqrt(dx * dx + dy * dy);
 
     if  (dist_d <= CLUSTER_TOLERANCE)
     {
@@ -324,6 +343,10 @@ bool LidarDetectClusters()
     Serial.print(" clusters detected, ");*/
     result_b = true;
   }
+  else
+  {
+    Serial.println("no points");
+  }
 
   return result_b;
 }
@@ -349,7 +372,7 @@ void LidarAnalyzeClusters()
     /* compute width */
     int16_t dx = pt_end->x - pt_start->x;
     int16_t dy = pt_end->y - pt_start->y;
-    uint16_t dist_d = sqrt16(dx * dx + dy * dy);
+    uint16_t dist_d = sqrt(dx * dx + dy * dy);
     clusters_st_g[i].width_u16 = dist_d;
 
     /* compute angle */
@@ -375,17 +398,40 @@ void LidarAnalyzeClusters()
     Serial.print(clusters_st_g[i].y_i16);
     Serial.print("; ");*/
 
-    /* Maybe robot ? */
-    if (RobotPredictorUpdate(clusters_st_g[i].x_i16, clusters_st_g[i].y_i16, clusters_st_g[i].width_u16, clusters_st_g[i].angle_f) == true)
-    {
-      //Serial.print("robot points :");
-      //Serial.println(clusters_st_g[i].end_u16 - clusters_st_g[i].start_u16);
-    }
-    /* Maybe beacon ? */
-
     //send_cluster(i, clusters_st_g[i].x_i16, clusters_st_g[i].y_i16);
   }
-  //Serial.println();
+
+  /* Association or assignement */
+  uint16_t dist2robot[clustersIdx_u08_g + 1];
+  uint16_t idx_min = 0;
+
+  for (uint8_t i = 0; i < clustersIdx_u08_g + 1; i++)
+  {
+    /* compute dist of each cluster to robot */
+    int16_t dx = clusters_st_g[i].x_i16 - robotOpponent_st.x_i16;
+    int16_t dy = clusters_st_g[i].y_i16 - robotOpponent_st.y_i16;
+    uint16_t dist_d = sqrt(dx * dx + dy * dy);
+    dist2robot[i] = dist_d;
+
+    /* Compare the distance to find the minimum */
+    if ( dist2robot[i] < dist2robot[idx_min] )
+    {
+      idx_min = i;
+    }
+
+    /*Serial.print("Cl ");
+    Serial.print(i);
+    Serial.print(" on x: ");
+    Serial.print(clusters_st_g[i].x_i16);
+    Serial.print(", y: ");
+    Serial.print(clusters_st_g[i].y_i16);
+    Serial.print(" dis2opp ");
+    Serial.println(dist2robot[i]);*/
+  }
+  /*Serial.print("chose Cl ");
+  Serial.println(idx_min);*/
+
+  RobotPredictorUpdate(clusters_st_g[idx_min].x_i16, clusters_st_g[idx_min].y_i16, clusters_st_g[idx_min].width_u16, clusters_st_g[idx_min].angle_f);
 }
 
 // ----------------------------------------------------------------------------
@@ -471,6 +517,7 @@ void RobotPredictorInit()
   robotOpponent_st.y_i16 = EXPECTED_ROBOT_Y;
   robotOpponent_st.xPrev_i16 = robotOpponent_st.x_i16;
   robotOpponent_st.yPrev_i16 = robotOpponent_st.y_i16;
+  robotOpponent_st.width_u16 = EXPECTED_WIDTH;
   robotOpponent_st.orientation_f = 0.0;
   robotOpponent_st.speedX_i16 = 0;
   robotOpponent_st.speedY_i16 = 0;
@@ -480,55 +527,39 @@ void RobotPredictorInit()
 
 bool RobotPredictorUpdate(int16_t x_i16, int16_t y_i16, uint16_t width_u16, int16_t angle_f)
 {
-  bool result_b;
-  result_b = false;
-
   /* Movement range init to cover start zone */
-  static uint16_t xMovementRange_u16 = 400;
-  static uint16_t yMovementRange_u16 = 400;
+  static uint16_t xMovementRange_u16 = 150;
+  static uint16_t yMovementRange_u16 = 150;
   static uint16_t widthTolerance_u16 = 30;
   static uint32_t timeLastDetection_u32;
 
   /* If first detection, update expected width etc */
   if (robotOpponent_st.isDetected == false)
   {
-    if (( abs(x_i16 - robotOpponent_st.x_i16) < xMovementRange_u16) && ( abs(y_i16 - robotOpponent_st.y_i16) < yMovementRange_u16))
-    {
-      /* Restrict movement range, 150mm is distance made by a robot at 1.5 m/s in 100ms */
-      xMovementRange_u16 = 200;
-      yMovementRange_u16 = 200;
+    /* Restrict movement range, 150mm is distance made by a robot at 1.5 m/s in 100ms */
+    xMovementRange_u16 = 200;
+    yMovementRange_u16 = 200;
 
-      /* Update robot parameters */
-      robotOpponent_st.x_i16 = x_i16;
-      robotOpponent_st.y_i16 = y_i16;
-      robotOpponent_st.width_u16 = width_u16;
-      robotOpponent_st.angle_f = angle_f;
+    /* Update robot parameters */
+    robotOpponent_st.x_i16 = x_i16;
+    robotOpponent_st.y_i16 = y_i16;
+    robotOpponent_st.width_u16 = width_u16;
+    robotOpponent_st.angle_f = angle_f;
 
-      /* log time of detection */
-      timeLastDetection_u32 = millis();
+    /* log time of detection */
+    timeLastDetection_u32 = millis();
 
-      robotOpponent_st.isDetected = true;
-      result_b = true;
+    robotOpponent_st.isDetected = true;
 
-      Serial.print("Robot detected, at x=");
-      Serial.print(robotOpponent_st.x_i16);
-      Serial.print(", y=");
-      Serial.print(robotOpponent_st.y_i16);
-      Serial.print(", width ");
-      Serial.print(robotOpponent_st.width_u16);
-      Serial.print(", angle ");
-      Serial.print(robotOpponent_st.angle_f);
-      Serial.println();
-    }
-    else
-    {
-      /* Progressively enlarge search perimeter? but with a max tolerance? */
-      /*xMovementRange_u16 += 10;
-      yMovementRange_u16 += 10;
-      widthTolerance_u16 += 5;*/
-
-      Serial.println("Robot search ... ");
-    }
+    Serial.print("Robot detected, at x=");
+    Serial.print(robotOpponent_st.x_i16);
+    Serial.print(", y=");
+    Serial.print(robotOpponent_st.y_i16);
+    Serial.print(", width ");
+    Serial.print(robotOpponent_st.width_u16);
+    Serial.print(", angle ");
+    Serial.print(robotOpponent_st.angle_f);
+    Serial.println();
   }
   else
   {
@@ -574,7 +605,7 @@ bool RobotPredictorUpdate(int16_t x_i16, int16_t y_i16, uint16_t width_u16, int1
         robotOpponent_st.speedX_i16 = (alpha * robotOpponent_st.speedX_i16 + (10 - alpha) * speedX_i16) / 10;
         robotOpponent_st.speedY_i16 = (alpha * robotOpponent_st.speedY_i16 + (10 - alpha) * speedY_i16) / 10;
 
-        int16_t speedNorm = sqrt16(pow(robotOpponent_st.speedX_i16, 2) + pow(robotOpponent_st.speedY_i16, 2));
+        int16_t speedNorm = sqrt(pow(robotOpponent_st.speedX_i16, 2) + pow(robotOpponent_st.speedY_i16, 2));
 
         /* If speed is > 5, compute an orientation and update the robot's orientation */
         if (speedNorm > 15)
@@ -587,7 +618,6 @@ bool RobotPredictorUpdate(int16_t x_i16, int16_t y_i16, uint16_t width_u16, int1
         /* log time of detection */
         robotOpponent_st.isDetected = true;
         timeLastDetection_u32 = millis();
-        result_b = true;
 
         /* store previous values */
         robotOpponent_st.xPrev_i16 = robotOpponent_st.x_i16;
@@ -603,8 +633,8 @@ bool RobotPredictorUpdate(int16_t x_i16, int16_t y_i16, uint16_t width_u16, int1
         Serial.print(robotOpponent_st.orientation_f);
         Serial.print(", dt=");
         Serial.print(dt);
-        //Serial.print(", width ");
-        //Serial.print(robotOpponent_st.width_u16);
+        Serial.print(", width ");
+        Serial.print(robotOpponent_st.width_u16);
         //Serial.print(", angle ");
         //Serial.print(robotOpponent_st.angle_f);
         Serial.println();

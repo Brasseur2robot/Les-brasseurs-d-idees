@@ -40,11 +40,12 @@ void LidarInit();
 void LidarUpdate();
 uint16_t LidarGetNbPoints();
 DataPoint * LidarGetPoint(uint16_t i);
+void LidarSetPosition(int16_t x, int16_t y, float theta);
 void toggleBuiltinLed();
 void lidarSetRobotColor(CRGB color);
 void lidarSetLedControl(bool state_b);
 bool LidarDetectClusters();
-void LidarAnalyzeCluster();
+void LidarAnalyzeClusters();
 void lidarSetLedColorAtAngle(int16_t angle_i16, CRGB color);
 
 void RobotPredictorInit();

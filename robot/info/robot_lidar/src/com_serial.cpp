@@ -67,19 +67,22 @@ bool ComSerialReceiveMessage()
   bool result_b = false;
 
   uint16_t msgId_u16 = 0;
-  uint16_t msgPlayload1_u16 = 0;
+  int16_t msgPlayload1_i16 = 0;
   int16_t msgPlayload2_i16 = 0;
+  int16_t msgPlayload3_i16 = 0;
   // Point to store adversary pose
 
   while (comSerial.available() > 0)
   {
     String msg = comSerial.readStringUntil('\n');
     int separatorIndex = msg.indexOf(';');
+    int secondSeparatorIndex = msg.indexOf(';',separatorIndex+1);
     int lastSeparatorIndex = msg.lastIndexOf(';');
 
     msgId_u16 = (uint16_t)msg.substring(0, separatorIndex).toInt();
-    msgPlayload1_u16 = (uint16_t)msg.substring(separatorIndex + 1, lastSeparatorIndex).toInt();
-    msgPlayload2_i16 = (int16_t)msg.substring(lastSeparatorIndex + 1).toInt();
+    msgPlayload1_i16 = (int16_t)msg.substring(separatorIndex + 1, secondSeparatorIndex).toInt();
+    msgPlayload2_i16 = (int16_t)msg.substring(secondSeparatorIndex + 1, lastSeparatorIndex).toInt();
+    msgPlayload3_i16 = (int16_t)msg.substring(lastSeparatorIndex + 1).toInt();
 
     switch(msgId_u16)
     {
@@ -89,7 +92,7 @@ bool ComSerialReceiveMessage()
       
       case LIDAR_ID_PING:
         /* Ping? should answer ping */
-        if ( (msgPlayload1_u16 == LIDAR_PLAYLOAD_PING) && ( msgPlayload2_i16== LIDAR_PLAYLOAD_PING) )
+        if ( (msgPlayload1_i16 == LIDAR_PLAYLOAD_PING) && ( msgPlayload2_i16== LIDAR_PLAYLOAD_PING) )
         {
           ComSerialSendMessage(LIDAR_ID_PING, LIDAR_PLAYLOAD_PING, LIDAR_PLAYLOAD_PING);
           if (DEBUG_COM_SERIAL)
@@ -116,9 +119,25 @@ bool ComSerialReceiveMessage()
         }
         break;
 
+      case LIDAR_ID_MY_POS:
+        /* robot core is sending its position */
+        LidarSetPosition(msgPlayload1_i16, msgPlayload2_i16, msgPlayload3_i16);
+        ComSerialSendMessage(LIDAR_ID_OBSTACLE_POS, 1000, 45);
+
+        if (DEBUG_COM_SERIAL)
+        {
+          Serial.print("ComSerial|receiving postion x : ");
+          Serial.print(msgPlayload1_i16);
+          Serial.print(", y : ");
+          Serial.println(msgPlayload2_i16);
+          Serial.print(", theta : ");
+          Serial.println(msgPlayload3_i16);
+        }
+        break;
+
       case LIDAR_ID_COLOR:
         /* Robot Core is sending the chosen color */
-        switch((MatchMgrColorEn)msgPlayload1_u16)
+        switch((MatchMgrColorEn)msgPlayload1_i16)
         {
           case MATCH_COLOR_NONE:
             lidarSetRobotColor(CRGB::Green);

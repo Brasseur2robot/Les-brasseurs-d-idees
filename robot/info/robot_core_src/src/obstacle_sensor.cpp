@@ -10,6 +10,7 @@
 #include "config.h"
 #include "led.h"
 #include "obstacle_sensor.h"
+#include "odometry.h"
 #include "robot_mgr.h"
 #include "Wire.h"
 
@@ -171,11 +172,11 @@ void ObstacleSensorUpdate(bool timeMeasure_b)
 
 #if DEBUG_NO_OBS == false
 #if ROBOT_USE_LIDAR == true
-  /* Call the Rpi to get the last measurement */
+  /* Send our position to lidar board */
   if (lidarData_st_g.init_b == true)
   {
     LedSetError(LED_LIDAR, true);
-    ObstacleSensorLidarSendMessage(LIDAR_ID_OBSTACLE_POS);
+    ObstacleSensorLidarSendMessage(LIDAR_ID_MY_POS);
   }
   else
   {
@@ -408,19 +409,23 @@ bool ObstacleSensorLidarSendMessage(uint16_t msgId_u16)
       break;
     
     case LIDAR_ID_PING:
-      msg = (String(LIDAR_ID_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
+      msg = (String(LIDAR_ID_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
       break;
     
     case LIDAR_ID_OBSTACLE_POS:
-      msg = (String(LIDAR_ID_OBSTACLE_POS) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
+      msg = (String(LIDAR_ID_OBSTACLE_POS) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
+      break;
+    
+    case LIDAR_ID_MY_POS:
+      msg = (String(LIDAR_ID_MY_POS) + ";" + String( (int16_t)(round(OdometryGetXMilliMeter())) ) + ";" + String( (int16_t)(round(OdometryGetYMilliMeter())) ) + ";" +  String( (int16_t)( round(OdometryGetThetaRad()*RAD_TO_DEG) ) ) + "\n");
       break;
     
     case LIDAR_ID_COLOR:
-      msg = (String(LIDAR_ID_COLOR) + ";" + String(RobotMgrGetColor()) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
+      msg = (String(LIDAR_ID_COLOR) + ";" + String(RobotMgrGetColor()) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
       break;
 
     case LIDAR_ID_SHUTDOWN:
-      msg = (String(LIDAR_ID_SHUTDOWN) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
+      msg = (String(LIDAR_ID_SHUTDOWN) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
       break;
     
      default:

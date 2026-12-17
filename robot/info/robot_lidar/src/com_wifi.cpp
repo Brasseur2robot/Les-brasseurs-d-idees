@@ -3,6 +3,7 @@
 ******************************************************************************/
 #include <WiFi.h>
 #include <WiFiUdp.h>
+#include <FastLED.h>
 #include "config.h"
 #include "com_wifi.h"
 #include "lidar.h"
@@ -125,12 +126,24 @@ void send_cluster(int16_t label, int16_t x, int16_t y)
   }
 }
 
-void send_robot(int16_t x, int16_t y, float orientation_f, int16_t speedX, int16_t speedY)
+void send_robot(CRGB color, int16_t x, int16_t y, float orientation_f, int16_t speedX, int16_t speedY)
 {
   if (DEBUG_TELEPLOT)
   {
     udp.beginPacket("192.168.0.34", port);
-    udp.printf("2D|pose,Opponent:S:rect:P:%d:%d:R:%f:SC:300:C:red:O:0.3", x, y, orientation_f);
+    
+    if(color == CRGB::Blue)
+    {
+      udp.printf("2D|poseBlue:S:rect:P:%d:%d:R:%f:SC:300:C:blue:O:0.3", x, y, orientation_f);
+    }
+    else if (color == CRGB::Yellow)
+    {
+      udp.printf("2D|poseYellow:S:rect:P:%d:%d:R:%f:SC:300:C:yellow:O:0.3", x, y, orientation_f);
+    }
+    else
+    {
+      udp.printf("2D|poseUnknown:S:rect:P:%d:%d:R:%f:SC:300:C:red:O:0.3", x, y, orientation_f);
+    }
     udp.endPacket();
 
     /*udp.beginPacket("192.168.0.34", port);

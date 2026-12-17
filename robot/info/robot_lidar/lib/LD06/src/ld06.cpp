@@ -1,5 +1,7 @@
 #include "ld06.h"
 
+#define BUFFER_SIZE   400
+
 LD06::LD06(HardwareSerial &serial, uint8_t pwmPin)
   : _lidarSerial(&serial),
     _pin(pwmPin) {}
@@ -56,10 +58,10 @@ bool LD06::readDataCRC() {
 bool LD06::readDataCRC2() {
   bool result = false;
   uint16_t cnt = _lidarSerial->available();
-  if (cnt > 200 ) {// If Rx buffer nearly filled (200 out of 300)
-    uint8_t buffer[200];
-    _lidarSerial->readBytes(buffer, 200); // get in one time the 200 bytes
-    for(uint8_t idx = 0; idx < 200; idx++) {
+  if (cnt > BUFFER_SIZE ) {// If Rx buffer nearly filled (200 out of 300)
+    uint8_t buffer[BUFFER_SIZE];
+    _lidarSerial->readBytes(buffer, BUFFER_SIZE); // get in one time the 200 bytes
+    for(uint16_t idx = 0; idx < BUFFER_SIZE; idx++) {
       uint8_t current = buffer[idx];
       if (_receivedData.index > 1 || (_receivedData.index == 0 && current == LD06_HEADER) || (_receivedData.index == 1 && current == LD06_VER_SIZE)) {
         _receivedData.packet.bytes[_receivedData.index] = current;
@@ -117,10 +119,10 @@ bool LD06::readDataNoCRC() {
 bool LD06::readDataNoCRC2() {
   bool result = false;
   uint16_t cnt = _lidarSerial->available();
-  if (cnt > 200 ) {// If Rx buffer nearly filled (200 out of 300)
-    uint8_t buffer[200];
-    _lidarSerial->readBytes(buffer, 200); // get in one time the 200 bytes
-    for(uint8_t idx = 0; idx < 200; idx++) {
+  if (cnt > BUFFER_SIZE ) {// If Rx buffer nearly filled (200 out of 300)
+    uint8_t buffer[BUFFER_SIZE];
+    _lidarSerial->readBytes(buffer, BUFFER_SIZE); // get in one time the 200 bytes
+    for(uint16_t idx = 0; idx < BUFFER_SIZE; idx++) {
       uint8_t current = buffer[idx];
       if (_receivedData.index > 1 || (_receivedData.index == 0 && current == LD06_HEADER) || (_receivedData.index == 1 && current == LD06_VER_SIZE)) {
         _receivedData.packet.bytes[_receivedData.index] = current;
