@@ -197,36 +197,38 @@ void ObstacleSensorUpdate(bool timeMeasure_b)
   if (obstacleSensorEnable_b == true)
   {
 #if ROBOT_USE_LIDAR == true
-    if ((lidarData_st_g.distance_u16 > 0 ) && (lidarData_st_g.distance_u16 < obstacleSensorThreshold_u16) )
+    /*if ((lidarData_st_g.distance_u16 > 0 ) && (lidarData_st_g.distance_u16 < obstacleSensorThreshold_u16) )
     {
       obstacleSensorDetected_b = true;
     } 
     else 
     {
       obstacleSensorDetected_b = false;
-    }
+    }*/
     /* Alternative method */
-    pointPolar_t adversaryPolar_st;
+    /*pointPolar_t adversaryPolar_st;
     adversaryPolar_st.rho = lidarData_st_g.distance_u16;
     adversaryPolar_st.theta = lidarData_st_g.angle_i16;
-    point_t adversary_st = polarToCart(adversaryPolar_st);
+    point_t adversary_st = polarToCart(adversaryPolar_st);*/
+    point_t adversary_st;
+    adversary_st.x = lidarData_st_g.x_i16;
+    adversary_st.y = lidarData_st_g.y_i16;
     bool inside_b = IsInRect(adversary_st, detectionRect_st_g);
 
     if ( inside_b == true )
     {
       /* Adversary in sight */
+      obstacleSensorDetected_b = true;
     }
     else
     {
       /* Adversary not in sight */
+      obstacleSensorDetected_b = false;
     }
+
     if (DEBUG_OBSTACLE_TRIG)
     {
-      Serial.print("ObsSensor|Trig : dist ");
-      Serial.print(adversaryPolar_st.rho);
-      Serial.print(", angle : ");
-      Serial.print(adversaryPolar_st.theta);
-      Serial.print(", transforms in : ");
+      Serial.print("ObsSensor|Adversary in ");
       Serial.print(adversary_st.x);
       Serial.print(", ");
       Serial.print(adversary_st.y);
@@ -318,8 +320,9 @@ bool ObstacleSensorLidarReceiveMessage()
   bool result_b = false;
 
   uint16_t msgId_u16 = 0;
-  uint16_t msgPlayload1_u16 = 0;
+  int16_t msgPlayload1_i16 = 0;
   int16_t msgPlayload2_i16 = 0;
+  int16_t msgPlayload3_i16 = 0;
   lidarData_st_g.distance_u16 = 0;
   lidarData_st_g.angle_i16 = 0;
 
@@ -327,11 +330,13 @@ bool ObstacleSensorLidarReceiveMessage()
   {
     String msg = RaspiSerial.readStringUntil('\n');
     int separatorIndex = msg.indexOf(';');
+    int secondSeparatorIndex = msg.indexOf(';',separatorIndex+1);
     int lastSeparatorIndex = msg.lastIndexOf(';');
 
     msgId_u16 = (uint16_t)msg.substring(0, separatorIndex).toInt();
-    msgPlayload1_u16 = (uint16_t)msg.substring(separatorIndex + 1, lastSeparatorIndex).toInt();
-    msgPlayload2_i16 = (int16_t)msg.substring(lastSeparatorIndex + 1).toInt();
+    msgPlayload1_i16 = (int16_t)msg.substring(separatorIndex + 1, secondSeparatorIndex).toInt();
+    msgPlayload2_i16 = (int16_t)msg.substring(secondSeparatorIndex + 1, lastSeparatorIndex).toInt();
+    msgPlayload3_i16 = (int16_t)msg.substring(lastSeparatorIndex + 1).toInt();
 
     switch(msgId_u16)
     {
@@ -341,7 +346,7 @@ bool ObstacleSensorLidarReceiveMessage()
       
       case LIDAR_ID_PING:
         /* RPI ping back ? if correct playload OK */
-        if ( (msgPlayload1_u16 == LIDAR_PLAYLOAD_PING) && ( msgPlayload2_i16== LIDAR_PLAYLOAD_PING) )
+        if ( (msgPlayload1_i16 == LIDAR_PLAYLOAD_PING) && ( msgPlayload2_i16== LIDAR_PLAYLOAD_PING) && ( msgPlayload3_i16== LIDAR_PLAYLOAD_PING) )
         {
           lidarData_st_g.init_b = true;
           if (DEBUG_OBSTACLE_COM)
@@ -357,14 +362,17 @@ bool ObstacleSensorLidarReceiveMessage()
 
       case LIDAR_ID_OBSTACLE_POS:
         /* Lidar is sending a measurement */
-        lidarData_st_g.distance_u16 = msgPlayload1_u16;
-        lidarData_st_g.angle_i16 = msgPlayload2_i16;
+        lidarData_st_g.x_i16 = msgPlayload1_i16;
+        lidarData_st_g.y_i16 = msgPlayload2_i16;
+        lidarData_st_g.orientation_i16 = msgPlayload3_i16;
         if (DEBUG_OBSTACLE_COM)
         {
-          Serial.print("ObsSensor|Received measurement : distance = ");
-          Serial.print(lidarData_st_g.distance_u16);
-          Serial.print(", angle = ");
-          Serial.println(lidarData_st_g.angle_i16);
+          Serial.print("ObsSensor|Received measurement : x = ");
+          Serial.print(lidarData_st_g.x_i16);
+          Serial.print(", y = ");
+          Serial.print(lidarData_st_g.y_i16);
+          Serial.print(", orientation = ");
+          Serial.println(lidarData_st_g.orientation_i16);
         }
         break;
 

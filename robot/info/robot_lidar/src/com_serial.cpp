@@ -44,12 +44,12 @@ void ComSerialUpdate() {
   ComSerialReceiveMessage();
 }
 
-bool ComSerialSendMessage(uint16_t msgId_u16, uint16_t playload1_u16, uint16_t playload2_u16)
+bool ComSerialSendMessage(uint16_t msgId_u16, int16_t playload1_i16, int16_t playload2_i16, int16_t playload3_i16)
 {
   bool result_b = false;
 
   String msg = "";
-  msg = (String(msgId_u16) + ";" + String(playload1_u16) + ";" + String(playload2_u16) + "\n");
+  msg = (String(msgId_u16) + ";" + String(playload1_i16) + ";" + String(playload2_i16) + ";" + String(playload3_i16) + "\n");
 
   /* Send the msg */
   comSerial.print(msg);
@@ -92,9 +92,9 @@ bool ComSerialReceiveMessage()
       
       case LIDAR_ID_PING:
         /* Ping? should answer ping */
-        if ( (msgPlayload1_i16 == LIDAR_PLAYLOAD_PING) && ( msgPlayload2_i16== LIDAR_PLAYLOAD_PING) )
+        if ( (msgPlayload1_i16 == LIDAR_PLAYLOAD_PING) && ( msgPlayload2_i16== LIDAR_PLAYLOAD_PING) && ( msgPlayload3_i16== LIDAR_PLAYLOAD_PING))
         {
-          ComSerialSendMessage(LIDAR_ID_PING, LIDAR_PLAYLOAD_PING, LIDAR_PLAYLOAD_PING);
+          ComSerialSendMessage(LIDAR_ID_PING, LIDAR_PLAYLOAD_PING, LIDAR_PLAYLOAD_PING, LIDAR_PLAYLOAD_PING);
           if (DEBUG_COM_SERIAL)
           {
             Serial.println("ComSerial|Received ping, answered ping.");
@@ -108,33 +108,36 @@ bool ComSerialReceiveMessage()
       
       case LIDAR_ID_START_TRACKING:
         LidarStartTracking();
-        ComSerialSendMessage(LIDAR_ID_PING, LIDAR_PLAYLOAD_PING, LIDAR_PLAYLOAD_PING);
+        ComSerialSendMessage(LIDAR_ID_PING, LIDAR_PLAYLOAD_PING, LIDAR_PLAYLOAD_PING, LIDAR_PLAYLOAD_PING);
         break;
 
       case LIDAR_ID_OBSTACLE_POS:
         /* robot core is requesting adversary position */
-        ComSerialSendMessage(LIDAR_ID_OBSTACLE_POS, 1000, 45);
+        ComSerialSendMessage(LIDAR_ID_OBSTACLE_POS, LidarGetOpponentX(), LidarGetOpponentY(), LidarGetOpponentOrientation());
 
         if (DEBUG_COM_SERIAL)
         {
-          Serial.print("ComSerial|requested measurement, sending distance : ");
-          Serial.print(100);
-          Serial.print(", angle : ");
-          Serial.println(180);
+          Serial.print("ComSerial|Requested measurement, sending x : ");
+          Serial.print(LidarGetOpponentX());
+          Serial.print(", y : ");
+          Serial.print(LidarGetOpponentY());
+          Serial.print(", orientation : ");
+          Serial.println(LidarGetOpponentOrientation());
         }
         break;
 
       case LIDAR_ID_MY_POS:
         /* robot core is sending its position */
         LidarSetPosition(msgPlayload1_i16, msgPlayload2_i16, msgPlayload3_i16);
-        ComSerialSendMessage(LIDAR_ID_OBSTACLE_POS, 1000, 45);
+        /* sending back obstacle position */
+        ComSerialSendMessage(LIDAR_ID_OBSTACLE_POS, LidarGetOpponentX(), LidarGetOpponentY(), LidarGetOpponentOrientation());
 
         if (DEBUG_COM_SERIAL)
         {
-          Serial.print("ComSerial|receiving postion x : ");
+          Serial.print("ComSerial|Receiving postion x : ");
           Serial.print(msgPlayload1_i16);
           Serial.print(", y : ");
-          Serial.println(msgPlayload2_i16);
+          Serial.print(msgPlayload2_i16);
           Serial.print(", theta : ");
           Serial.println(msgPlayload3_i16);
         }

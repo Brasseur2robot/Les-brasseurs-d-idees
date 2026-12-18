@@ -25,7 +25,7 @@ typedef enum
  ******************************************************************************/
 void ComSerialInit();
 void ComSerialUpdate();
-bool ComSerialSendMessage(uint16_t msgId_u16, uint16_t playload1_u16, uint16_t playload2_u16);
+bool ComSerialSendMessage(uint16_t msgId_u16, int16_t playload1_i16, int16_t playload2_i16, int16_t playload3_i16);
 bool ComSerialReceiveMessage();
 
 #endif

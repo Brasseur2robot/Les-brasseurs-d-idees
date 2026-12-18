@@ -515,6 +515,21 @@ void lidarSetLedColorAtAngle(int16_t angle_i16, CRGB color)
   }
 }
 
+int16_t LidarGetOpponentX()
+{
+  return RobotPredictorGetX(&robotOpponent_st);
+}
+
+int16_t LidarGetOpponentY()
+{
+  return RobotPredictorGetY(&robotOpponent_st);
+}
+
+int16_t LidarGetOpponentOrientation()
+{
+  return RobotPredictorGetOrientation(&robotOpponent_st);
+}
+
 void RobotPredictorInit(estimator_t * estimator)
 {
   estimator->enable_b = false;
@@ -539,6 +554,21 @@ void RobotPredictorStart(estimator_t * estimator)
 void RobotPredictorStop(estimator_t * estimator)
 {
   estimator->enable_b = false;
+}
+
+int16_t RobotPredictorGetX(estimator_t * estimator)
+{
+  return estimator->x_i16;
+}
+
+int16_t RobotPredictorGetY(estimator_t * estimator)
+{
+  return estimator->y_i16;
+}
+
+int16_t RobotPredictorGetOrientation(estimator_t * estimator)
+{
+  return estimator->orientation_f;
 }
 
 bool RobotPredictorUpdate(estimator_t * estimator, int16_t x_i16, int16_t y_i16, uint16_t width_u16, int16_t angle_f)
