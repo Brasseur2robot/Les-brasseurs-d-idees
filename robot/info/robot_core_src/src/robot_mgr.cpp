@@ -309,6 +309,9 @@ void RobotMgrSetStateReady()
     EventTimerSetMoveOrder(&robotMgrEndEventTimer_st_g, moveOrderEndEventYellow_tst_g, MOVE_ORDER_END_EVENT_YELLOW_NB);
   }
 
+  /* Start the tracking of the opponent */
+  ObstacleSensorLidarSendMessage(LIDAR_ID_START_TRACKING);
+
   /* The calib is done, robot is ready */
   robotMgrState_en_g = ROBOT_STATE_READY;
 }

@@ -416,6 +416,10 @@ bool ObstacleSensorLidarSendMessage(uint16_t msgId_u16)
       msg = (String(LIDAR_ID_OBSTACLE_POS) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
       break;
     
+    case LIDAR_ID_START_TRACKING:
+      msg = (String(LIDAR_ID_START_TRACKING) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
+      break;
+    
     case LIDAR_ID_MY_POS:
       msg = (String(LIDAR_ID_MY_POS) + ";" + String( (int16_t)(round(OdometryGetXMilliMeter())) ) + ";" + String( (int16_t)(round(OdometryGetYMilliMeter())) ) + ";" +  String( (int16_t)( round(OdometryGetThetaRad()*RAD_TO_DEG) ) ) + "\n");
       break;

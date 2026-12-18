@@ -15,8 +15,8 @@
 #define CLUSTER_MIN_NB_POINTS   5
 #define CLUSTER_MAX_NUMBER      50
 
-#define EXPECTED_ROBOT_X    1100
-#define EXPECTED_ROBOT_Y    0
+#define EXPECTED_ROBOT_X    500
+#define EXPECTED_ROBOT_Y    1000
 #define EXPECTED_WIDTH      80
 
 /******************************************************************************
@@ -96,7 +96,7 @@ void LidarInit() {
   ld06.disableCRC();       // Disable CRC check (enabled by default)
   ld06.disableFullScan();  // Stream partial data instead of full 360° scans
   */
-  RobotPredictorInit();
+  RobotPredictorInit(&robotOpponent_st);
 }
 
 void LidarUpdate() {
@@ -431,7 +431,7 @@ void LidarAnalyzeClusters()
   /*Serial.print("chose Cl ");
   Serial.println(idx_min);*/
 
-  RobotPredictorUpdate(clusters_st_g[idx_min].x_i16, clusters_st_g[idx_min].y_i16, clusters_st_g[idx_min].width_u16, clusters_st_g[idx_min].angle_f);
+  RobotPredictorUpdate(&robotOpponent_st, clusters_st_g[idx_min].x_i16, clusters_st_g[idx_min].y_i16, clusters_st_g[idx_min].width_u16, clusters_st_g[idx_min].angle_f);
 }
 
 // ----------------------------------------------------------------------------
@@ -455,6 +455,11 @@ void lidarSetRobotColor(CRGB color)
 void lidarSetLedControl(bool state_b)
 {
   lidarLedControl_b_g = state_b;
+}
+
+void LidarStartTracking()
+{
+  RobotPredictorStart(&robotOpponent_st);
 }
 
 void lidarSetLedColorAtAngle(int16_t angle_i16, CRGB color)
@@ -510,143 +515,157 @@ void lidarSetLedColorAtAngle(int16_t angle_i16, CRGB color)
   }
 }
 
-void RobotPredictorInit()
+void RobotPredictorInit(estimator_t * estimator)
 {
-  robotOpponent_st.isDetected = false;
-  robotOpponent_st.x_i16 = EXPECTED_ROBOT_X;
-  robotOpponent_st.y_i16 = EXPECTED_ROBOT_Y;
-  robotOpponent_st.xPrev_i16 = robotOpponent_st.x_i16;
-  robotOpponent_st.yPrev_i16 = robotOpponent_st.y_i16;
-  robotOpponent_st.width_u16 = EXPECTED_WIDTH;
-  robotOpponent_st.orientation_f = 0.0;
-  robotOpponent_st.speedX_i16 = 0;
-  robotOpponent_st.speedY_i16 = 0;
-  robotOpponent_st.angle_f = 0;
-  robotOpponent_st.distance_u16 = 0;
+  estimator->enable_b = false;
+  estimator->isDetected = false;
+  estimator->x_i16 = EXPECTED_ROBOT_X;
+  estimator->y_i16 = EXPECTED_ROBOT_Y;
+  estimator->xPrev_i16 = estimator->x_i16;
+  estimator->yPrev_i16 = estimator->y_i16;
+  estimator->width_u16 = EXPECTED_WIDTH;
+  estimator->orientation_f = 0.0;
+  estimator->speedX_i16 = 0;
+  estimator->speedY_i16 = 0;
+  estimator->angle_f = 0;
+  estimator->distance_u16 = 0;
 }
 
-bool RobotPredictorUpdate(int16_t x_i16, int16_t y_i16, uint16_t width_u16, int16_t angle_f)
+void RobotPredictorStart(estimator_t * estimator)
 {
-  /* Movement range init to cover start zone */
-  static uint16_t xMovementRange_u16 = 150;
-  static uint16_t yMovementRange_u16 = 150;
-  static uint16_t widthTolerance_u16 = 30;
-  static uint32_t timeLastDetection_u32;
+  estimator->enable_b = true;
+}
 
-  /* If first detection, update expected width etc */
-  if (robotOpponent_st.isDetected == false)
+void RobotPredictorStop(estimator_t * estimator)
+{
+  estimator->enable_b = false;
+}
+
+bool RobotPredictorUpdate(estimator_t * estimator, int16_t x_i16, int16_t y_i16, uint16_t width_u16, int16_t angle_f)
+{
+  if (estimator->enable_b == true)
   {
-    /* Restrict movement range, 150mm is distance made by a robot at 1.5 m/s in 100ms */
-    xMovementRange_u16 = 200;
-    yMovementRange_u16 = 200;
+    /* Movement range init to cover start zone */
+    static uint16_t xMovementRange_u16 = 100;
+    static uint16_t yMovementRange_u16 = 100;
+    static uint16_t widthTolerance_u16 = 30;
+    static uint32_t timeLastDetection_u32;
 
-    /* Update robot parameters */
-    robotOpponent_st.x_i16 = x_i16;
-    robotOpponent_st.y_i16 = y_i16;
-    robotOpponent_st.width_u16 = width_u16;
-    robotOpponent_st.angle_f = angle_f;
-
-    /* log time of detection */
-    timeLastDetection_u32 = millis();
-
-    robotOpponent_st.isDetected = true;
-
-    Serial.print("Robot detected, at x=");
-    Serial.print(robotOpponent_st.x_i16);
-    Serial.print(", y=");
-    Serial.print(robotOpponent_st.y_i16);
-    Serial.print(", width ");
-    Serial.print(robotOpponent_st.width_u16);
-    Serial.print(", angle ");
-    Serial.print(robotOpponent_st.angle_f);
-    Serial.println();
-  }
-  else
-  {
-    uint32_t timeCurrentDetection_u32 = millis();
-
-    if (timeCurrentDetection_u32 - timeLastDetection_u32 < 1000)
+    /* If first detection, update expected width etc */
+    if (estimator->isDetected == false)
     {
-      /* If already detected and not to long ago */
-      if ( (abs(x_i16 - robotOpponent_st.x_i16) < xMovementRange_u16) && (abs(y_i16 - robotOpponent_st.y_i16) < yMovementRange_u16) && (abs(width_u16 - robotOpponent_st.width_u16) < widthTolerance_u16) )
-      {
-        /* Update robot parameters */
-        int16_t speedX_i16;
-        int16_t speedY_i16;
+      /* Restrict movement range, 150mm is distance made by a robot at 1.5 m/s in 100ms */
+      xMovementRange_u16 = 200;
+      yMovementRange_u16 = 200;
 
-        /* No filtering */
-        //clusterRobot_st.x_i16 = x_i16;
-        //clusterRobot_st.y_i16 = y_i16;
-        //clusterRobot_st.width_u16 = width_u16;
-        //clusterRobot_st.angle_f = angle_f;
+      /* Update robot parameters */
+      estimator->x_i16 = x_i16;
+      estimator->y_i16 = y_i16;
+      estimator->width_u16 = width_u16;
+      estimator->angle_f = angle_f;
 
-        /* Low pass filtering */
-        int16_t alpha = 7;
-        robotOpponent_st.x_i16 = (alpha * robotOpponent_st.xPrev_i16 + (10 - alpha) * x_i16) / 10;
-        robotOpponent_st.y_i16 = (alpha * robotOpponent_st.yPrev_i16 + (10 - alpha) * y_i16) / 10;
-        robotOpponent_st.width_u16 = (alpha * robotOpponent_st.width_u16 + (10 - alpha) * width_u16) / 10;
-        robotOpponent_st.angle_f = (alpha * robotOpponent_st.angle_f + (10 - alpha) * angle_f) / 10;
+      /* log time of detection */
+      timeLastDetection_u32 = millis();
 
-        /* With previous and current measure, compute speed in x and y : Dx [mm] / Dt [ms] * 1000 to have speed [mm/s] */
-        int16_t dt = (int16_t)(timeCurrentDetection_u32 - timeLastDetection_u32);
-        if (dt > 0)
-        {
-          speedX_i16 = (robotOpponent_st.x_i16 - robotOpponent_st.xPrev_i16) * 1000 / dt;
-          speedY_i16 = (robotOpponent_st.y_i16 - robotOpponent_st.yPrev_i16) * 1000 / dt;
-        }
-        else
-        {
-          speedX_i16 =  robotOpponent_st.speedX_i16;
-          speedY_i16 =  robotOpponent_st.speedY_i16;
-        }
+      estimator->isDetected = true;
 
-        /* Register speed by averaging */
-        alpha = 7;
-        robotOpponent_st.speedX_i16 = (alpha * robotOpponent_st.speedX_i16 + (10 - alpha) * speedX_i16) / 10;
-        robotOpponent_st.speedY_i16 = (alpha * robotOpponent_st.speedY_i16 + (10 - alpha) * speedY_i16) / 10;
-
-        int16_t speedNorm = sqrt(pow(robotOpponent_st.speedX_i16, 2) + pow(robotOpponent_st.speedY_i16, 2));
-
-        /* If speed is > 5, compute an orientation and update the robot's orientation */
-        if (speedNorm > 15)
-        {
-          float speedAngle_f = atan2(robotOpponent_st.speedY_i16, robotOpponent_st.speedX_i16);
-          alpha = 2;
-          robotOpponent_st.orientation_f = (alpha * robotOpponent_st.orientation_f + (10 - alpha) * speedAngle_f ) / 10;
-        }
-
-        /* log time of detection */
-        robotOpponent_st.isDetected = true;
-        timeLastDetection_u32 = millis();
-
-        /* store previous values */
-        robotOpponent_st.xPrev_i16 = robotOpponent_st.x_i16;
-        robotOpponent_st.yPrev_i16 = robotOpponent_st.y_i16;
-
-        Serial.print("Robot tracked, at x=");
-        Serial.print(robotOpponent_st.x_i16);
-        Serial.print(", y=");
-        Serial.print(robotOpponent_st.y_i16);
-        Serial.print(", Speed= ");
-        Serial.print(speedNorm);
-        Serial.print(", Orientation= ");
-        Serial.print(robotOpponent_st.orientation_f);
-        Serial.print(", dt=");
-        Serial.print(dt);
-        Serial.print(", width ");
-        Serial.print(robotOpponent_st.width_u16);
-        //Serial.print(", angle ");
-        //Serial.print(robotOpponent_st.angle_f);
-        Serial.println();
-      }
+      Serial.print("Robot detected, at x=");
+      Serial.print(estimator->x_i16);
+      Serial.print(", y=");
+      Serial.print(estimator->y_i16);
+      Serial.print(", width ");
+      Serial.print(estimator->width_u16);
+      Serial.print(", angle ");
+      Serial.print(estimator->angle_f);
+      Serial.println();
     }
     else
     {
-      robotOpponent_st.isDetected = false;
-      
-      Serial.println("Robot lost ");
+      uint32_t timeCurrentDetection_u32 = millis();
+
+      if (timeCurrentDetection_u32 - timeLastDetection_u32 < 1000)
+      {
+        /* If already detected and not to long ago */
+        if ( (abs(x_i16 - estimator->x_i16) < xMovementRange_u16) && (abs(y_i16 - estimator->y_i16) < yMovementRange_u16) && (abs(width_u16 - estimator->width_u16) < widthTolerance_u16) )
+        {
+          /* Update robot parameters */
+          int16_t speedX_i16;
+          int16_t speedY_i16;
+
+          /* No filtering */
+          //clusterRobot_st.x_i16 = x_i16;
+          //clusterRobot_st.y_i16 = y_i16;
+          //clusterRobot_st.width_u16 = width_u16;
+          //clusterRobot_st.angle_f = angle_f;
+
+          /* Low pass filtering */
+          int16_t alpha = 7;
+          estimator->x_i16 = (alpha * estimator->xPrev_i16 + (10 - alpha) * x_i16) / 10;
+          estimator->y_i16 = (alpha * estimator->yPrev_i16 + (10 - alpha) * y_i16) / 10;
+          estimator->width_u16 = (alpha * estimator->width_u16 + (10 - alpha) * width_u16) / 10;
+          estimator->angle_f = (alpha * estimator->angle_f + (10 - alpha) * angle_f) / 10;
+
+          /* With previous and current measure, compute speed in x and y : Dx [mm] / Dt [ms] * 1000 to have speed [mm/s] */
+          int16_t dt = (int16_t)(timeCurrentDetection_u32 - timeLastDetection_u32);
+          if (dt > 0)
+          {
+            speedX_i16 = (estimator->x_i16 - estimator->xPrev_i16) * 1000 / dt;
+            speedY_i16 = (estimator->y_i16 - estimator->yPrev_i16) * 1000 / dt;
+          }
+          else
+          {
+            speedX_i16 =  estimator->speedX_i16;
+            speedY_i16 =  estimator->speedY_i16;
+          }
+
+          /* Register speed by averaging */
+          alpha = 7;
+          estimator->speedX_i16 = (alpha * estimator->speedX_i16 + (10 - alpha) * speedX_i16) / 10;
+          estimator->speedY_i16 = (alpha * estimator->speedY_i16 + (10 - alpha) * speedY_i16) / 10;
+
+          int16_t speedNorm = sqrt(pow(estimator->speedX_i16, 2) + pow(estimator->speedY_i16, 2));
+
+          /* If speed is > 5, compute an orientation and update the robot's orientation */
+          if (speedNorm > 15)
+          {
+            float speedAngle_f = atan2(estimator->speedY_i16, estimator->speedX_i16);
+            alpha = 2;
+            estimator->orientation_f = (alpha * estimator->orientation_f + (10 - alpha) * speedAngle_f ) / 10;
+          }
+
+          /* log time of detection */
+          estimator->isDetected = true;
+          timeLastDetection_u32 = millis();
+
+          /* store previous values */
+          estimator->xPrev_i16 = estimator->x_i16;
+          estimator->yPrev_i16 = estimator->y_i16;
+
+          Serial.print("Robot tracked, at x=");
+          Serial.print(estimator->x_i16);
+          Serial.print(", y=");
+          Serial.print(estimator->y_i16);
+          Serial.print(", Speed= ");
+          Serial.print(speedNorm);
+          Serial.print(", Orientation= ");
+          Serial.print(estimator->orientation_f);
+          Serial.print(", dt=");
+          Serial.print(dt);
+          Serial.print(", width ");
+          Serial.print(estimator->width_u16);
+          //Serial.print(", angle ");
+          //Serial.print(estimator->angle_f);
+          Serial.println();
+        }
+      }
+      else
+      {
+        estimator->isDetected = false;
+        
+        Serial.println("Robot lost ");
+      }
     }
   }
 
-  return robotOpponent_st.isDetected;
+  return estimator->isDetected;
 }

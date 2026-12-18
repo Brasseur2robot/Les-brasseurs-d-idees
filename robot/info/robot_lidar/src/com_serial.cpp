@@ -105,6 +105,11 @@ bool ComSerialReceiveMessage()
           // incorrect playload
         }
         break;
+      
+      case LIDAR_ID_START_TRACKING:
+        LidarStartTracking();
+        ComSerialSendMessage(LIDAR_ID_PING, LIDAR_PLAYLOAD_PING, LIDAR_PLAYLOAD_PING);
+        break;
 
       case LIDAR_ID_OBSTACLE_POS:
         /* robot core is requesting adversary position */
