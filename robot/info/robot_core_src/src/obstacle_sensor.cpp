@@ -19,8 +19,8 @@
  ******************************************************************************/
 #define OBSTACLE_SENSOR_THRESHOLD_MM        400   // [mm]
 #define OBSTACLE_SENSOR_THRESHOLD_MINI_MM   400   // [mm]
-#define OBSTACLE_SENSOR_THRESHOLD_MAXI_MM   800   // [mm]
-#define DEBUG_OBSTACLE                      false
+#define OBSTACLE_SENSOR_THRESHOLD_MAXI_MM   1500   // [mm]
+#define DEBUG_OBSTACLE                      true
 #define DEBUG_OBSTACLE_COM                  false
 #define DEBUG_OBSTACLE_TRIG                 false
 
@@ -75,8 +75,8 @@ void ObstacleSensorInit()
   RaspiSerial.begin(1000000, SERIAL_8N1, STEPPER_TMC_RX, STEPPER_TMC_TX);
   /* init Lidar structure */
   lidarData_st_g.init_b = false;
-  lidarData_st_g.distance_u16 = 0;
-  lidarData_st_g.angle_i16 = 0;
+  lidarData_st_g.x_i16 = 0;
+  lidarData_st_g.y_i16 = 0;
   /* Try communicating ? */
   ObstacleSensorLidarSendMessage(LIDAR_ID_PING);
   delay(100);
@@ -93,9 +93,9 @@ void ObstacleSensorInit()
   }
 
   detectionRect_st_g.left = 50;
-  detectionRect_st_g.right = 1000;
-  detectionRect_st_g.bottom = -300;
-  detectionRect_st_g.top = 300;
+  detectionRect_st_g.right = OBSTACLE_SENSOR_THRESHOLD_MM;
+  detectionRect_st_g.bottom = -350;
+  detectionRect_st_g.top = 350;
 
   tableRect_st_g.left = 0;
   tableRect_st_g.right = TABLE_WIDTH_MM;
@@ -172,6 +172,8 @@ void ObstacleSensorUpdate(bool timeMeasure_b)
 
 #if DEBUG_NO_OBS == false
 #if ROBOT_USE_LIDAR == true
+  
+  point_t opponentInRobotFrame_st;
   /* Send our position to lidar board */
   if (lidarData_st_g.init_b == true)
   {
@@ -210,10 +212,16 @@ void ObstacleSensorUpdate(bool timeMeasure_b)
     adversaryPolar_st.rho = lidarData_st_g.distance_u16;
     adversaryPolar_st.theta = lidarData_st_g.angle_i16;
     point_t adversary_st = polarToCart(adversaryPolar_st);*/
-    point_t adversary_st;
-    adversary_st.x = lidarData_st_g.x_i16;
-    adversary_st.y = lidarData_st_g.y_i16;
-    bool inside_b = IsInRect(adversary_st, detectionRect_st_g);
+
+    /* Transform into robot's frame */
+    int16_t dx = lidarData_st_g.x_i16 - (int16_t)(round(OdometryGetXMilliMeter()));
+    int16_t dy = lidarData_st_g.y_i16 - (int16_t)(round(OdometryGetYMilliMeter()));
+    double theta = OdometryGetThetaRad();
+
+    opponentInRobotFrame_st.x = dx * cos(theta) + dy * sin(theta);
+    opponentInRobotFrame_st.y = - dx * sin(theta) + dy * cos(theta);
+
+    bool inside_b = IsInRect(opponentInRobotFrame_st, detectionRect_st_g);
 
     if ( inside_b == true )
     {
@@ -228,12 +236,16 @@ void ObstacleSensorUpdate(bool timeMeasure_b)
 
     if (DEBUG_OBSTACLE_TRIG)
     {
-      Serial.print("ObsSensor|Adversary in ");
-      Serial.print(adversary_st.x);
+      Serial.print("ObsSensor|Opponent at ");
+      Serial.print(lidarData_st_g.x_i16);
       Serial.print(", ");
-      Serial.print(adversary_st.y);
-      Serial.print(", is it inside 50,1000 -400,400 :"); 
-      Serial.print(inside_b);
+      Serial.print(lidarData_st_g.y_i16);
+      Serial.print(" which is in robot's frame ");
+      Serial.print(opponentInRobotFrame_st.x);
+      Serial.print(", ");
+      Serial.print(opponentInRobotFrame_st.y);
+      Serial.print(", is it inside 50,1000, -300,300 : "); 
+      Serial.println(inside_b);
     }
 
 #else
@@ -258,7 +270,7 @@ void ObstacleSensorUpdate(bool timeMeasure_b)
     Serial.print(obstacleSensorEnable_b);
     Serial.print(", distance measured : ");
 #if ROBOT_USE_LIDAR == true
-    Serial.print(lidarData_st_g.distance_u16);
+    Serial.print(opponentInRobotFrame_st.x);
 #else
     Serial.print(distance_u16);
 #endif
@@ -291,14 +303,17 @@ void ObstacleSensorSetThreshold(uint16_t value_u16)
   if (value_u16 < OBSTACLE_SENSOR_THRESHOLD_MINI_MM)
   {
     obstacleSensorThreshold_u16 = OBSTACLE_SENSOR_THRESHOLD_MINI_MM;
+    detectionRect_st_g.right = OBSTACLE_SENSOR_THRESHOLD_MINI_MM;
   }
   else if ( value_u16 > OBSTACLE_SENSOR_THRESHOLD_MAXI_MM)
   {
     obstacleSensorThreshold_u16 = OBSTACLE_SENSOR_THRESHOLD_MAXI_MM;
+    detectionRect_st_g.right = OBSTACLE_SENSOR_THRESHOLD_MAXI_MM;
   }
   else
   {
     obstacleSensorThreshold_u16 = value_u16;
+    detectionRect_st_g.right = value_u16 + 350;
   }
 }
 
