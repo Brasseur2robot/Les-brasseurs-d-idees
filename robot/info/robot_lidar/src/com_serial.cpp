@@ -107,8 +107,18 @@ bool ComSerialReceiveMessage()
         break;
       
       case LIDAR_ID_START_TRACKING:
-        LidarStartTracking();
+        /* Set the expected position of opponent */  
+        LidarStartTracking(msgPlayload1_i16, msgPlayload2_i16, msgPlayload3_i16);
         ComSerialSendMessage(LIDAR_ID_PING, LIDAR_PLAYLOAD_PING, LIDAR_PLAYLOAD_PING, LIDAR_PLAYLOAD_PING);
+        if (DEBUG_COM_SERIAL)
+        {
+          Serial.print("ComSerial|start tracking, expecting opponent at x : ");
+          Serial.print(msgPlayload1_i16);
+          Serial.print(", y : ");
+          Serial.print(msgPlayload2_i16);
+          Serial.print(", orientation : ");
+          Serial.println(msgPlayload3_i16);
+        }
         break;
 
       case LIDAR_ID_OBSTACLE_POS:

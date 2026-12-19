@@ -20,7 +20,7 @@
 #define OBSTACLE_SENSOR_THRESHOLD_MM        400   // [mm]
 #define OBSTACLE_SENSOR_THRESHOLD_MINI_MM   400   // [mm]
 #define OBSTACLE_SENSOR_THRESHOLD_MAXI_MM   1500   // [mm]
-#define DEBUG_OBSTACLE                      true
+#define DEBUG_OBSTACLE                      false
 #define DEBUG_OBSTACLE_COM                  false
 #define DEBUG_OBSTACLE_TRIG                 false
 
@@ -440,7 +440,31 @@ bool ObstacleSensorLidarSendMessage(uint16_t msgId_u16)
       break;
     
     case LIDAR_ID_START_TRACKING:
-      msg = (String(LIDAR_ID_START_TRACKING) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + ";" + String(LIDAR_PLAYLOAD_PING) + "\n");
+      int16_t opponentX_i16;
+      int16_t opponentY_i16;
+      int16_t opponentOrientation_i16;
+      switch (RobotMgrGetColor())
+      {
+        case ROBOT_COLOR_YELLOW:
+          opponentX_i16 = 2750;
+          opponentY_i16 = 1000;
+          opponentOrientation_i16 = 180;
+          break;
+        
+        case ROBOT_COLOR_BLUE:
+          opponentX_i16 = 250;
+          opponentY_i16 = 1000;
+          opponentOrientation_i16 = 0;
+          break;
+        
+        default:
+          opponentX_i16 = 1500;
+          opponentY_i16 = 1000;
+          opponentOrientation_i16 = 90;
+          break;
+      }
+      /* Send start tracking command to lidar, with the expected position of opponent robot (opponent zone)*/
+      msg = (String(LIDAR_ID_START_TRACKING) + ";" + String(opponentX_i16) + ";" + String(opponentY_i16) + ";" + String(opponentOrientation_i16) + "\n");
       break;
     
     case LIDAR_ID_MY_POS:
