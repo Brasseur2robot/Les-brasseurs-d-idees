@@ -142,7 +142,7 @@ void send_robot(CRGB color, int16_t x, int16_t y, float orientation_f, int16_t s
     }
     else
     {
-      udp.printf("2D|poseUnknown:S:rect:P:%d:%d:R:%f:SC:300:C:red:O:0.3", x, y, orientation_f);
+      udp.printf("2D|poseUnknown:S:rect:P:%d:%d:R:%f:SC:300:C:green:O:0.3", x, y, orientation_f);
     }
     udp.endPacket();
 
