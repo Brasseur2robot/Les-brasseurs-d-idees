@@ -159,7 +159,7 @@ void LedUpdate(bool timeMeasure_b)
           {
             led[ledId_u8] = CRGB::Red;
           }
-          if (currentBlinkTime < 1000)
+          if (currentBlinkTime < 400)
             ledBlinkIdx_tu8[ledId_u8]++;
           else
             ledBlinkIdx_tu8[ledId_u8] = 0;
