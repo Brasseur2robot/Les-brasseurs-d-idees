@@ -171,7 +171,7 @@ void MotorLeftSetSpeed(double motorSpeed_d)
     {
     //motorLeftPwmA1.write(0);
     //motorLeftPwmA2.write(abs(motorLeftSpeed_i16));
-    motorLeftPwmA1.write(225 - abs(motorLeftSpeed_i16));
+    motorLeftPwmA1.write(255 - abs(motorLeftSpeed_i16));
     motorLeftPwmA2.write(255);
     }
   }
