@@ -16,8 +16,8 @@
  */
 #define N_TOP_PER_WHEEL_TURN  840.0    /* Encoder top number per wheel turn [-] */
 #define FACTOR_DISTANCE       1.0 //0.9866798224 /* Factor to adjust the top count */
-#define FACTOR_WHEEL_LEFT     1.00061525053506 // 1.00061525
-#define FACTOR_WHEEL_RIGHT    0.999384749464942 // 0.99938475
+#define FACTOR_WHEEL_LEFT     1.0 // 1.00061525
+#define FACTOR_WHEEL_RIGHT    1.0 // 0.99938475
 /*
  * The Pami wheels are 4cm or 0.04m in diameter. The perimeter is PI*0.04=0.126m,
  * which is 1/(PI*0.04)= 8 wheel rotations to travel 1m. To convert in top number 
