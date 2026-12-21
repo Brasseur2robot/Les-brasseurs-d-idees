@@ -265,7 +265,7 @@ void PositionMgrUpdate(bool timeMeasure_b) {
     }
 
     /* With the new braking distance, set the detection threshold */
-    ObstacleSensorSetThreshold( (uint16_t)( 2.0 * TopToMilliMeter(RampGetDistanceBrake(&rampDistance_st_g)) ) );
+    ObstacleSensorSetThreshold( (uint16_t)( TopToMilliMeter(RampGetDistanceBrake(&rampDistance_st_g)) ) );
 
     if ( (positionMgrState_en_g != POSITION_STATE_BLOCKED) && (positionMgrState_en_g != POSITION_STATE_TIMEOUT) )
     {
@@ -392,7 +392,7 @@ void PositionMgrUpdate(bool timeMeasure_b) {
     LedSetPositionState(positionMgrState_en_g);
     if (DEBUG_TELEPLOT) {
       SendPacketPid(currentTime_u32, pidDistance_st_g.reference_d, mesureDistance_d, pidOrientation_st_g.reference_d, mesureOrientation_d, positionMgrState_en_g, commandeDistance_d - commandeOrientation_d, commandeDistance_d + commandeOrientation_d);
-      SendPacketSpeed(currentTime_u32, TopToMilliMeter(RampGetSpeed(&rampDistance_st_g)), TopToMilliMeter(OdometryGetSpeedDistanceTop()*100.0), TopToMilliMeter(RampGetSpeed(&rampOrientation_st_g)), TopToMilliMeter(OdometryGetSpeedOrientationTop()*100.0) );
+      SendPacketSpeed(currentTime_u32, TopToMilliMeter(RampGetSpeed(&rampDistance_st_g)), TopToMilliMeter(OdometryGetSpeedDistanceTop()*100.0), TopToMilliMeter(RampGetSpeed(&rampOrientation_st_g)), TopToMilliMeter(OdometryGetSpeedOrientationTop()*100.0), TopToMilliMeter(RampGetDistanceBrake(&rampDistance_st_g)) );
     }
 
     /* Store the last execution time */

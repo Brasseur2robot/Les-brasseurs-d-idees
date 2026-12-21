@@ -300,21 +300,17 @@ void ObstacleSensorUpdate(bool timeMeasure_b)
 */
 void ObstacleSensorSetThreshold(uint16_t value_u16)
 {
-  if (value_u16 < OBSTACLE_SENSOR_THRESHOLD_MINI_MM)
+  if (value_u16 < 0)
   {
-    obstacleSensorThreshold_u16 = OBSTACLE_SENSOR_THRESHOLD_MINI_MM;
-    detectionRect_st_g.right = OBSTACLE_SENSOR_THRESHOLD_MINI_MM;
+    value_u16 = 0;
   }
   else if ( value_u16 > OBSTACLE_SENSOR_THRESHOLD_MAXI_MM)
   {
-    obstacleSensorThreshold_u16 = OBSTACLE_SENSOR_THRESHOLD_MAXI_MM;
-    detectionRect_st_g.right = OBSTACLE_SENSOR_THRESHOLD_MAXI_MM;
+    value_u16 = OBSTACLE_SENSOR_THRESHOLD_MAXI_MM;
   }
-  else
-  {
-    obstacleSensorThreshold_u16 = value_u16;
-    detectionRect_st_g.right = value_u16 + 350;
-  }
+
+  obstacleSensorThreshold_u16 = OBSTACLE_SENSOR_THRESHOLD_MINI_MM + value_u16;
+  detectionRect_st_g.right = OBSTACLE_SENSOR_THRESHOLD_MINI_MM + value_u16;
 }
 
 /**
